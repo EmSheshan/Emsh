@@ -622,10 +622,12 @@ a.fam-node:hover {
   color: var(--muted);
 }
 .fam-name {
+  display: block;
   font-family: var(--head);
   font-weight: 700;
   font-size: 1rem;
   text-transform: uppercase;
+  white-space: nowrap;           /* field-card.js shrinks long names to fit */
 }
 .fam-node.is-current .fam-name::before {
   content: "";

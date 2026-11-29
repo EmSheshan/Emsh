@@ -387,13 +387,13 @@ export const moves = {
     description:
       "The user whirls through a frenzied devil's dance, flinging green hellfire. This may also leave the target with a burn. This is a dance move.",
   },
-  "Lash Hook": {
+  "False Fang": {
     type: Type.BUG,
     category: Category.PHYSICAL,
     accuracy: 100,
     power: 80,
     pp: 15,
     description:
-      "The user whips its hooked antennae at the target. If the target is switching out, the hooks catch it before it leaves and the move's power doubles.",
+      "The user strikes with antennae disguised as a snake's fangs. The fright may badly poison the target, though no venom is involved.",
   },
 };

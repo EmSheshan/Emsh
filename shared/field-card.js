@@ -228,6 +228,21 @@ function fitName(el) {
 }
 addEventListener("resize", () => document.querySelectorAll(".band-word").forEach(fitName));
 
+/** Long names in the family strip (marker included) shrink to their tile instead of wrapping. */
+function fitFamNames(root) {
+  const fit = () => root.querySelectorAll(".fam-name").forEach((el) => {
+    el.style.fontSize = "";
+    const room = el.parentElement.clientWidth;
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    for (let i = 0; i < 8 && el.scrollWidth > room && size > 10; i++) {
+      size *= Math.max(0.7, room / el.scrollWidth);
+      el.style.fontSize = `${size}px`;
+    }
+  });
+  fit();
+  document.fonts?.ready.then(fit);
+}
+
 async function showSlide(mon) {
   const stage = band.querySelector(".hero-stage");
   const photo = photoFor(mon.id);
@@ -267,6 +282,7 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
   band.querySelector(".band-chrome").innerHTML = bandHTML(mon, list, formIndex);
   // One compact entry: About + Field notes beside Base stats, Family below.
   content.innerHTML = `<div class="entry">${aboutHTML(mon)}${statsHTML(mon)}${notesHTML(mon)}${evoHTML(mon)}</div>`;
+  fitFamNames(content);
   requestAnimationFrame(() => content.classList.add("is-in"));
   markIndex(sid);
 
