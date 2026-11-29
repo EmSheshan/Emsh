@@ -25,7 +25,7 @@ Pokémon in a family (canondex.csv) use their line's background too.
 
 None: every line has a photo.
 
-### Done (73)
+### Done (74)
 
 | file | | Pokémon |
 |---|---|---|
@@ -102,7 +102,8 @@ None: every line has a photo.
 | `wheat-field` | golden wheat field | Panacha (A), Marracacha (A) |
 | `boulder-beach` | sandy beach strewn with boulders | Mistocrat |
 | `bonfire` | bonfire throwing sparks at night | Dioblob, Frogre, Fiendango |
+| `forest` | lantern-lined shrine path through tall trees | Hornwig, Flailwig |
 
 ### Spare photos (not used by any line)
 
-`antique` · `autumn-forest` · `beach` · `circus` · `cliff-face` · `darkness` · `deep-sea` · `forest` · `heaven` · `ice` · `lotus-pond` · `mountains` · `museum` · `onion` · `red-mountains` · `river-ruins` · `river-buffalo` · `underground-station`
+`antique` · `autumn-forest` · `beach` · `circus` · `cliff-face` · `darkness` · `deep-sea` · `heaven` · `ice` · `lotus-pond` · `mountains` · `museum` · `onion` · `red-mountains` · `river-ruins` · `river-buffalo` · `underground-station`
