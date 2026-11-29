@@ -387,13 +387,13 @@ export const moves = {
     description:
       "The user whirls through a frenzied devil's dance, flinging green hellfire. This may also leave the target with a burn. This is a dance move.",
   },
-  "False Fang": {
-    type: Type.BUG,
+  "Viper Lash": {
+    type: Type.POISON,
     category: Category.PHYSICAL,
     accuracy: 100,
     power: 80,
     pp: 15,
     description:
-      "The user strikes with antennae disguised as a snake's fangs. The fright may badly poison the target, though no venom is involved.",
+      "The user lashes the target with its venomous hooked antennae. This has a 30% chance to badly poison the target.",
   },
 };
