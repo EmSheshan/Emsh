@@ -102,7 +102,7 @@ None: every line has a photo.
 | `wheat-field` | golden wheat field | Panacha (A), Marracacha (A) |
 | `boulder-beach` | sandy beach strewn with boulders | Mistocrat |
 | `bonfire` | bonfire throwing sparks at night | Dioblob, Frogre, Fiendango |
-| `forest` | lantern-lined shrine path through tall trees | Culebrita, Culebrama |
+| `forest` | lantern-lined shrine path through tall trees | Mambug, Scarabra |
 
 ### Spare photos (not used by any line)
 
