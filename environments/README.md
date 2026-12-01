@@ -71,7 +71,7 @@ None: every line has a photo.
 | `junkyard` |  | Bitbyte, Cathogen, Ramnant |
 | `lava-sea` | lava pouring into the sea | Basilly, Knaviper, Verkillion |
 | `lotus` |  | Patopod, Nymphlora |
-| `marsh` |  | Wittern, Aerin, Zephyrin |
+| `marsh` |  | Wittern, Stiltern, Zephyrin |
 | `meadow` |  | Chumbi (A) |
 | `misty-forest` | misty forest at night | Paracabra, Saskrypt, Devile, Azamoth |
 | `moonlit-trees` | full moon behind trees | Mega Lokix (A) |
