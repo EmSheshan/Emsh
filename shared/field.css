@@ -267,20 +267,22 @@ body.field .toggle-dark-mode {
   translate: 0 0;
 }
 
-/* The glow behind the art, as on the Instagram posts: a blurred, light-yellow
-   copy of the Pokémon added onto the photo (plus-lighter is an additive
-   blend), with its red and blue split a few pixels apart so the edge fringes
-   like a lens. Lifts the art off busy habitats. All of it is a static filter;
-   only opacity and position animate. */
+/* A soft light behind the art, as on the Instagram posts: a blurred,
+   light-yellow copy of the Pokémon added onto the photo (plus-lighter is an
+   additive blend), its red and blue split slightly apart like a lens. Blurred
+   wide, enlarged and nudged up-left so it reads as light falling behind the
+   Pokémon, not an outline around it. A static filter; only opacity and
+   position animate. */
 .hero-slide .hero-mon.hero-glow {   /* beats the card page's .band .hero-mon */
   z-index: 0;
   pointer-events: none;
   mix-blend-mode: plus-lighter;
-  filter: brightness(0) invert(1) sepia(0.5) saturate(1.6) blur(26px)
-    drop-shadow(-8px 0 0 rgba(255, 40, 40, 0.5)) drop-shadow(8px 0 0 rgba(40, 90, 255, 0.45));
+  transform: translate(-4%, -5%) scale(1.1);
+  filter: brightness(0) invert(1) sepia(0.5) saturate(1.6) blur(50px)
+    drop-shadow(-12px 0 0 rgba(255, 40, 40, 0.3)) drop-shadow(12px 0 0 rgba(40, 90, 255, 0.28));
 }
 .hero-slide.is-active .hero-mon.hero-glow {
-  opacity: 0.5;
+  opacity: 0.3;
 }
 
 /* "Nº 004  PUMACE  · BADLANDS" -- who you're looking at, linking to its page. */

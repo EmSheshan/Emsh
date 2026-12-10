@@ -80,7 +80,7 @@ function bandHTML(mon, list, formIndex) {
       <span class="hero-link-rule" aria-hidden="true"></span></a>`;
   };
   const formTabs = list.length > 1
-    ? `<div class="form-tabs" role="tablist" aria-label="Forms">${list.map((f, k) =>
+    ? `<div class="form-tabs" role="tablist" aria-label="Forms"><span class="form-pill" aria-hidden="true"></span>${list.map((f, k) =>
         `<button role="tab" aria-selected="${k === formIndex}" data-form="${k}">${esc(f.forme || f.name.split("-")[1] || "Base")}</button>`).join("")}</div>`
     : "";
   return `
@@ -198,8 +198,18 @@ function evoHTML(mon) {
 
 const band = document.querySelector(".band");
 const content = document.getElementById("cardContent");
-const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = ok; i.src = src; });
-let state = { id: null, form: 0, shiny: false };
+const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(true); i.onerror = () => ok(false); i.src = src; });
+
+// Shiny stays on (or off) across Pokémon and visits.
+const SHINY_KEY = "emsh:shiny";
+const readShiny = () => { try { return localStorage.getItem(SHINY_KEY) === "1"; } catch { return false; } };
+const saveShiny = (on) => { try { localStorage.setItem(SHINY_KEY, on ? "1" : "0"); } catch {} };
+/** The art to show: shiny when it's on and this Pokémon has shiny art, else normal. */
+async function heroArt(id) {
+  if (state.shiny) { const s = art(id, true); if (await load(s)) return s; }
+  return art(id);
+}
+let state = { id: null, form: 0, shiny: readShiny() };
 
 function markIndex(sid) {
   document.querySelectorAll("#azIndex a").forEach((a) => {
@@ -246,8 +256,7 @@ function fitFamNames(root) {
 async function showSlide(mon) {
   const stage = band.querySelector(".hero-stage");
   const photo = photoFor(mon.id);
-  const src = art(mon.id, state.shiny);
-  await Promise.all([photo ? load(photo) : null, load(src)]);
+  const [src] = await Promise.all([heroArt(mon.id), photo ? load(photo) : null]);
   const slide = document.createElement("div");
   slide.className = "hero-slide";
   // Photo, then the big name, then the Pokémon standing in front of its name.
@@ -263,6 +272,23 @@ async function showSlide(mon) {
   }));
 }
 
+/** Puts the form pill behind the selected tab, sliding from `from` if given. */
+function placePill(from) {
+  const pill = band.querySelector(".form-pill");
+  const sel = band.querySelector('.form-tabs [aria-selected="true"]');
+  if (!pill || !sel) return;
+  const set = (x, w) => { pill.style.setProperty("--x", x); pill.style.setProperty("--w", w); };
+  const to = () => set(`${sel.offsetLeft}px`, `${sel.offsetWidth}px`);
+  if (from?.x) {
+    pill.style.transition = "none";
+    set(from.x, from.w);
+    pill.getBoundingClientRect();          // commit the old spot before sliding
+    pill.style.transition = "";
+  }
+  to();
+  document.fonts?.ready.then(() => { if (!from?.x) { pill.style.transition = "none"; to(); pill.getBoundingClientRect(); pill.style.transition = ""; } });
+}
+
 async function render(sid, formIndex = 0, { scroll = false } = {}) {
   // Accept a forme's own id too (e.g. ?pokemon=sedimentalbloom).
   if (!forms.has(sid) && byId[sid]) sid = byId[sid].speciesId;
@@ -272,14 +298,17 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
   const mon = list[formIndex];
   const sameMon = state.id === sid && state.form === formIndex;
   const formeOnly = state.id === sid && state.form !== formIndex;   // same species, other forme
-  if (!sameMon && !formeOnly) state.shiny = false;
   state = { ...state, id: sid, form: formIndex };
 
   document.title = `${mon.num != null ? `Nº ${pad(mon.num)} · ` : ""}${baseName(mon)} — ${region.title ?? `${region.name} Pokédex`}`;
   band.style.setProperty("--len", baseName(mon).length);   // sizes the big name
   document.documentElement.style.setProperty("--t1", `var(--type-${(mon.types[0] ?? "Normal").toLowerCase()})`);
 
+  // Where the form pill was, so it can slide from there to the new form.
+  const oldPill = formeOnly && band.querySelector(".form-pill");
+  const pillFrom = oldPill && { x: oldPill.style.getPropertyValue("--x"), w: oldPill.style.getPropertyValue("--w") };
   band.querySelector(".band-chrome").innerHTML = bandHTML(mon, list, formIndex);
+  placePill(pillFrom);
   // One compact entry: About + Field notes beside Base stats, Family below.
   content.innerHTML = `<div class="entry">${aboutHTML(mon)}${statsHTML(mon)}${notesHTML(mon)}${evoHTML(mon)}</div>`;
   fitFamNames(content);
@@ -288,11 +317,13 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
 
   const shinyBtn = band.querySelector(".shiny-toggle");
   shinyBtn.setAttribute("aria-pressed", String(state.shiny));
-  shinyBtn.addEventListener("click", () => {
+  shinyBtn.addEventListener("click", async () => {
     state.shiny = !state.shiny;
+    saveShiny(state.shiny);
     shinyBtn.setAttribute("aria-pressed", String(state.shiny));
+    const src = await heroArt(mon.id);
     // The art and its glow behind it.
-    band.querySelectorAll(".hero-slide.is-active .hero-mon").forEach((i) => (i.src = art(mon.id, state.shiny)));
+    band.querySelectorAll(".hero-slide.is-active .hero-mon").forEach((i) => (i.src = src));
   });
   band.querySelectorAll("[data-form]").forEach((b) =>
     b.addEventListener("click", () => render(sid, Number(b.dataset.form))));
@@ -324,7 +355,7 @@ function swapInPlace(mon, formeOnly = false) {
   const photo = photoFor(mon.id);
   const newPhoto = photo ? `url("${abs(photo)}")` : "none";
   const photoChanges = photoEl.style.getPropertyValue("--hero-photo") !== newPhoto;
-  const src = art(mon.id, state.shiny);
+  const srcReady = heroArt(mon.id);     // starts loading during the fade-out
   slide.classList.add("is-swapping");
   // Same species, other forme: the name doesn't change, so it stays still.
   slide.classList.toggle("is-swapping-forme", formeOnly);
@@ -332,7 +363,7 @@ function swapInPlace(mon, formeOnly = false) {
   const word = slide.querySelector(".band-word");
   if (formeOnly) word.textContent = baseName(mon);   // same text; no fade
   setTimeout(async () => {
-    await load(src);
+    const src = await srcReady;
     slide.querySelectorAll(".hero-mon").forEach((i) => (i.src = src));   // the art and its glow
     img.alt = baseName(mon);
     if (photoChanges) photoEl.style.setProperty("--hero-photo", newPhoto);

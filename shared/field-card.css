@@ -177,6 +177,7 @@
 }
 
 .form-tabs {
+  position: relative;
   display: inline-flex;
   padding: 3px;
   border-radius: 99px;
@@ -185,6 +186,8 @@
   backdrop-filter: blur(10px);
 }
 .form-tabs button {
+  position: relative;
+  z-index: 1;
   border: 0;
   border-radius: 99px;
   padding: 6px 14px;
@@ -194,10 +197,26 @@
   letter-spacing: 0.2em;
   text-transform: uppercase;
   cursor: pointer;
+  transition: color 0.25s ease;
 }
 .form-tabs button[aria-selected="true"] {
-  background: var(--cream);
   color: var(--ink);
+}
+/* The cream pill behind the selected form slides to the new one
+   (positioned by field-card.js). */
+.form-pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: var(--w, 0);
+  border-radius: 99px;
+  background: var(--cream);
+  transform: translateX(var(--x, 0));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .form-pill { transition: none; }
 }
 
 .shiny-toggle {
