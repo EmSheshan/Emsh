@@ -251,15 +251,15 @@ async function showSlide(mon) {
   const slide = document.createElement("div");
   slide.className = "hero-slide";
   // Photo, then the big name, then the Pokémon standing in front of its name.
-  slide.innerHTML = `<div class="hero-photo"></div><p class="band-word" aria-hidden="true">${esc(baseName(mon))}</p><img class="hero-mon" alt="" src="${src}">`;
+  slide.innerHTML = `<div class="hero-photo"></div><p class="band-word" aria-hidden="true">${esc(baseName(mon))}</p><img class="hero-mon" alt="" src="${src}"><img class="hero-mon hero-glow" alt="" src="${src}">`;
   if (photo) slide.querySelector(".hero-photo").style.setProperty("--hero-photo", `url("${abs(photo)}")`);
-  slide.querySelector("img").addEventListener("error", (e) => (e.target.style.visibility = "hidden"));
+  slide.querySelectorAll("img").forEach((i) => i.addEventListener("error", (e) => (e.target.style.visibility = "hidden")));
   stage.append(slide);
   fitName(slide.querySelector(".band-word"));
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const old = stage.querySelectorAll(".hero-slide.is-active");
     slide.classList.add("is-active");
-    old.forEach((o) => { o.classList.remove("is-active"); setTimeout(() => o.remove(), 1400); });
+    old.forEach((o) => { o.classList.remove("is-active"); setTimeout(() => o.remove(), 900); });
   }));
 }
 
@@ -291,8 +291,8 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
   shinyBtn.addEventListener("click", () => {
     state.shiny = !state.shiny;
     shinyBtn.setAttribute("aria-pressed", String(state.shiny));
-    const img = band.querySelector(".hero-slide.is-active .hero-mon");
-    if (img) img.src = art(mon.id, state.shiny);
+    // The art and its glow behind it.
+    band.querySelectorAll(".hero-slide.is-active .hero-mon").forEach((i) => (i.src = art(mon.id, state.shiny)));
   });
   band.querySelectorAll("[data-form]").forEach((b) =>
     b.addEventListener("click", () => render(sid, Number(b.dataset.form))));
@@ -333,13 +333,13 @@ function swapInPlace(mon, formeOnly = false) {
   if (formeOnly) word.textContent = baseName(mon);   // same text; no fade
   setTimeout(async () => {
     await load(src);
-    img.src = src;
+    slide.querySelectorAll(".hero-mon").forEach((i) => (i.src = src));   // the art and its glow
     img.alt = baseName(mon);
     if (photoChanges) photoEl.style.setProperty("--hero-photo", newPhoto);
     word.textContent = baseName(mon);
     fitName(word);
     requestAnimationFrame(() => slide.classList.remove("is-swapping", "is-swapping-photo", "is-swapping-forme"));
-  }, 260);
+  }, 170);
   return true;
 }
 

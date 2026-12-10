@@ -93,7 +93,7 @@ async function show(m) {
 
   const slide = document.createElement("div");
   slide.className = "hero-slide";
-  slide.innerHTML = `<div class="hero-photo"></div><img class="hero-mon" alt="" src="${art}">`;
+  slide.innerHTML = `<div class="hero-photo"></div><img class="hero-mon" alt="" src="${art}"><img class="hero-mon hero-glow" alt="" src="${art}">`;
   slide.querySelector(".hero-photo").style.setProperty("--hero-photo", `url("${abs(photo)}")`);
   stage.append(slide);
 
@@ -105,12 +105,12 @@ async function show(m) {
     cap.querySelector(".hero-caption-name").textContent = m.name;
     cap.querySelector(".hero-caption-env").textContent = m.habitat;
     cap.classList.add("is-shown");
-  }, current ? 500 : 0);
+  }, current ? 300 : 0);
 
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const old = stage.querySelectorAll(".hero-slide.is-active");
     slide.classList.add("is-active");
-    old.forEach((o) => { o.classList.remove("is-active"); setTimeout(() => o.remove(), 1600); });
+    old.forEach((o) => { o.classList.remove("is-active"); setTimeout(() => o.remove(), 900); });
   }));
   current = m;
   recent.push(m.family);

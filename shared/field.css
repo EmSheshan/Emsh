@@ -159,16 +159,19 @@ body.field .toggle-dark-mode {
 }
 .hero-slide {
   opacity: 0;
-  transition: opacity 1.2s ease;
+  transition: opacity 0.7s ease;
+  will-change: opacity;
 }
 .hero-slide.is-active {
   opacity: 1;
 }
 .hero-photo {
-  inset: -30px;                      /* bleed past the window so the blur has no soft edge */
-  filter: blur(7px) saturate(1.35) contrast(1.12);   /* blur flattens colour; win it back */
-  transform: scale(1.06);
-  transition: transform 3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  inset: -12px;                      /* a little bleed for the zoom */
+  /* The soft focus is baked into the photo (tools/build-scenes.py): a CSS blur
+     here would be redrawn on every frame of the fade and zoom. */
+  transform: scale(1.04);
+  transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
   background:
     linear-gradient(90deg, rgba(10, 18, 13, 0.4) 0%, rgba(10, 18, 13, 0.05) 45%, rgba(10, 18, 13, 0.25) 100%),
     linear-gradient(180deg, rgba(10, 18, 13, 0.25) 0%, transparent 30%, transparent 62%, rgba(10, 18, 13, 0.45) 100%),
@@ -246,7 +249,8 @@ body.field .toggle-dark-mode {
   z-index: 1;
   opacity: 0;
   translate: 0 24px;
-  transition: opacity 0.9s ease 0.3s, translate 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s;
+  transition: opacity 0.5s ease 0.15s, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+  will-change: opacity, translate;
   left: clamp(-30px, 1.5vw, 40px);
   /* Floats in the window, clear of its bottom edge. A fixed box: tall
      Pokémon fill its height, wide ones shrink to its width, so none can
@@ -261,6 +265,22 @@ body.field .toggle-dark-mode {
 .hero-slide.is-active .hero-mon {
   opacity: 1;
   translate: 0 0;
+}
+
+/* The glow behind the art, as on the Instagram posts: a blurred, light-yellow
+   copy of the Pokémon added onto the photo (plus-lighter is an additive
+   blend), with its red and blue split a few pixels apart so the edge fringes
+   like a lens. Lifts the art off busy habitats. All of it is a static filter;
+   only opacity and position animate. */
+.hero-slide .hero-mon.hero-glow {   /* beats the card page's .band .hero-mon */
+  z-index: 0;
+  pointer-events: none;
+  mix-blend-mode: plus-lighter;
+  filter: brightness(0) invert(1) sepia(0.5) saturate(1.6) blur(26px)
+    drop-shadow(-8px 0 0 rgba(255, 40, 40, 0.5)) drop-shadow(8px 0 0 rgba(40, 90, 255, 0.45));
+}
+.hero-slide.is-active .hero-mon.hero-glow {
+  opacity: 0.5;
 }
 
 /* "Nº 004  PUMACE  · BADLANDS" -- who you're looking at, linking to its page. */
@@ -278,7 +298,7 @@ body.field .toggle-dark-mode {
   color: var(--cream);
   text-decoration: none;
   opacity: 0;
-  transition: opacity 0.6s ease;
+  transition: opacity 0.35s ease;
 }
 .hero-caption.is-shown {
   opacity: 0.85;
@@ -575,7 +595,6 @@ body.field .pokemon-art::after {
 body.field .pokemon-art::before {
   inset: -12px;
   z-index: 0;
-  filter: blur(2.5px) saturate(1.3) contrast(1.1);
   background:
     linear-gradient(180deg, rgba(10, 18, 13, 0.25) 0%, rgba(10, 18, 13, 0) 35%, rgba(10, 18, 13, 0.18) 100%),
     var(--scene, linear-gradient(160deg, var(--moss), var(--forest))) center / cover no-repeat;
@@ -596,7 +615,7 @@ body.field .pokemon-image {
   height: auto;
   margin-bottom: 4%;
   filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
-  transition: transform 0.35s ease;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 body.field .pokemon-art .dex-num {
   top: 12px;
