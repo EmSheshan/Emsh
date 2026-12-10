@@ -119,7 +119,10 @@
 /* The big name, in the right half; longer names set smaller so they stay on
    one line. The number, types, kind and form tabs sit just above it. It lives
    in the slide so it cross-fades with the photo and the Pokémon. */
-.band {
+/* Each slide carries its own --len, so the outgoing name keeps its size while
+   it fades. */
+.band,
+.band .hero-slide {
   --name-size: clamp(3rem, calc(78vw / var(--len, 8)), 9.5rem);
   --name-bottom: clamp(40px, 8vh, 84px);
 }
@@ -690,7 +693,8 @@ a.fam-node:hover {
     gap: 18px;
   }
   /* Phones: art centred, name centred under it, details above. */
-  .band {
+  .band,
+  .band .hero-slide {
     --name-size: clamp(2.6rem, calc(92vw / var(--len, 8)), 5.5rem);
     --name-bottom: 70px;
   }
@@ -707,11 +711,12 @@ a.fam-node:hover {
   }
   /* Fill everything between the details at the top and the name below. */
   .band .hero-mon {
-    left: 50%;
-    transform: translateX(-50%);
-    /* (an <img> keeps its own ratio with top+bottom, so give it a height) */
-    bottom: calc(76px + var(--name-size) * 0.95);
-    height: calc(100% - var(--frame) - 150px - 76px - var(--name-size) * 0.95);
+    left: 0;                       /* full width, centred by object-position */
+    /* A fixed box, the same for every Pokémon: if it followed the name's size
+       the art would hop up and down when switching between Pokémon.
+       (An <img> keeps its own ratio with top+bottom, so give it a height.) */
+    bottom: calc(76px + 4.6rem);
+    height: calc(100% - var(--frame) - 150px - 76px - 4.6rem);
     width: 100%;
     object-position: center bottom;
   }

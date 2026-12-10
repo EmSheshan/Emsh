@@ -273,16 +273,20 @@ body.field .toggle-dark-mode {
    wide, enlarged and nudged up-left so it reads as light falling behind the
    Pokémon, not an outline around it. A static filter; only opacity and
    position animate. */
-.hero-slide .hero-mon.hero-glow {   /* beats the card page's .band .hero-mon */
+.hero-stage .hero-slide .hero-mon.hero-glow {   /* beats the card page's .band .hero-mon */
   z-index: 0;
+  /* Leaves fast, arrives only once the Pokémon has landed: no blurry ghost
+     while switching. */
+  transition: opacity 0.12s ease, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
   pointer-events: none;
   mix-blend-mode: plus-lighter;
   transform: translate(-4%, -5%) scale(1.1);
   filter: brightness(0) invert(1) sepia(0.5) saturate(1.6) blur(50px)
     drop-shadow(-12px 0 0 rgba(255, 40, 40, 0.3)) drop-shadow(12px 0 0 rgba(40, 90, 255, 0.28));
 }
-.hero-slide.is-active .hero-mon.hero-glow {
+.hero-stage .hero-slide.is-active .hero-mon.hero-glow {
   opacity: 0.3;
+  transition: opacity 0.5s ease 0.4s, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
 }
 
 /* "Nº 004  PUMACE  · BADLANDS" -- who you're looking at, linking to its page. */
@@ -745,8 +749,7 @@ body.field .back-to-top::before {
     min-height: 88svh;
   }
   .hero-mon {
-    left: 50%;
-    transform: translateX(-50%);
+    left: 0;                       /* full width, centred by object-position */
     /* Large, and above the title block so nothing overlaps. */
     bottom: 40%;
     height: calc(60% - 76px);

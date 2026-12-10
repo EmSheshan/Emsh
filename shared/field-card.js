@@ -259,6 +259,7 @@ async function showSlide(mon) {
   const [src] = await Promise.all([heroArt(mon.id), photo ? load(photo) : null]);
   const slide = document.createElement("div");
   slide.className = "hero-slide";
+  slide.style.setProperty("--len", baseName(mon).length);
   // Photo, then the big name, then the Pokémon standing in front of its name.
   slide.innerHTML = `<div class="hero-photo"></div><p class="band-word" aria-hidden="true">${esc(baseName(mon))}</p><img class="hero-mon" alt="" src="${src}"><img class="hero-mon hero-glow" alt="" src="${src}">`;
   if (photo) slide.querySelector(".hero-photo").style.setProperty("--hero-photo", `url("${abs(photo)}")`);
@@ -368,6 +369,7 @@ function swapInPlace(mon, formeOnly = false) {
     img.alt = baseName(mon);
     if (photoChanges) photoEl.style.setProperty("--hero-photo", newPhoto);
     word.textContent = baseName(mon);
+    slide.style.setProperty("--len", baseName(mon).length);
     fitName(word);
     requestAnimationFrame(() => slide.classList.remove("is-swapping", "is-swapping-photo", "is-swapping-forme"));
   }, 170);
