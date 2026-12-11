@@ -275,9 +275,11 @@ body.field .toggle-dark-mode {
    position animate. */
 .hero-stage .hero-slide .hero-mon.hero-glow {   /* beats the card page's .band .hero-mon */
   z-index: 0;
-  /* Leaves fast, arrives only once the Pokémon has landed: no blurry ghost
-     while switching. */
+  /* Leaves fast (no blurry ghost while switching) and arrives together with
+     the Pokémon, so the two read as one. Kept on its own layer throughout, so
+     the blend never re-renders (and jumps) as a fade ends. */
   transition: opacity 0.2s ease, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+  will-change: opacity, translate;
   pointer-events: none;
   mix-blend-mode: plus-lighter;
   transform: translate(-4%, -5%) scale(1.1);
@@ -286,8 +288,7 @@ body.field .toggle-dark-mode {
 }
 .hero-stage .hero-slide.is-active .hero-mon.hero-glow {
   opacity: 0.3;
-  /* A long, gentle swell rather than a quick fade-in. */
-  transition: opacity 1.2s cubic-bezier(0.45, 0, 0.55, 1) 0.25s, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+  transition: opacity 0.7s ease 0.15s, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
 }
 
 /* "Nº 004  PUMACE  · BADLANDS" -- who you're looking at, linking to its page. */

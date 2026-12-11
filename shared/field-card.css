@@ -269,6 +269,10 @@
 .band .hero-slide .hero-mon {
   transition: opacity 0.25s ease, translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* The glow arrives with the art, at the same pace. */
+.band .hero-stage .hero-slide.is-active .hero-mon.hero-glow {
+  transition: opacity 0.35s ease, translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
 @media (prefers-reduced-motion: reduce) {
   .band .hero-slide.is-swapping .hero-mon,
   .band .hero-slide.is-swapping-photo .hero-photo {
