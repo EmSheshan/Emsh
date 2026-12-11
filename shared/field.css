@@ -277,7 +277,7 @@ body.field .toggle-dark-mode {
   z-index: 0;
   /* Leaves fast, arrives only once the Pokémon has landed: no blurry ghost
      while switching. */
-  transition: opacity 0.12s ease, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+  transition: opacity 0.2s ease, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
   pointer-events: none;
   mix-blend-mode: plus-lighter;
   transform: translate(-4%, -5%) scale(1.1);
@@ -286,7 +286,8 @@ body.field .toggle-dark-mode {
 }
 .hero-stage .hero-slide.is-active .hero-mon.hero-glow {
   opacity: 0.3;
-  transition: opacity 0.5s ease 0.4s, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+  /* A long, gentle swell rather than a quick fade-in. */
+  transition: opacity 1.2s cubic-bezier(0.45, 0, 0.55, 1) 0.25s, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
 }
 
 /* "Nº 004  PUMACE  · BADLANDS" -- who you're looking at, linking to its page. */
