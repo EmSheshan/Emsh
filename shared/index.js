@@ -181,6 +181,7 @@ function buildTypeFilters(allPokemon) {
       const btn = document.createElement("button");
       btn.classList.add("type-filter-btn");
       btn.dataset.type = type;
+      btn.style.setProperty("--t", `var(--type-${type.toLowerCase()})`);
       btn.setAttribute("aria-pressed", "false");
       btn.innerHTML = `<img src="${TYPE_ICON_PATH}${type}.png" alt="${type}"> ${type}`;
       btn.addEventListener("click", () => {

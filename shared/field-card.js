@@ -141,6 +141,22 @@ function notesHTML(mon) {
     </section>`;
 }
 
+// The games' shiny sparkle: stars pop at random spots over the Pokémon.
+function sparkle(slide) {
+  const art = slide?.querySelector(".hero-mon:not(.hero-glow)");
+  if (!art) return;
+  const a = art.getBoundingClientRect(), s = slide.getBoundingClientRect();
+  const rand = (lo, hi) => lo + Math.random() * (hi - lo);
+  for (let i = 0; i < 9; i++) {
+    const star = document.createElement("span");
+    star.className = "shiny-star";
+    // Inside the art's box, away from its edges where it is mostly empty.
+    star.style.cssText = `left:${a.left - s.left + a.width * rand(0.15, 0.85)}px;top:${a.top - s.top + a.height * rand(0.15, 0.85)}px;animation-delay:${Math.round(rand(0, 450))}ms;scale:${rand(0.45, 1.1).toFixed(2)}`;
+    star.addEventListener("animationend", () => star.remove());
+    slide.append(star);
+  }
+}
+
 function statsHTML(mon) {
   const rows = [["hp", "HP"], ["atk", "Attack"], ["def", "Defense"], ["spa", "Sp. Atk"], ["spd", "Sp. Def"], ["spe", "Speed"]];
   const bst = rows.reduce((t, [k]) => t + (mon.baseStats[k] ?? 0), 0);
@@ -310,6 +326,7 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
   const pillFrom = oldPill && { x: oldPill.style.getPropertyValue("--x"), w: oldPill.style.getPropertyValue("--w") };
   band.querySelector(".band-chrome").innerHTML = bandHTML(mon, list, formIndex);
   placePill(pillFrom);
+  stickyNav(mon);
   // One compact entry: About + Field notes beside Base stats, Family below.
   content.innerHTML = `<div class="entry">${aboutHTML(mon)}${statsHTML(mon)}${notesHTML(mon)}${evoHTML(mon)}</div>`;
   fitFamNames(content);
@@ -325,6 +342,7 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
     const src = await heroArt(mon.id);
     // The art and its glow behind it.
     band.querySelectorAll(".hero-slide.is-active .hero-mon").forEach((i) => (i.src = src));
+    if (state.shiny) sparkle(band.querySelector(".hero-slide.is-active"));
   });
   band.querySelectorAll("[data-form]").forEach((b) =>
     b.addEventListener("click", () => render(sid, Number(b.dataset.form))));
@@ -376,11 +394,30 @@ function swapInPlace(mon, formeOnly = false) {
   return true;
 }
 
-// In-page navigation: prev/next, evolution nodes, the A–Z index.
-const go = (sid) => {
+// A slim bar that slides down once the big band is scrolled away, so the
+// previous / next Pokémon stay one click away while reading the entry.
+// Its links keep the reading position (data-stay) instead of jumping up.
+const mini = document.createElement("nav");
+mini.className = "mini-nav";
+mini.setAttribute("aria-label", "Previous and next Pokémon");
+document.body.append(mini);
+new IntersectionObserver(([e]) => mini.classList.toggle("is-shown", !e.isIntersecting), { rootMargin: "-80px 0px 0px 0px" }).observe(band);
+function stickyNav(mon) {
+  const i = order.indexOf(mon.speciesId);
+  const step = (sid, dir) => {
+    if (!sid) return `<span class="mini-step"></span>`;
+    const p = forms.get(sid)[0];
+    return `<a class="mini-step mini-step--${dir}" href="?pokemon=${sid}" data-go="${sid}" data-stay>${p.num != null ? `<b>Nº ${pad(p.num)}</b><span class="mini-name"> ${esc(baseName(p))}</span>` : esc(baseName(p))}</a>`;
+  };
+  mini.innerHTML = `${step(order[i - 1], "prev")}<a class="mini-now" href="#">${mon.num != null ? `<b>Nº ${pad(mon.num)}</b> ` : ""}${esc(baseName(mon))}</a>${step(order[i + 1], "next")}`;
+}
+
+// In-page navigation: prev/next, evolution nodes, the A–Z index. From down in
+// the entry (the sticky bar, the arrow keys) the page stays where it is.
+const go = (sid, scroll = true) => {
   if (!sid || sid === state.id) return;
   history.pushState({ sid }, "", `?pokemon=${sid}`);
-  render(sid, 0, { scroll: true });
+  render(sid, 0, { scroll });
 };
 document.addEventListener("click", (e) => {
   const a = e.target.closest("a[data-go], #azIndex a");
@@ -388,14 +425,14 @@ document.addEventListener("click", (e) => {
   const sid = a.dataset.go ?? new URL(a.href).searchParams.get("pokemon");
   if (!sid || !forms.has(sid)) return;
   e.preventDefault();
-  go(sid);
+  go(sid, !a.hasAttribute("data-stay"));
 });
 window.addEventListener("popstate", () => render(new URLSearchParams(location.search).get("pokemon") ?? order[0]));
 document.addEventListener("keydown", (e) => {
   if (e.target.closest("input, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
   const i = order.indexOf(state.id);
-  if (e.key === "ArrowLeft" && order[i - 1]) go(order[i - 1]);
-  if (e.key === "ArrowRight" && order[i + 1]) go(order[i + 1]);
+  if (e.key === "ArrowLeft" && order[i - 1]) go(order[i - 1], false);
+  if (e.key === "ArrowRight" && order[i + 1]) go(order[i + 1], false);
 });
 
 // The A–Z index is built by field.js; mark the current entry once it exists.

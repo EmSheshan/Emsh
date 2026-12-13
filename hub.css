@@ -12,7 +12,7 @@
 /* Fixed-size tiles, not stretched to fill the row. */
 .regions {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 300px));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 340px));
   justify-content: start;
   gap: clamp(20px, 3vw, 36px);
   margin-top: 8px;
@@ -93,6 +93,13 @@
 .region:hover .region-photo {
   transform: scale(1.04);
 }
+.region:focus-visible .region-window {
+  outline: 2px solid var(--moss);
+  outline-offset: 3px;
+}
+.region:hover .region-photo {
+  transform: scale(1.04);
+}
 
 .region-body {
   display: flex;
@@ -109,9 +116,8 @@
 }
 .region-meta {
   display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
+  flex-direction: column;
+  gap: 8px;
   font-size: 0.66rem;
   font-weight: 600;
   letter-spacing: 0.26em;
@@ -122,35 +128,21 @@
   color: var(--moss);
 }
 .region-go::after {
-  content: "  \2192";
+  content: "\2192";
+  display: inline-block;
+  margin-left: 0.6em;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
-
-/* Misc: no photos yet -- a quiet window with the diamond motif. */
-.region--soon .region-window {
-  background:
-    radial-gradient(circle at 30% 30%, rgba(216, 185, 95, 0.25), transparent 55%),
-    linear-gradient(160deg, #3a3044, #1d1824);
+.region:hover .region-go::after {
+  transform: translateX(4px);
 }
-.region-diamonds {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-}
-.region-diamonds i {
-  width: 20px;
-  height: 20px;
-  background: var(--gold);
-  transform: rotate(45deg);
-}
-.region-diamonds i:nth-child(2) {
-  background: none;
-  border: 1.5px solid rgba(243, 239, 220, 0.85);
-}
-.region--soon .region-go::after {
-  content: "";
+@media (prefers-reduced-motion: reduce) {
+  .region,
+  .region-photo,
+  .region-art,
+  .region-go::after {
+    transition: none;
+  }
 }
 
 /* The hero's caption also names the region on the hub. */

@@ -466,6 +466,12 @@ body.field .toggle-dark-mode {
 }
 
 
+/* Region pages: a shorter hero, so the first row of Pokémon shows without
+   scrolling. (The home page keeps the tall one.) */
+body.field:not(.hub):not(.field-card) .hero {
+  min-height: min(52vh, 500px);
+}
+
 /* ---------------------------------------------------------------- search */
 
 /* Always open here, as a clean solid surface (styles.css collapses it). */
@@ -485,6 +491,16 @@ body.field .search-filter-bar.open {
   border: 1px solid var(--line);
   border-radius: 16px;
   box-shadow: none;
+}
+/* Desktop: search and type filters stay in reach while scrolling the grid. */
+@media (min-width: 901px) {
+  body.field .search-filter-bar,
+  body.field .search-filter-bar.open {
+    position: sticky;
+    top: 12px;
+    z-index: 20;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  }
 }
 body.field .search-wrapper {
   display: flex;
@@ -543,7 +559,7 @@ body.field .type-filter-btn {
   text-transform: none;
   box-shadow: none;
   clip-path: none;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
 }
 body.field .type-filter-btn img {
   width: 18px;
@@ -552,10 +568,15 @@ body.field .type-filter-btn img {
 body.field .type-filter-btn:hover {
   border-color: var(--moss);
 }
+body.field .type-filter-btn:active {
+  transform: scale(0.96);
+}
+/* Selected: filled with its own type colour (index.js sets --t). */
 body.field .type-filter-btn.active {
-  background: var(--forest);
-  border-color: var(--forest);
-  color: var(--paper);
+  background: color-mix(in oklab, var(--t, var(--forest)) 75%, white);
+  border-color: var(--t, var(--forest));
+  color: var(--ink);
+  font-weight: 600;
 }
 
 /* ---------------------------------------------------------------- tiles */
@@ -668,6 +689,9 @@ body.field .pokemon.slide-in:focus-visible {
 body.field .pokemon.slide-in:hover .pokemon-image {
   transform: scale(1.04);
 }
+body.field .pokemon.slide-in:active {
+  transform: translateY(-2px) scale(0.98);
+}
 body.field .pokemon.slide-in:focus-visible .pokemon-art {
   outline: 2px solid var(--moss);
   outline-offset: 3px;
@@ -702,6 +726,8 @@ body.field .footer {
   padding: 28px var(--gutter) 40px;
   background: none;
   border: 0;
+  box-shadow: none;
+  margin-bottom: 0;
   text-align: center;
   color: rgba(232, 232, 221, 0.6);
   font-family: var(--sans);
@@ -756,7 +782,6 @@ body.field .back-to-top::before {
     bottom: 40%;
     height: calc(60% - 76px);
     width: 100%;
-    object-position: center bottom;
     object-position: center bottom;
   }
   .hero-title {

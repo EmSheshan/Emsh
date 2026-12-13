@@ -5,8 +5,9 @@
 
 /* ---------------------------------------------------------------- band */
 
+/* Short enough that the entry (About, Base stats) starts on the first screen. */
 .band {
-  min-height: min(72vh, 700px);
+  min-height: min(60vh, 580px);
 }
 
 /* Desktop: the Pokémon large in the left half of the window, standing on its
@@ -246,6 +247,37 @@
   height: 11px;
   background: currentColor;
   clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+/* Turning shiny on: the games' sparkle, a ring of stars that pop and fade
+   around the Pokémon (field-card.js places them). */
+.shiny-star {
+  position: absolute;
+  z-index: 3;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  background: #fff6c8;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  pointer-events: none;
+  animation: shiny-star 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes shiny-star {
+  0% { transform: scale(0) rotate(0deg); opacity: 0; }
+  35% { transform: scale(1.15) rotate(45deg); opacity: 1; }
+  100% { transform: scale(0.2) rotate(110deg); opacity: 0; }
+}
+.shiny-toggle {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
+}
+.shiny-toggle:active {
+  transform: scale(0.96);
+}
+.shiny-toggle[aria-pressed="true"] .shiny-mark {
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { transform: scale(1) rotate(0); }
+  50% { transform: scale(0.7) rotate(45deg); }
 }
 .shiny-toggle[aria-pressed="true"] {
   background: var(--gold);
@@ -494,6 +526,11 @@
 @keyframes grow {
   from { transform: scaleX(0); }
 }
+.stat:nth-child(2) .stat-fill { animation-delay: 0.06s; }
+.stat:nth-child(3) .stat-fill { animation-delay: 0.12s; }
+.stat:nth-child(4) .stat-fill { animation-delay: 0.18s; }
+.stat:nth-child(5) .stat-fill { animation-delay: 0.24s; }
+.stat:nth-child(6) .stat-fill { animation-delay: 0.3s; }
 .stat-fill--hp { background: #ef5a52; }
 .stat-fill--atk { background: #f0a35a; }
 .stat-fill--def { background: #f2ce56; }
@@ -671,6 +708,82 @@ a.fam-node:hover {
   color: var(--muted);
 }
 
+/* ---------------------------------------------------------------- sticky prev / next */
+
+.mini-nav {
+  position: fixed;
+  z-index: 50;
+  top: 12px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100vw - 24px);
+  padding: 4px;
+  border-radius: 99px;
+  background: var(--forest);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -16px);
+  transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mini-nav.is-shown {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+.mini-nav a {
+  padding: 7px 14px;
+  border-radius: 99px;
+  color: var(--cream);
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+.mini-nav b {
+  font-weight: 600;
+  color: var(--gold);
+}
+.mini-step {
+  opacity: 0.75;
+}
+.mini-step:empty {
+  display: none;
+}
+.mini-step--prev::before {
+  content: "\2190  ";
+}
+.mini-step--next::after {
+  content: "  \2192";
+}
+.mini-nav a:hover,
+.mini-nav a:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+  opacity: 1;
+}
+.mini-now {
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.08);
+}
+@media (max-width: 640px) {
+  .mini-nav {
+    font-size: 0.74rem;
+  }
+  .mini-name {
+    display: none;                 /* just the numbers on phones */
+  }
+  .mini-nav a {
+    padding: 7px 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mini-nav {
+    transition: opacity 0.2s ease;
+  }
+}
+
 /* ---------------------------------------------------------------- small screens */
 
 @media (max-width: 900px) {
@@ -751,8 +864,13 @@ a.fam-node:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stat-fill {
+  .stat-fill,
+  .shiny-star,
+  .shiny-toggle[aria-pressed="true"] .shiny-mark {
     animation: none;
+  }
+  .shiny-star {
+    display: none;
   }
   #cardContent,
   .fam-node {

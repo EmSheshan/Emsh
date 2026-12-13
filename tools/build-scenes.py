@@ -5,8 +5,8 @@
 Web-sized, soft-focus environment photos for the region pages (the blur is
 baked in, see save()). For every photo the region
 uses (per data/backdrops/index.json) it writes:
-  <region>/data/scenes/<environment>.jpg        720px, for the grid tiles
-  <region>/data/scenes/hero-<environment>.jpg   1920px, for the hero, which
+  <region>/data/scenes/<environment>.jpg        480px, for the grid tiles
+  <region>/data/scenes/hero-<environment>.jpg   1600px, for the hero, which
                                                 shows a random Pokémon in its
                                                 own habitat on each visit
 """
@@ -43,7 +43,10 @@ made = []
 for name in names:
     src = photo(name)
     if src:  # painted stand-ins have no photo; tiles fall back to the backdrop
-        save(src, out / f"{name}.jpg", 720, 78, 6)
+        # Tiles are drawn ~200-340px wide, so they get relatively more blur
+        # than the hero: on screen both end up equally soft, and photos that
+        # are sharp all over don't read as unblurred in the grid.
+        save(src, out / f"{name}.jpg", 480, 78, 8)
         save(src, out / f"hero-{name}.jpg", 1600, 72, 8)
         made.append(name)
 (out / "hero.jpg").unlink(missing_ok=True)   # replaced by per-environment heroes
