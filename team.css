@@ -158,7 +158,16 @@
   background:
     linear-gradient(180deg, rgba(10, 18, 13, 0.25), rgba(10, 18, 13, 0) 40%, rgba(10, 18, 13, 0.35)),
     var(--photo, linear-gradient(160deg, var(--moss), var(--forest))) center / cover no-repeat;
+  /* Softer, quieter photo so the Pokémon reads in front of it. */
+  filter: blur(2px) saturate(0.75) brightness(0.82);
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* A pale pool of light behind the art. */
+.slot-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 52%, rgba(255, 248, 236, 0.48), transparent 56%);
 }
 .slot-art {
   position: absolute;
@@ -166,7 +175,7 @@
   width: 84%;
   height: 84%;
   object-fit: contain;
-  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.4));
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.5));
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .slot-window:hover .slot-art {
