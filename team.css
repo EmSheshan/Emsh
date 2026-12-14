@@ -4,12 +4,10 @@
 
 /* ---------------------------------------------------------------- top bar */
 
-/* The page speaks in emsh's own serif; regions keep only their colours. */
-.team-page,
+/* The page speaks in emsh's own type; slots keep only their region's colours. */
 .team-page [data-region][data-region] {
-  --head: "Playfair Display", Georgia, serif;
-  --display-weight: 500;
-  --name-weight: 500;
+  --head: "DM Sans", system-ui, sans-serif;
+  --name-weight: 700;
 }
 
 /* One column: no A–Z index here. */
@@ -125,6 +123,12 @@
   padding: 0 0 14px;
   background: var(--paper) var(--pattern);
   animation: slot-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* Andela's paper is the site's own, so its slots take a sage tint (multiplied
+   over the fret pattern) to read apart from the page and from Lacadia. */
+.slot[data-region="andela"] {
+  background-color: #e3e8d2;
+  background-blend-mode: multiply;
 }
 @keyframes slot-in {
   from { opacity: 0; }
@@ -334,7 +338,7 @@
 }
 .coverage-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
   gap: 8px;
 }
 .cov {
@@ -357,6 +361,7 @@
   font-size: 0.72rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .is-weak {
   color: #c0392b;
@@ -368,8 +373,10 @@
   border-color: #e0a59d;
   background: #fbecea;
 }
+/* Green = good for you: the team resists it and nobody is weak. */
 .cov.is-safe {
-  background: color-mix(in oklab, var(--t) 22%, white);
+  border-color: #a9d3bd;
+  background: #e8f4ed;
 }
 
 /* ---------------------------------------------------------------- picker */

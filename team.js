@@ -153,8 +153,8 @@ function renderCoverage() {
     const flag = weak >= 3 && resist === 0 ? " is-gap" : weak === 0 && resist > 0 ? " is-safe" : "";
     return `<div class="cov${flag}" style="--t: var(--type-${atk.toLowerCase()})">
       ${typeIcon(atk)}<span class="cov-name">${atk}</span>
-      <span class="cov-n is-weak" title="${weak} weak">${weak ? `▲${weak}` : ""}</span>
-      <span class="cov-n is-resist" title="${resist} resist">${resist ? `▼${resist}` : ""}</span>
+      <span class="cov-n is-weak" title="${weak} weak">${weak ? `${weak} weak` : ""}</span>
+      <span class="cov-n is-resist" title="${resist} resist">${resist ? `${resist} resist` : ""}</span>
     </div>`;
   }).join("");
 }
@@ -255,7 +255,7 @@ async function saveImage() {
   g.fillStyle = v(root, "--night");
   g.fillRect(0, 0, W, H);
   g.fillStyle = v(root, "--cream");
-  g.font = `400 64px ${v(root, "--serif")}`;
+  g.font = `700 60px ${v(root, "--head")}`;
   g.textBaseline = "alphabetic";
   g.fillText("My team", side, 96);
   g.font = `600 13px ${v(root, "--sans")}`;
@@ -272,7 +272,7 @@ async function saveImage() {
     const x = side + (i % cols) * (cardW + gap), y = top + Math.floor(i / cols) * (cardH + gap);
     const m = t.mon;
 
-    g.fillStyle = v(st, "--paper");
+    g.fillStyle = st.backgroundColor;              // the slot's own tint (Andela's is sage)
     g.beginPath(); g.roundRect(x, y, cardW, cardH, 26); g.fill();
 
     // The window: habitat photo, then the art.
