@@ -95,7 +95,11 @@ function bandHTML(mon, list, formIndex) {
       <h1 class="visually-hidden">${esc(baseName(mon))}</h1>
       ${formTabs}
     </div>
-    <button class="shiny-toggle" type="button" aria-pressed="false"><span class="shiny-mark" aria-hidden="true"></span>Shiny</button>`;
+    <div class="band-tools">
+      <button class="shiny-toggle" type="button" aria-pressed="false"><span class="shiny-mark" aria-hidden="true"></span>Shiny</button>
+      <button class="team-add" type="button" aria-pressed="false"><span class="team-add-mark" aria-hidden="true"></span><span class="team-add-label">Team</span></button>
+      <a class="team-count" href="../team.html" aria-label="Open your team">0/6</a>
+    </div>`;
 }
 
 function aboutHTML(mon) {
@@ -306,6 +310,46 @@ function placePill(from) {
   document.fonts?.ready.then(() => { if (!from?.x) { pill.style.transition = "none"; to(); pill.getBoundingClientRect(); pill.style.transition = ""; } });
 }
 
+// ---------------------------------------------------------------- team
+
+// The team maker's team (team.html, team.js), kept in localStorage as
+// "lacadia.springbun*,andela.fawnna" (* = shiny). Add or take off this
+// Pokémon from here; the pill shows the count and opens the team page.
+const TEAM_KEY = "emsh-team";
+const TEAM_SIZE = 6;
+const readTeam = () => (localStorage.getItem(TEAM_KEY) ?? "").split(",").filter(Boolean);
+
+function teamTools(mon) {
+  const key = `${document.documentElement.dataset.region}.${mon.id}`;
+  const btn = band.querySelector(".team-add");
+  const pill = band.querySelector(".team-count");
+  const show = () => {
+    const team = readTeam();
+    const on = team.some((t) => t.replace(/\*$/, "") === key);
+    btn.setAttribute("aria-pressed", String(on));
+    btn.setAttribute("aria-label", on ? `Take ${baseName(mon)} off your team` : `Add ${baseName(mon)} to your team`);
+    btn.querySelector(".team-add-label").textContent = on ? "On team" : "Team";
+    pill.textContent = `${team.length}/${TEAM_SIZE}`;
+  };
+  btn.addEventListener("click", () => {
+    let team = readTeam();
+    const at = team.findIndex((t) => t.replace(/\*$/, "") === key);
+    if (at >= 0) team.splice(at, 1);
+    else if (team.length >= TEAM_SIZE) {
+      pill.classList.remove("is-full");
+      void pill.offsetWidth;                 // restart the shake
+      pill.classList.add("is-full");
+      return;
+    } else team.push(key + (state.shiny ? "*" : ""));
+    localStorage.setItem(TEAM_KEY, team.join(","));
+    show();
+    pill.classList.remove("is-bump");
+    void pill.offsetWidth;
+    pill.classList.add("is-bump");
+  });
+  show();
+}
+
 async function render(sid, formIndex = 0, { scroll = false } = {}) {
   // Accept a forme's own id too (e.g. ?pokemon=sedimentalbloom).
   if (!forms.has(sid) && byId[sid]) sid = byId[sid].speciesId;
@@ -346,6 +390,7 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
   });
   band.querySelectorAll("[data-form]").forEach((b) =>
     b.addEventListener("click", () => render(sid, Number(b.dataset.form))));
+  teamTools(mon);
 
   if (scroll) window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   // Same forme family or same photo: keep the background still and just fade

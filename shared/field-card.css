@@ -224,10 +224,19 @@
   .form-pill { transition: none; }
 }
 
-.shiny-toggle {
+/* Bottom left of the photo: shiny, add to team, and the team count. */
+.band-tools {
   position: absolute;
+  z-index: 3;
   left: calc(var(--frame) + var(--gutter));
   bottom: clamp(24px, 3vw, 36px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shiny-toggle,
+.team-add,
+.team-count {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -242,6 +251,73 @@
   letter-spacing: 0.24em;
   text-transform: uppercase;
   cursor: pointer;
+}
+.team-count {
+  padding-inline: 12px;
+  text-decoration: none;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+.team-count:hover,
+.team-add:hover,
+.shiny-toggle:hover {
+  border-color: rgba(243, 239, 220, 0.8);
+}
+/* A plus that turns into a tick once it's on the team. */
+.team-add-mark {
+  position: relative;
+  width: 11px;
+  height: 11px;
+}
+.team-add-mark::before,
+.team-add-mark::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 11px;
+  height: 2px;
+  margin: -1px 0 0 -5.5px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.team-add-mark::after {
+  transform: rotate(90deg);
+}
+.team-add[aria-pressed="true"] .team-add-mark::before {
+  width: 5px;
+  transform: translate(-1px, 2px) rotate(45deg);
+}
+.team-add[aria-pressed="true"] .team-add-mark::after {
+  width: 9px;
+  transform: translate(3px, 0) rotate(-50deg);
+}
+.team-add[aria-pressed="true"] {
+  background: var(--cream);
+  border-color: var(--cream);
+  color: var(--ink);
+}
+.team-add,
+.team-count {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
+}
+.team-add:active {
+  transform: scale(0.96);
+}
+.team-count.is-bump {
+  animation: team-bump 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.team-count.is-full {
+  animation: team-full 0.4s ease;
+  border-color: #e7a093;
+}
+@keyframes team-bump {
+  40% { transform: scale(1.14); }
+}
+@keyframes team-full {
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
 }
 .shiny-mark {
   width: 11px;
@@ -837,8 +913,14 @@ a.fam-node:hover {
     width: 100%;
     object-position: center bottom;
   }
-  .shiny-toggle {
+  .band-tools {
     bottom: 22px;
+    gap: 6px;
+  }
+  .shiny-toggle,
+  .team-add,
+  .team-count {
+    padding: 7px 11px;
   }
   .notes-grid {
     grid-template-columns: 1fr;
@@ -866,7 +948,9 @@ a.fam-node:hover {
 @media (prefers-reduced-motion: reduce) {
   .stat-fill,
   .shiny-star,
-  .shiny-toggle[aria-pressed="true"] .shiny-mark {
+  .shiny-toggle[aria-pressed="true"] .shiny-mark,
+  .team-count.is-bump,
+  .team-count.is-full {
     animation: none;
   }
   .shiny-star {

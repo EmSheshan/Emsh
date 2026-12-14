@@ -66,6 +66,22 @@ for (const r of regions) {
   }
 }
 
+// ---------------------------------------------------------------- team maker card
+
+{
+  const spot = document.querySelector(".toy-mons");
+  const picks = regions.flatMap((r) => r.mons).sort(() => Math.random() - 0.5);
+  const seen = new Set();
+  for (const m of picks) {
+    if (!spot || spot.children.length >= 3) break;
+    if (seen.has(m.family)) continue;
+    const art = `${m.region.key}/data/pokemonArt/${m.id}.webp`;
+    if (!(await load(art))) continue;
+    seen.add(m.family);
+    spot.insertAdjacentHTML("beforeend", `<img alt="" src="${art}">`);
+  }
+}
+
 // ---------------------------------------------------------------- hero
 
 const stage = document.querySelector(".hero-stage");

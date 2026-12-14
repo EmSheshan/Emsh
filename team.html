@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Team maker — emsh</title>
+    <meta name="description" content="Pick six of Em's fan-made Pokémon from Lacadia and Andela, check the team's type coverage, and save it as an image." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='22' y='22' width='56' height='56' fill='%23d8b95f' transform='rotate(45 50 50)'/></svg>"
+    />
+    <!-- Same field-guide system as the hub; each team slot and picker tile
+         carries data-region, so it takes its region's colours and type. -->
+    <link rel="stylesheet" href="shared/styles.css" />
+    <link rel="stylesheet" href="shared/field.css" />
+    <link rel="stylesheet" href="lacadia/data/region.css" />
+    <link rel="stylesheet" href="andela/data/region.css" />
+    <link rel="stylesheet" href="team.css" />
+    <script src="team.js" type="module"></script>
+  </head>
+  <body class="field team-page">
+    <nav class="team-top">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>emsh</a>
+      <span class="team-top-links">
+        <a href="lacadia/index.html">Lacadia</a>
+        <a href="andela/index.html">Andela</a>
+      </span>
+    </nav>
+
+    <main class="paper">
+      <header class="section-head team-head">
+        <div>
+          <p class="eyebrow">Toys</p>
+          <h1 class="section-title">Team maker</h1>
+        </div>
+        <div class="team-actions">
+          <button type="button" class="team-btn" data-act="random">Random</button>
+          <button type="button" class="team-btn" data-act="clear">Clear</button>
+          <button type="button" class="team-btn" data-act="link">Copy link</button>
+          <button type="button" class="team-btn team-btn--main" data-act="image">Save image</button>
+        </div>
+      </header>
+
+      <ol class="team-slots" aria-label="Your team"></ol>
+
+      <section class="coverage" aria-labelledby="coverage-title">
+        <h2 class="team-sub" id="coverage-title">Type coverage</h2>
+        <p class="coverage-key">How many of your team each attacking type hits hard <b class="is-weak">▲</b> or barely <b class="is-resist">▼</b></p>
+        <div class="coverage-grid"></div>
+      </section>
+
+      <section class="picker" aria-labelledby="picker-title">
+        <h2 class="team-sub" id="picker-title">Add Pokémon</h2>
+        <div class="search-filter-bar open">
+          <div class="search-wrapper">
+            <svg class="icon-svg search-icon" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true" width="20" height="20">
+              <path d="M782.87-98.52 526.91-354.48q-29.43 21.74-68.15 34.61Q420.04-307 375.48-307q-114.09 0-193.55-79.46-79.45-79.45-79.45-193.54 0-114.09 79.45-193.54Q261.39-853 375.48-853q114.09 0 193.54 79.46 79.46 79.45 79.46 193.54 0 45.13-12.87 83.28T601-429.7l256.52 257.09-74.65 74.09ZM375.48-413q69.91 0 118.45-48.54 48.55-48.55 48.55-118.46t-48.55-118.46Q445.39-747 375.48-747t-118.46 48.54Q208.48-649.91 208.48-580t48.54 118.46Q305.57-413 375.48-413Z" />
+            </svg>
+            <input type="text" class="search-input" placeholder="Search by name or type" autocomplete="off" aria-label="Search Pokémon" />
+          </div>
+          <div class="type-filter-container" role="group" aria-label="Region">
+            <button type="button" class="type-filter-btn active" data-region-filter="">Both regions</button>
+            <button type="button" class="type-filter-btn" data-region-filter="lacadia">Lacadia</button>
+            <button type="button" class="type-filter-btn" data-region-filter="andela">Andela</button>
+          </div>
+        </div>
+        <div class="picker-grid"></div>
+      </section>
+    </main>
+
+    <p class="team-toast" role="status" aria-live="polite"></p>
+
+    <footer class="footer">
+      <p>
+        Fan-made project, not affiliated with or endorsed by Pokémon, Nintendo,
+        Game Freak, or The Pokémon Company. Art &copy; @EmSheshan. Habitat
+        photos from Unsplash.
+      </p>
+    </footer>
+  </body>
+</html>
