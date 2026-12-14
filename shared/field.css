@@ -25,6 +25,19 @@
   font-display: swap;
 }
 
+/* Syne's latin file is Google's variable cut: declare its heavy weights too
+   (styles.css only declares 400), for Andela's titles and the section heads. */
+@font-face {
+  font-family: "Syne";
+  font-style: normal;
+  font-weight: 500 800;
+  font-display: swap;
+  src: url(assets/fonts/8vIH7w4qzmVxm2BL9A.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   --forest: #182820;
   --moss: #304b3b;
@@ -36,6 +49,12 @@
   --muted: #5c6b61;
   --line: rgba(24, 40, 32, 0.13);
   --night: #111a15;          /* page behind the sheet */
+  /* Each region overrides these in its data/region.css; the rules below use
+     them the same way everywhere, so only colour, type and pattern differ. */
+  --fade: linear-gradient(90deg, var(--gold), var(--moss));   /* the band under section titles */
+  --pattern: none;           /* the sheet's texture */
+  --display-weight: 400;     /* the region's display face: big words */
+  --name-weight: 700;        /* ...and names, titles */
 
   --serif: "Playfair Display", Georgia, serif;
   --head: "Syne", "DM Sans", sans-serif;
@@ -120,7 +139,7 @@ body.field .toggle-dark-mode {
   margin: 0 auto;
   border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
   color: var(--cream);
-  background: var(--paper);          /* the sheet; the photo is a window cut in it */
+  background: var(--paper) var(--pattern);          /* the sheet; the photo is a window cut in it */
 }
 
 /* The paper's edge casting a shadow into the recessed window -- strongest
@@ -347,18 +366,19 @@ body.field .toggle-dark-mode {
   position: relative;
   margin: 0;
   font-family: var(--serif);
-  font-weight: 400;
+  font-weight: var(--display-weight);
   font-size: clamp(5rem, 15vw, 13.5rem);
   line-height: 0.82;
   letter-spacing: -0.02em;
 }
-/* A small four-point sparkle in gold, the reference's star over the "i". */
+/* A small mark in gold at the top of the word's last letter. Inline, not
+   absolutely placed, so the gap after the letter is the same in every face. */
 .hero-spark {
-  position: absolute;
-  top: 0.04em;
-  right: -0.06em;
-  width: 0.2em;
-  height: 0.2em;
+  display: inline-block;
+  vertical-align: top;
+  margin-left: 0.05em;
+  width: 0.18em;
+  height: 0.18em;
   background: var(--gold);
   clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
 }
@@ -394,7 +414,7 @@ body.field .toggle-dark-mode {
   grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
   gap: clamp(28px, 4vw, 64px);
   padding: clamp(36px, 5vw, 64px) var(--gutter) clamp(48px, 6vw, 88px);
-  background: var(--paper);
+  background: var(--paper) var(--pattern);
   border-radius: 0 0 var(--sheet-radius) var(--sheet-radius);
 }
 
@@ -454,12 +474,20 @@ body.field .toggle-dark-mode {
   z-index: 1;
   margin: 0;
   font-family: var(--head);
-  font-weight: 700;
-  font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+  font-weight: var(--name-weight);
+  font-size: clamp(2.4rem, 4.6vw, 3.8rem);
   line-height: 1;
   letter-spacing: -0.01em;
-  text-transform: uppercase;
   color: var(--ink);
+}
+.section-title::after {
+  content: "";
+  display: block;
+  width: 120px;
+  height: 6px;
+  margin-top: 14px;
+  border-radius: 3px;
+  background: var(--fade);
 }
 .section-head--sub {
   margin-top: clamp(56px, 7vw, 96px);
@@ -470,6 +498,11 @@ body.field .toggle-dark-mode {
    scrolling. (The home page keeps the tall one.) */
 body.field:not(.hub):not(.field-card) .hero {
   min-height: min(52vh, 500px);
+}
+@media (max-width: 640px) {
+  body.field:not(.hub):not(.field-card) .hero {
+    min-height: 72svh;           /* phones stack art over title: they need the height */
+  }
 }
 
 /* ---------------------------------------------------------------- search */
@@ -668,10 +701,9 @@ body.field .name-row {
 }
 body.field .name {
   font-family: var(--head);
-  font-weight: 700;
+  font-weight: var(--name-weight);
   font-size: 1rem;
   letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: var(--ink);
   text-align: left;
 }

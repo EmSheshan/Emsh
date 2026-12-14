@@ -1,18 +1,42 @@
-/* region.css — this region's colours for the field-guide pages
-   (shared/field.css). Lacadia: the Instagram cards' deep navy and yellow, in the field-guide key.
+/* region.css — Lacadia's look on the shared field-guide pages (shared/field.css).
+   Both regions set the same tokens and get the same treatments (a fade band
+   under titles, mixed-case names); only these differ: colours,
+   the display face, the sheet's pattern and the small marker.
+   From the original Lacadia site: sand and peach with a basket weave, teal ink,
+   an orange accent, the orange-gold-teal fade, diamonds, Faculty Glyphic.
    Scoped to html[data-region] (and its body) so the hub can load every
-   region's file at once and each region card picks up its own colours. */
+   region's file at once and each region card picks up its own look. Rules
+   double [data-region] to outrank field.css's "body.field .x". */
+@font-face {
+  font-family: "Faculty Glyphic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../../shared/assets/fonts/FacultyGlyphic-latin.woff2) format("woff2");
+}
+
 html[data-region="lacadia"],
 html[data-region="lacadia"] body,
 [data-region="lacadia"] {
-  --forest: #1c2140;   /* dark surfaces: tiles, the hero window */
-  --moss: #3b4a86;     /* lines and accents */
-  --gold: #f2c94c;     /* highlights: dex numbers, diamonds */
-  --mist: #e5e6ef;     /* stat tracks */
-  --paper: #f6f5f0;    /* the sheet */
-  --cream: #f4efdc;    /* type on photos */
-  --ink: #1c2036;      /* text */
-  --muted: #5d6178;
-  --line: rgba(28, 32, 54, 0.13);
-  --night: #11142a;    /* the page behind the sheet */
+  --forest: #0f3e3c;   /* dark surfaces: tiles, the hero window */
+  --moss: #128884;     /* lines and accents */
+  --gold: #f87545;     /* highlights and the marker */
+  --mist: #efe2d6;     /* stat tracks */
+  --paper: #faf0e7;    /* the sheet */
+  --cream: #fcf3ea;    /* type on photos */
+  --ink: #004d4c;      /* text */
+  --muted: #507e77;
+  --line: rgba(0, 77, 76, 0.14);
+  --night: #0c2f2e;    /* the page behind the sheet */
+  --serif: "Faculty Glyphic", Georgia, serif;
+  --head: "Faculty Glyphic", Georgia, serif;
+  --display-weight: 400;   /* Faculty Glyphic has one weight */
+  --name-weight: 400;
+  --fade: linear-gradient(90deg, #f87545, #deb66d 50%, #128884);
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='a' width='40' height='40' patternTransform='rotate(45)scale(4)' patternUnits='userSpaceOnUse'%3E%3Crect width='100%25' height='100%25' fill='#faf0e7'/%3E%3Cpath fill='none' stroke='#f3e6db' stroke-width='4' d='M15 5h10v30H15zM35-5V5H5V-5zm0 40v10H5V35zm0-50h10v30H35zm20 30v10H25V15zm-40 0v10h-30V15zm20 10h10v30H35zm-40 0H5v30H-5zm0-40H5v30H-5z'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='800%25' height='800%25' fill='url(#a)'/%3E%3C/svg%3E");
+}
+
+/* Marker: a diamond. */
+[data-region="lacadia"][data-region] .hero-spark {
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }

@@ -115,7 +115,8 @@
   font-size: 0.76rem;
   font-weight: 600;
   letter-spacing: 0.3em;
-  color: var(--gold);
+  color: var(--cream);           /* the region's accent can be hard to read on a photo */
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
 }
 /* The big name, in the right half; longer names set smaller so they stay on
    one line. The number, types, kind and form tabs sit just above it. It lives
@@ -141,7 +142,7 @@
   margin: 0;
   text-align: left;
   font-family: var(--serif);
-  font-weight: 400;
+  font-weight: var(--display-weight);
   font-size: var(--name-size);
   line-height: 1;
   letter-spacing: -0.02em;
@@ -688,9 +689,8 @@ a.fam-node:hover {
 .fam-name {
   display: block;
   font-family: var(--head);
-  font-weight: 700;
+  font-weight: var(--name-weight);
   font-size: 1rem;
-  text-transform: uppercase;
   white-space: nowrap;           /* field-card.js shrinks long names to fit */
 }
 .fam-node.is-current .fam-name::before {
