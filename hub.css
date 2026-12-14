@@ -191,7 +191,7 @@
 }
 .toy-window {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   aspect-ratio: 16 / 10;
   overflow: hidden;
@@ -202,17 +202,16 @@
 }
 .toy-mons {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   width: 92%;
-  height: 86%;
+  height: 80%;
 }
 .toy-mons img {
   width: 36%;
   height: 100%;
   margin: 0 -3%;
   object-fit: contain;
-  object-position: bottom;
   filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.45));
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
