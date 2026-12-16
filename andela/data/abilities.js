@@ -923,4 +923,9 @@ export const abilities = {
     description: "Each time the Pokémon uses a dance move, its Attack and Sp. Atk rise by one stage.",
     tag: "andela",
   },
+  Miasma: {
+    description:
+      "When the Pokémon enters battle, it shrouds the field in miasma for five turns. Grounded Pokémon that aren't Poison- or Steel-type lose 1/16 of their max HP each turn.",
+    tag: "andela",
+  },
 };
