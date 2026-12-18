@@ -25,7 +25,7 @@ Pokémon in a family (canondex.csv) use their line's background too.
 
 None: every line has a photo.
 
-### Done (77)
+### Done (75)
 
 | file | | Pokémon |
 |---|---|---|
@@ -103,10 +103,8 @@ None: every line has a photo.
 | `boulder-beach` | sandy beach strewn with boulders | Mistocrat |
 | `bonfire` | bonfire throwing sparks at night | Dioblob, Frogre, Fiendango |
 | `forest` | lantern-lined shrine path through tall trees | Mambug, Scarabra |
-| `autumn-forest` | autumn forest | Traucasma |
-| `darkness` | full moon behind dark trees | Fiurasma |
-| `red-mountains` | red mountains | Vilasma |
+| `dusk-pines` | pines against a violet dusk | Traucasma, Fiurasma, Vilasma |
 
 ### Spare photos (not used by any line)
 
-`antique` · `beach` · `circus` · `cliff-face` · `deep-sea` · `heaven` · `ice` · `lotus-pond` · `mountains` · `museum` · `onion` · `river-ruins` · `river-buffalo` · `underground-station`
+`antique` · `autumn-forest` · `beach` · `circus` · `cliff-face` · `darkness` · `deep-sea` · `heaven` · `ice` · `lotus-pond` · `mountains` · `museum` · `onion` · `red-mountains` · `river-ruins` · `river-buffalo` · `underground-station`
