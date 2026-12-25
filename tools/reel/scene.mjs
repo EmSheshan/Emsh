@@ -1,8 +1,10 @@
-// scene.mjs — draws the reel. loadScene(mon) prepares everything that never
-// changes; the function it returns draws the frame at time t. A frame depends
-// on nothing but t, so frames can be rendered in any order, in parallel.
+// scene.mjs — draws the reels. soloScene() and lineScene() prepare everything
+// that never changes; the function they return draws the frame at time t. A
+// frame depends on nothing but t, so frames can be rendered in any order, in
+// parallel.
 //
-// Shots: silhouette walks up -> reveal -> cry -> dex text -> stats -> shiny.
+// One Pokémon: silhouette walks up -> reveal -> cry -> dex text -> stats -> shiny.
+// A line: silhouette -> reveal and cry, evolve, ... -> the family -> all shiny.
 // The look (gold name banner, halftone, frame, Smiley Sans) is the Instagram
 // carousel's. Text stays clear of what Instagram draws over a reel: the top
 // 220px, the bottom 340px and the buttons down the right.
@@ -12,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { T, WIPES, BEAT, FPS, statAt } from './timeline.mjs';
+import { BEAT, FPS, statAt } from './timeline.mjs';
 import { rng } from './audio.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -22,6 +24,7 @@ registerFont(path.join(HERE, 'SmileySans-Oblique.otf'), { family: 'SmileyOblique
 export const W = 1080, H = 1920;
 const PAD = 70;                    // backgrounds overhang this far, for camera shake
 const LEFT = 72;
+const LINE_FOOT = 1380;            // where the earlier stages of a line stand
 const GOLD = '#ffd200', PAPER = '#f4f1e8', NAVY = [14, 15, 34];
 const FONT = (px) => `${px}px "SmileyOblique"`;
 const TAU = Math.PI * 2;
@@ -93,10 +96,26 @@ function tinted(src, color) {
     return c;
 }
 
+/** Distance to the nearest empty cell of a grid, in cells (0 outside). */
+function insideDistance(solid, w, h) {
+    const d = Float32Array.from(solid, (s) => (s ? 1e6 : 0));
+    const at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : d[y * w + x]);
+    const pass = (x, y, s) => {
+        const i = y * w + x;
+        d[i] = Math.min(d[i], at(x - s, y) + 1, at(x, y - s) + 1, at(x - s, y - s) + 1.414, at(x + s, y - s) + 1.414);
+    };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) pass(x, y, 1);
+    for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) pass(x, y, -1);
+    return d;
+}
+
+const CELL = 16;                   // puppets bend on a grid this fine, in pixels
+
 /**
- * The art as a puppet. One flat picture, bent every frame: the feet stay
- * planted while the body breathes, sways and leans, and whatever is far from
- * the middle (horns, tails, wings) trails behind in a travelling wave.
+ * The art as a puppet. One flat picture, inflated into a rounded shape: the
+ * thick parts bulge towards the viewer, so when it turns they slide past the
+ * thin ones and the light moves over it. On top of that the feet stay planted
+ * while the body breathes and leans, and horns, tails and wings trail a little.
  */
 class Puppet {
     constructor(img, size) {
@@ -123,13 +142,32 @@ class Puppet {
         this.box = { x0, x1, y0, y1, cx: (x0 + x1) / 2, h: y1 - y0, w: x1 - x0 };
         this.color = sum.slice(0, 3).map((v) => v / Math.max(1, sum[3]));
         this.canvas = createCanvas(n, n);
+
+        // The inflated shape, on the bending grid, smoothed; then its slopes.
+        const g = this.cols = Math.ceil(n / CELL) + 2;
+        const solid = new Uint8Array(g * g);
+        for (let j = 0; j < g; j++) {
+            for (let i = 0; i < g; i++) solid[j * g + i] = i * CELL < n && j * CELL < n && d[(j * CELL * n + i * CELL) * 4 + 3] > 100 ? 1 : 0;
+        }
+        const thick = 0.13 * this.box.h / CELL;
+        let z = insideDistance(solid, g, g).map((v) => Math.sqrt(1 - (1 - clamp(v / thick)) ** 2));
+        for (let pass = 0; pass < 5; pass++) {
+            z = z.map((_, i) => {
+                const x = i % g, y = Math.floor(i / g);
+                let sum = 0;
+                for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) sum += z[clamp(y + b, 0, g - 1) * g + clamp(x + a, 0, g - 1)];
+                return sum / 9;
+            });
+        }
+        this.depth = z;
+        this.slopeX = z.map((_, i) => (z[Math.min(z.length - 1, i + 1)] - z[Math.max(0, i - 1)]) * 1.6);
+        this.slopeY = z.map((_, i) => ((z[i + g] ?? 0) - (z[i - g] ?? 0)) * 1.6);
     }
 
     /** All amounts are fractions of the body's height; 0 is the art as drawn. */
-    pose(t, { breathe = 0.012, sway = 0.01, flutter = 0.012, lean = 0, tremble = 0 } = {}) {
-        const { n, src, box } = this, B = 16;
-        const cols = Math.ceil(n / B) + 1;
-        const gx = new Float32Array(cols * cols), gy = new Float32Array(cols * cols);
+    pose(t, { breathe = 0.012, sway = 0.008, flutter = 0.005, lean = 0, tremble = 0, turn = Math.sin(TAU * t / 3.2), light = 0.2 } = {}) {
+        const { n, src, box, cols, depth } = this, B = CELL;
+        const gx = new Float32Array(cols * cols), gy = new Float32Array(cols * cols), gl = new Float32Array(cols * cols);
         const cy = box.y0 + box.h * 0.55;
         const br = Math.sin(TAU * t / 1.6), sw = Math.sin(TAU * t / 3.2 + 0.6);
         for (let j = 0; j < cols; j++) {
@@ -139,11 +177,13 @@ class Puppet {
                 const ex = (i * B - box.cx) / box.h, ey = (j * B - cy) / box.h;
                 const far = Math.min(1.2, Math.hypot(ex, ey) * 1.5);
                 const wave = TAU * t / 1.6 - far * 3.2;
-                gx[j * cols + i] = box.h * (sway * sw * up ** 1.6 + lean * up ** 1.4
+                const c = j * cols + i, near = depth[c] - 0.35;
+                gl[c] = 1 + light * (-this.slopeX[c] * (0.5 + 0.7 * turn) - this.slopeY[c] * 0.5);
+                gx[c] = box.h * (0.04 * turn * near * pin + sway * sw * up ** 1.6 + lean * up ** 1.4
                     + breathe * br * ex * 1.6 * pin
                     + flutter * pin * far ** 2 * Math.sin(wave + ex * 2)
                     + tremble * pin * Math.sin(t * 173 + ey * 9) * up);
-                gy[j * cols + i] = box.h * (-breathe * br * up - Math.abs(lean) * 0.25 * up ** 2
+                gy[c] = box.h * (-0.006 * Math.abs(turn) * near * pin - breathe * br * up - Math.abs(lean) * 0.25 * up ** 2
                     + flutter * pin * far ** 2 * Math.cos(wave - ey * 2) * Math.tanh(ex * 5)
                     + tremble * pin * Math.cos(t * 211 + ex * 9) * up * 0.6);
             }
@@ -154,10 +194,11 @@ class Puppet {
             const j = Math.floor(y / B), fy = (y - j * B) / B;
             for (let i = 0; i * B < n; i++) {
                 const a = j * cols + i, b = a + cols;
-                let dx = lerp(gx[a], gx[b], fy), dy = lerp(gy[a], gy[b], fy);
+                let dx = lerp(gx[a], gx[b], fy), dy = lerp(gy[a], gy[b], fy), li = lerp(gl[a], gl[b], fy);
+                const sl = (lerp(gl[a + 1], gl[b + 1], fy) - li) / B;
                 const sx = (lerp(gx[a + 1], gx[b + 1], fy) - dx) / B, sy = (lerp(gy[a + 1], gy[b + 1], fy) - dy) / B;
                 const end = Math.min(n, (i + 1) * B);
-                for (let x = i * B; x < end; x++, dx += sx, dy += sy) {
+                for (let x = i * B; x < end; x++, dx += sx, dy += sy, li += sl) {
                     const u = x - dx, v = y - dy;
                     if (u < 0 || v < 0 || u >= n - 1 || v >= n - 1) continue;
                     const ix = u | 0, iy = v | 0, fu = u - ix, fv = v - iy;
@@ -165,7 +206,7 @@ class Puppet {
                     const w0 = (1 - fu) * (1 - fv), w1 = fu * (1 - fv), w2 = (1 - fu) * fv, w3 = fu * fv;
                     const al = src[p + 3] * w0 + src[p + 7] * w1 + src[q + 3] * w2 + src[q + 7] * w3;
                     if (al < 1) continue;
-                    const o = (y * n + x) * 4, k = 255 / al;
+                    const o = (y * n + x) * 4, k = 255 / al * li;
                     out[o] = (src[p] * w0 + src[p + 4] * w1 + src[q] * w2 + src[q + 4] * w3) * k;
                     out[o + 1] = (src[p + 1] * w0 + src[p + 5] * w1 + src[q + 1] * w2 + src[q + 5] * w3) * k;
                     out[o + 2] = (src[p + 2] * w0 + src[p + 6] * w1 + src[q + 2] * w2 + src[q + 6] * w3) * k;
@@ -203,7 +244,12 @@ class Puppet {
 
 // ---------------------------------------------------------------- scene
 
-export async function loadScene({ mon, number, art, shiny, photo, cryEnv }) {
+/**
+ * Everything one Pokémon needs on screen: its puppets, colours and backdrops,
+ * and the shots it can star in. T is the timeline, `stage` its part of it, and
+ * `fit` its size next to the others in its line (1 = full).
+ */
+async function loadCast({ mon, number, art, shiny, photo, cryEnv }, T, me, fit = 1) {
     const [artImg, shinyImg, photoImg] = await Promise.all([art, shiny, photo].map((f) => (f ? loadPicture(f) : null)));
     const poses = JSON.parse(fs.readFileSync(path.join(HERE, 'poses.json'), 'utf8'));
     const mouth = poses[mon.id]?.mouth ?? [0.5, 0.3];
@@ -562,15 +608,43 @@ export async function loadScene({ mon, number, art, shiny, photo, cryEnv }) {
 
     // ------------------------------------------------ camera
 
-    const cryAt = (t) => cryEnv[Math.round((t - T.cry) * FPS)] ?? 0;
+    const cryAt = (t) => cryEnv[Math.round((t - me.cry) * FPS)] ?? 0;
 
     function shake(t) {
         let a = 0;
-        T.stomps.forEach((s, i) => { if (t >= s) a += (14 + i * 9) * Math.exp(-(t - s) * 9); });
-        if (t >= T.reveal) a += 46 * Math.exp(-(t - T.reveal) * 7);
-        a += cryAt(t) * 24;
+        if (me === T.stages[0]) T.stomps.forEach((s, i) => { if (t >= s) a += (14 + i * 9) * Math.exp(-(t - s) * 9); });
+        if (t >= me.reveal) a += 46 * Math.exp(-(t - me.reveal) * 7);
+        a += cryAt(t) * (me.inhale ? 24 : 12);
         const k = t * 31;
         return [a * Math.sin(k * 1.9 + 1), a * Math.cos(k * 2.7)];
+    }
+
+    /** Rings leaving the mouth, as strong as the cry was when they left. */
+    function cryRings(ctx, t, x, y) {
+        for (let s = me.cry, i = 0; s <= t; s += 0.1, i++) {
+            const p = cryAt(s);
+            if (p > 0.12) shock(ctx, x, y, t - s, { life: 0.55, reach: 1500, width: 14 + 60 * p, color: i % 2 ? rgb(GOLD).join(',') : '255,255,255' });
+        }
+    }
+
+    /** The cry's own waveform, filling as it plays; p 0-1 brings it in. */
+    function waveform(ctx, t, p) {
+        const n = 46, wx = LEFT, ww = 850, wy = me.inhale ? 1420 : 1560;
+        const show = outCubic(p);
+        ctx.globalAlpha = show;
+        if (!me.inhale) panel(ctx, LEFT - 26, wy - 160, W - 2 * (LEFT - 26), 246);
+        label(ctx, `${mon.name}'s cry`, wx, wy - 98, 46);
+        for (let i = 0; i < n; i++) {
+            const at = i / n * (cryEnv.length - 1), v = cryEnv[Math.round(at)];
+            const played = (t - me.cry) * FPS >= at;
+            const hot = played ? Math.exp(-((t - me.cry) * FPS - at) * 0.35) : 0;
+            const bh = Math.max(8, 118 * v * show) * (1 + hot * 0.5);
+            ctx.fillStyle = played ? GOLD : 'rgba(255,255,255,0.45)';
+            ctx.beginPath();
+            ctx.roundRect(wx + i * ww / n, wy - bh / 2, ww / n - 7, bh, 5);
+            ctx.fill();
+        }
+        ctx.globalAlpha = 1;
     }
 
     // ------------------------------------------------ shots
@@ -579,7 +653,7 @@ export async function loadScene({ mon, number, art, shiny, photo, cryEnv }) {
     function walkUp(ctx, t) {
         const near = T.stomps.reduce((s, at) => s + smooth(ramp(t, at - 0.28, at)), 0) - 1;
         const step = T.stomps.findLast((s) => t >= s), since = t - step;
-        const charge = ramp(t, T.charge, T.reveal);
+        const charge = ramp(t, T.charge, me.reveal);
         const height = 540 + near * 165 - 60 * smooth(charge);
         const foot = 1340 + near * 95;
         const hop = Math.max(0, ...T.stomps.slice(1).map((s) => Math.sin(Math.PI * ramp(t, s - 0.3, s))));
@@ -596,7 +670,7 @@ export async function loadScene({ mon, number, art, shiny, photo, cryEnv }) {
 
         const sq = ring(since, 2.6, 7) * (near >= 0 ? 0.05 : 0);
         shadow(ctx, W / 2, foot, height * 0.7, 0.8);
-        main.pose(t, { sway: 0.02, lean: 0.02 * Math.sin(t * 4), tremble: charge * 0.004 });
+        main.pose(t, { sway: 0.012, light: 0, tremble: charge * 0.004 });
         const black = tinted(main.canvas, '#06060e'), rim = tinted(main.canvas, css(lit));
         main.draw(ctx, W / 2, foot - hop * 40, height, {
             rot: 0.02 * Math.sin(t * 3.9), sx: 1 + sq + charge * 0.06, sy: 1 - sq - charge * 0.08,
@@ -655,19 +729,22 @@ export async function loadScene({ mon, number, art, shiny, photo, cryEnv }) {
     }
 
     function reveal(ctx, t) {
-        const a = t - T.reveal;
-        const land = ramp(a, 0, 0.3), inhale = smooth(ramp(t, T.inhale - 0.12, T.inhale));
+        const a = t - me.reveal;
+        const land = ramp(a, 0, 0.3), inhale = me.inhale ? smooth(ramp(t, me.inhale - 0.12, me.inhale)) : 0;
+        const loud = me.inhale ? 0 : cryAt(t);            // in a line, it cries right here
         stageShot(ctx, t, stageBg, css(lit, 0.34), mon.name);
         shock(ctx, W / 2, 900, a, { reach: 1500, width: 120 });
         shock(ctx, W / 2, 900, a - 0.1, { reach: 1300, width: 50, color: rgb(GOLD).join(',') });
         burst(ctx, 'reveal-back', a, W / 2, 950, { count: 40, speed: 2500 });
 
-        const height = Math.min(1010, 1000 * main.box.h / main.box.w);
-        const foot = 1490, k = lerp(1.7, 1, outBack(land, 1.4));
+        const height = Math.min(1010, 1000 * main.box.h / main.box.w) * fit;
+        const foot = me.inhale ? 1490 : LINE_FOOT, k = lerp(1.7, 1, outBack(land, 1.4));
         const wob = ring(a - 0.16, 2.4, 5) * 0.045;
-        shadow(ctx, W / 2, foot - 10, 520, 0.6 * land);
-        main.pose(t, { breathe: 0.016, flutter: 0.02 + 0.05 * Math.exp(-a * 3) });
-        const opt = { sx: 1 + wob, sy: 1 - wob };
+        shadow(ctx, W / 2, foot - 10, 520 * fit, 0.6 * land);
+        if (loud) speedLines(ctx, t, W / 2, 900, 560, 0.3 + loud * 0.4);
+        if (!me.inhale) cryRings(ctx, t, W / 2 + (mouth[0] - 0.5) * height, foot - height * (1 - mouth[1]));
+        main.pose(t, { breathe: 0.016, flutter: 0.006 + 0.05 * Math.exp(-a * 3) + loud * 0.012, tremble: loud * 0.005 });
+        const opt = { sx: 1 + wob + loud * 0.03, sy: 1 - wob + loud * 0.07 };
         // Coloured echoes catching up with the art, then its glow.
         const lag = 1 - outCubic(ramp(a, 0, 0.5));
         const h = height * k * (1 - 0.04 * inhale);
@@ -700,6 +777,7 @@ export async function loadScene({ mon, number, art, shiny, photo, cryEnv }) {
             ctx.drawImage(im, -105, -21, 210, 42);
             ctx.restore();
         });
+        if (!me.inhale) waveform(ctx, t, ramp(t, me.cry - 0.3, me.cry));
         frame(ctx);
         const flash = a < 0.034 ? 1 : 0.85 * (1 - ramp(a, 0.03, 0.3));
         if (flash > 0) wash(ctx, `rgba(255,255,255,${flash})`);
@@ -707,8 +785,8 @@ export async function loadScene({ mon, number, art, shiny, photo, cryEnv }) {
 
     /** Breath in, then the cry: rings and glow follow its real loudness. */
     function cryShot(ctx, t) {
-        const breath = smooth(ramp(t, T.inhale, T.cry - 0.06)) * (1 - ramp(t, T.cry - 0.06, T.cry + 0.02));
-        const out = outBack(ramp(t, T.cry - 0.06, T.cry + 0.14), 1.6);
+        const breath = smooth(ramp(t, me.inhale, me.cry - 0.06)) * (1 - ramp(t, me.cry - 0.06, me.cry + 0.02));
+        const out = outBack(ramp(t, me.cry - 0.06, me.cry + 0.14), 1.6);
         const loud = cryAt(t);
         const height = lerp(1180, 2150, out) - 60 * breath + loud * 40;
         const k = height / close.box.h;
@@ -722,16 +800,13 @@ export async function loadScene({ mon, number, art, shiny, photo, cryEnv }) {
         wash(ctx, css(NAVY, lerp(0.35, 0.78, breath) * (1 - loud * 0.75)));
         rays(ctx, mx, my, t * 0.7, css(lit, 0.08 + loud * 0.24), 14);
         if (breath > 0) speedLines(ctx, t, mx, my, 560, 0.28 * breath, lit.join(','));
-        if (t >= T.cry) {
+        if (t >= me.cry) {
             speedLines(ctx, t, mx, my, 600 - loud * 150, 0.35 + loud * 0.5);
-            for (let s = T.cry; s <= t; s += 0.1) {
-                const p = cryAt(s);
-                if (p > 0.12) shock(ctx, mx, my, t - s, { life: 0.55, reach: 1500, width: 14 + 60 * p, color: Math.round((s - T.cry) * 10) % 2 ? rgb(GOLD).join(',') : '255,255,255' });
-            }
+            cryRings(ctx, t, mx, my);
         }
         close.pose(t, {
-            breathe: 0.01, sway: 0.004, flutter: 0.014 + loud * 0.03,
-            lean: -0.05 * breath + 0.05 * out * (1 - ramp(t, 6.6, 7.1)), tremble: loud * 0.006,
+            breathe: 0.01, sway: 0.004, flutter: 0.005 + loud * 0.012,
+            lean: -0.05 * breath + 0.05 * out * (1 - ramp(t, me.close - 0.6, me.close - 0.1)), tremble: loud * 0.006,
         });
         const split = loud * 26;
         close.draw(ctx, x, foot, height, {
@@ -741,32 +816,17 @@ export async function loadScene({ mon, number, art, shiny, photo, cryEnv }) {
                 [null],
             ],
         });
-        burst(ctx, 'cry-front', t - T.cry, mx, my + 100, { count: 34, speed: 3200, size: 34, life: 1.7, gravity: 900 });
+        burst(ctx, 'cry-front', t - me.cry, mx, my + 100, { count: 34, speed: 3200, size: 34, life: 1.7, gravity: 900 });
         const floor = ctx.createLinearGradient(0, 1120, 0, 1420);
         floor.addColorStop(0, css(NAVY, 0));
         floor.addColorStop(1, css(NAVY, 0.88));
         ctx.fillStyle = floor;
         ctx.fillRect(-PAD, 1120, W + 2 * PAD, H + PAD - 1120);
 
-        // The cry's own waveform, filling as it plays.
-        const n = 46, wx = LEFT, ww = 850, wy = 1420;
-        const show = outCubic(ramp(t, T.inhale + 0.1, T.cry));
-        ctx.globalAlpha = show;
-        label(ctx, `${mon.name}'s cry`, wx, wy - 98, 46);
-        for (let i = 0; i < n; i++) {
-            const at = i / n * (cryEnv.length - 1), v = cryEnv[Math.round(at)];
-            const played = (t - T.cry) * FPS >= at;
-            const hot = played ? Math.exp(-((t - T.cry) * FPS - at) * 0.35) : 0;
-            const bh = Math.max(8, 118 * v * show) * (1 + hot * 0.5);
-            ctx.fillStyle = played ? GOLD : 'rgba(255,255,255,0.45)';
-            ctx.beginPath();
-            ctx.roundRect(wx + i * ww / n, wy - bh / 2, ww / n - 7, bh, 5);
-            ctx.fill();
-        }
-        ctx.globalAlpha = 1;
+        waveform(ctx, t, ramp(t, me.inhale + 0.1, me.cry));
         frame(ctx);
-        const flash = 0.7 * (1 - ramp(t, T.cry, T.cry + 0.16));
-        if (t >= T.cry && flash > 0) wash(ctx, `rgba(255,255,255,${flash})`);
+        const flash = 0.7 * (1 - ramp(t, me.cry, me.cry + 0.16));
+        if (t >= me.cry && flash > 0) wash(ctx, `rgba(255,255,255,${flash})`);
     }
 
     /** Standing in its habitat, with the dex text. */
@@ -778,7 +838,7 @@ export async function loadScene({ mon, number, art, shiny, photo, cryEnv }) {
         const height = Math.min(880, 960 * main.box.h / main.box.w), foot = 1650;
         const inn = outCubic(ramp(a, -0.1, 0.4));
         shadow(ctx, W / 2, foot - 8, 500, 0.75);
-        main.pose(t, { breathe: 0.016, sway: 0.014, flutter: 0.022 });
+        main.pose(t, { breathe: 0.016, sway: 0.014, flutter: 0.006 });
         const beat = ring((t - T.dex) % (2 * BEAT), 1.6, 6) * 0.008;
         main.draw(ctx, W / 2 + (1 - inn) * 500, foot, height, {
             sx: 1 + beat, sy: 1 - beat,
@@ -812,10 +872,10 @@ export async function loadScene({ mon, number, art, shiny, photo, cryEnv }) {
         ctx.drawImage(dots, -PAD, -PAD);
         const height = Math.min(640, 820 * main.box.h / main.box.w), foot = 1720;
         // A little hop on every bar.
-        const hits = STATS.map((_, i) => t - statAt(i)).filter((x) => x >= 0);
+        const hits = STATS.map((_, i) => t - statAt(T, i)).filter((x) => x >= 0);
         const j = hits.length ? ring(hits.at(-1), 2.5, 9) * 0.035 : 0;
         shadow(ctx, W / 2, foot - 8, 440, 0.75);
-        main.pose(t, { breathe: 0.016, sway: 0.014, flutter: 0.022 });
+        main.pose(t, { breathe: 0.016, sway: 0.014, flutter: 0.006 });
         main.draw(ctx, W / 2, foot, height, {
             sx: 1 - j, sy: 1 + j,
             layers: [[main.glow('#fff3c4'), 0, 0, 0.75, 'lighter'], [null]],
@@ -825,8 +885,8 @@ export async function loadScene({ mon, number, art, shiny, photo, cryEnv }) {
         panel(ctx, LEFT - 14, top, W - 2 * (LEFT - 14), h);
         let total = 0;
         STATS.forEach(([key, name, color], i) => {
-            const v = mon.baseStats[key], p = outCubic(ramp(t, statAt(i), statAt(i) + 0.3));
-            const hot = t >= statAt(i) ? Math.exp(-(t - statAt(i)) * 7) : 0;
+            const v = mon.baseStats[key], p = outCubic(ramp(t, statAt(T, i), statAt(T, i) + 0.3));
+            const hot = t >= statAt(T, i) ? Math.exp(-(t - statAt(T, i)) * 7) : 0;
             const mid = top + 20 + i * row + row / 2, bx = 300, bw = 560;
             total += v * p;
             text(ctx, name, LEFT + 20, mid + 17, 48);
@@ -842,11 +902,192 @@ export async function loadScene({ mon, number, art, shiny, photo, cryEnv }) {
             }
             text(ctx, String(Math.round(v * p)), bx + bw + 28, mid + 19, 54);
         });
-        const done = Math.exp(-Math.max(0, t - statAt(5) - 0.3) * 6) * (t > statAt(5) + 0.3 ? 1 : 0);
+        const done = Math.exp(-Math.max(0, t - statAt(T, 5) - 0.3) * 6) * (t > statAt(T, 5) + 0.3 ? 1 : 0);
         label(ctx, 'Base stat total', LEFT + 6, top + h + 74, 42);
         ctx.font = FONT(42);
         text(ctx, String(Math.round(total)), LEFT + 60 + ctx.measureText('BASE STAT TOTAL').width, top + h + 88, 92 + done * 26, PAPER, { shade: 5 });
         banner(ctx, mon.name, 1);
+        frame(ctx);
+    }
+
+    /**
+     * A glint crossing the screen, left to right, from age 0. paint(false)
+     * draws what is still ahead of it, paint(true) what it has passed.
+     */
+    function sweep(ctx, age, paint) {
+        const p = ramp(age, 0, 0.4), edge = lerp(-200, W + 200, smooth(p)), lean = 160;
+        for (const swept of [false, true]) {
+            if (swept ? p <= 0 : p >= 1) continue;
+            const far = swept ? -PAD - 400 : W + PAD + 400;
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(edge + lean, -PAD); ctx.lineTo(edge - lean, H + PAD);
+            ctx.lineTo(far, H + PAD); ctx.lineTo(far, -PAD);
+            ctx.clip();
+            paint(swept);
+            ctx.restore();
+        }
+        if (p <= 0 || p >= 1) return;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (const [w, alpha] of [[150, 0.25], [70, 0.45], [18, 1]]) {
+            ctx.fillStyle = `rgba(255,250,215,${alpha})`;
+            ctx.beginPath();
+            ctx.moveTo(edge + lean - w, -PAD); ctx.lineTo(edge + lean + w, -PAD);
+            ctx.lineTo(edge - lean + w, H + PAD); ctx.lineTo(edge - lean - w, H + PAD);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    function sparkles(ctx, age) {
+        const r = rng('sparkles');
+        for (let i = 0; i < 26; i++) {
+            const at = r() * 2.1, x = 70 + r() * (W - 140), y = 430 + r() * 950, size = 26 + r() * 58;
+            const life = (age - at) / 0.55;
+            if (life > 0 && life < 1) star(ctx, x, y, size * Math.sin(Math.PI * life), '#ffffff');
+        }
+    }
+
+    function shinyTag(ctx, e, y = 424) {
+        if (e <= 0) return;
+        ctx.save();
+        ctx.translate(LEFT + 100, y);
+        ctx.scale(e, e);
+        ctx.fillStyle = 'rgba(12,14,30,0.85)';
+        ctx.beginPath();
+        ctx.roundRect(-104, -38, 220, 76, 38);
+        ctx.fill();
+        star(ctx, -58, 0, 25, GOLD);
+        text(ctx, 'Shiny', -22, 18, 52, GOLD);
+        ctx.restore();
+    }
+
+    /** The art turning into a shape of pure light, and that into `next`. */
+    function evolve(ctx, t, next) {
+        const a = t - me.evolve, span = me.close - me.evolve, p = a / span;
+        const white = smooth(ramp(a, 0, 0.45)), foot = LINE_FOOT;
+        // Reach for the new shape, slip back, reach further, get there.
+        const m = [[0.5, 0.95, 0.4], [0.95, 1.2, -0.3], [1.2, 1.6, 0.65], [1.6, 1.8, -0.25], [1.8, 2.2, 0.5]]
+            .reduce((sum, [from, to, by]) => sum + by * smooth(ramp(a, from, to)), 0);
+        put(ctx, stageBg);
+        wash(ctx, css(NAVY, 0.72 * white));
+        rays(ctx, W / 2, 880, -t * (0.3 + p), css(lit, 0.1 + 0.2 * p), 14);
+        ctx.drawImage(burstDots, -PAD, -PAD);
+        speedLines(ctx, t, W / 2, 880, lerp(900, 480, p), 0.35 * p, lit.join(','));
+
+        const r = rng(`evolve:${mon.id}`);                    // light spiralling in
+        for (let i = 0; i < 70; i++) {
+            const start = r() * (span - 0.4), q = (a - start) / 0.8, spin = r() * TAU, far = 500 + r() * 500, s = 7 + r() * 15;
+            if (q <= 0 || q >= 1) continue;
+            const d = far * (1 - q) ** 1.5, an = spin + q * 2.4;
+            star(ctx, W / 2 + Math.cos(an) * d, 880 + Math.sin(an) * d * 1.1, s * Math.sin(Math.PI * q) * 1.6, i % 3 ? '#ffffff' : css(lit));
+        }
+
+        if (a < 0.5) {
+            const height = Math.min(1010, 1000 * main.box.h / main.box.w) * fit;
+            shadow(ctx, W / 2, foot - 10, 520 * fit, 0.6);
+            main.pose(t, { breathe: 0.016, flutter: 0.006 });
+            main.draw(ctx, W / 2, foot, height, { layers: [[main.glow('#fff3c4'), 0, 0, 0.85, 'lighter'], [null], [tinted(main.canvas, '#ffffff'), 0, 0, white]] });
+        }
+        if (a >= 0.45) {
+            const shape = morph(outline(), next.outline(), clamp(m));
+            const glow = blurred(shape, shape.width / 2, shape.height / 2, 16);
+            ctx.save();
+            ctx.translate(W / 2, foot);
+            const pulse = 1 + 0.02 * Math.sin(t * 16) * p;
+            ctx.scale(pulse, pulse);
+            ctx.globalCompositeOperation = 'lighter';
+            for (const [k, alpha] of [[1.1, 0.16 + 0.14 * p], [1.02, 0.3]]) ctx.drawImage(tinted(glow, css(lit)), -SHAPE.w / 2 * k, -SHAPE.up * k, SHAPE.w * k, SHAPE.h * k);
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.drawImage(shape, -SHAPE.w / 2, -SHAPE.up, SHAPE.w, SHAPE.h);
+            ctx.restore();
+        }
+        const say = outCubic(ramp(a, 0.1, 0.35));
+        ctx.globalAlpha = say * (1 - ramp(a, span - 0.25, span));
+        text(ctx, 'What?', W / 2, 330, 92, PAPER, { align: 'center', shade: 6 });
+        ctx.globalAlpha *= ramp(a, 0.45, 0.65);
+        let size = 92;
+        ctx.font = FONT(size);
+        while (ctx.measureText(`${mon.name} is evolving!`).width > 900) ctx.font = FONT(size -= 4);
+        text(ctx, `${mon.name} is evolving!`, W / 2, 436, size, GOLD, { align: 'center', shade: 6 });
+        ctx.globalAlpha = 1;
+        frame(ctx);
+        const flash = ramp(a, span - 0.22, span) ** 2;
+        if (flash > 0) wash(ctx, `rgba(255,255,255,${flash})`);
+    }
+
+    /** Its outline as it stands on the stage: signed distances for morph(). */
+    let shapeField;
+    function outline() {
+        if (shapeField) return shapeField;
+        const { w, h, up, step } = SHAPE, gw = w / step, gh = h / step;
+        const c = createCanvas(gw, gh), x = c.getContext('2d');
+        x.scale(1 / step, 1 / step);
+        main.pose(0, { breathe: 0, sway: 0, flutter: 0, turn: 0 });
+        main.draw(x, w / 2, up, Math.min(1010, 1000 * main.box.h / main.box.w) * fit);
+        const d = x.getImageData(0, 0, gw, gh).data;
+        const solid = Uint8Array.from({ length: gw * gh }, (_, i) => (d[i * 4 + 3] > 127 ? 1 : 0));
+        const inn = insideDistance(solid, gw, gh), out = insideDistance(solid.map((s) => 1 - s), gw, gh);
+        shapeField = inn.map((v, i) => v - out[i]);
+        return shapeField;
+    }
+
+    /** The whole line together: each hops as its name lights up, then all turn shiny. */
+    function family(ctx, t, line) {
+        const a = t - T.family, s = t - T.sparkle, gold = smooth(ramp(s, 0, 0.4));
+        put(ctx, cardBg, 0, 0, 1.04 + a * 0.008);
+        motes(ctx, t, '255,240,190', 44);
+        ctx.drawImage(dots, -PAD, -PAD);
+        if (gold > 0) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'soft-light';
+            wash(ctx, `rgba(255,190,40,${0.75 * gold})`);
+            ctx.globalCompositeOperation = 'lighter';
+            rays(ctx, W / 2, 1000, t * 0.3, `rgba(255,205,90,${0.16 * gold})`);
+            ctx.restore();
+        }
+        // The last stage stands behind; the others in front, left then right.
+        const tall = Math.max(...line.map((c) => c.mon.heightm ?? 1));
+        const spots = line.map((c, i) => {
+            const back = i === line.length - 1, side = i % 2 ? 1 : -1;
+            const rel = clamp(((c.mon.heightm ?? 1) / tall) ** 0.32, 0.5, 1);
+            const box = c.main.box, h = Math.min(back ? 900 : 760 * rel, (back ? 860 : 470) * box.h / box.w);
+            return { c, i, h, x: back ? W / 2 : W / 2 + side * 290, foot: back ? 1400 : 1560 + (i % 2 ? -10 : 10), w: h * box.w / box.h };
+        });
+        const order = [spots.at(-1), ...spots.slice(0, -1)];
+        const since = (i) => t - T.hops[i];
+        for (const o of order) shadow(ctx, o.x, o.foot - 6, o.w * 0.55, 0.7);
+        sweep(ctx, s, (swept) => {
+            for (const o of order) {
+                const who = (swept && o.c.alt) || o.c.main;
+                const jump = Math.max(0, Math.sin(Math.PI * ramp(since(o.i), 0, 0.3))) * 70
+                    + Math.max(0, Math.sin(Math.PI * ramp(s - 0.45 - o.i * 0.08, 0, 0.3))) * 90;
+                const land = ring(since(o.i) - 0.3, 2.6, 7) * 0.06;
+                who.pose(t + o.i * 0.7, { breathe: 0.016, flutter: 0.006 });
+                who.draw(ctx, o.x, o.foot - jump, o.h, {
+                    sx: 1 + land, sy: 1 - land,
+                    layers: [[who.glow('#fff3c4'), 0, 0, 0.8, 'lighter'], [tinted(who.canvas, css(NAVY)), 8, 8, 0.45], [null]],
+                });
+            }
+        });
+        sparkles(ctx, s);
+
+        banner(ctx, `The ${line[0].mon.name} line`, outBack(ramp(a, 0.05, 0.3), 1.1));
+        const names = line.map((c) => c.mon.name);
+        let size = 60;
+        const width = () => { ctx.font = FONT(size); return names.reduce((sum, n) => sum + ctx.measureText(n).width, (names.length - 1) * 70); };
+        while (width() > W - 2 * LEFT) size -= 2;
+        let x = LEFT;
+        names.forEach((n, i) => {
+            const on = since(i) >= 0, hot = on ? Math.exp(-since(i) * 6) : 0;
+            if (on) text(ctx, n, x, 440 - hot * 16, size, css(mix(rgb(PAPER), rgb(GOLD), hot)), { shade: 4 });
+            x += ctx.measureText(n).width;
+            if (i < names.length - 1 && since(i + 1) >= 0) { ctx.fillStyle = GOLD; diamond(ctx, x + 36, 440 - size * 0.34, 11); ctx.fill(); }
+            x += 70;
+        });
+        if (line.some((c) => c.alt)) shinyTag(ctx, outBack(ramp(s, 0.3, 0.55)), 516);
+        handle(ctx, outBack(ramp(s, 0.6, 0.9), 1.1), 1610);
         frame(ctx);
     }
 
@@ -855,79 +1096,75 @@ export async function loadScene({ mon, number, art, shiny, photo, cryEnv }) {
         const a = t - T.shiny, s = t - T.sparkle, puppet = alt ?? main;
         stageShot(ctx, t, shinyBg, 'rgba(255,240,170,0.3)', alt ? 'Shiny' : mon.name);
         const height = Math.min(960, 980 * main.box.h / main.box.w), foot = 1390, inn = outBack(ramp(a, 0, 0.35), 1.2);
-        const pose = { breathe: 0.016, flutter: 0.022 };
+        const pose = { breathe: 0.016, flutter: 0.006 };
         const wob = ring(s - 0.35, 2.2, 5) * 0.05;
         const place = [W / 2, foot, height * lerp(0.8, 1, inn), { sx: 1 + wob, sy: 1 - wob }];
         shadow(ctx, W / 2, foot - 10, 520, 0.6);
         shock(ctx, W / 2, 900, s - 0.32, { reach: 1300, width: 70 });
-        const p = alt ? ramp(s, 0, 0.4) : 1;
-        const edge = lerp(-200, W + 200, smooth(p)), lean = 160;
-        const side = (left) => {
-            ctx.beginPath();
-            ctx.moveTo(edge + lean, -PAD); ctx.lineTo(edge - lean, H + PAD);
-            ctx.lineTo(left ? -PAD - 400 : W + PAD + 400, H + PAD); ctx.lineTo(left ? -PAD - 400 : W + PAD + 400, -PAD);
-            ctx.clip();
-        };
-        for (const [who, left] of [[main, false], [puppet, true]]) {
-            if ((left && p <= 0) || (!left && p >= 1)) continue;
+        sweep(ctx, alt ? s : 9, (swept) => {
+            const who = swept ? puppet : main;
             who.pose(t, pose);
-            ctx.save();
-            side(left);
             who.draw(ctx, ...place.slice(0, 3), {
                 ...place[3],
                 layers: [[who.glow('#fffbe0'), 0, 0, 0.8, 'lighter'], [tinted(who.canvas, '#3a1208'), 14, 14, 0.5], [null]],
             });
-            ctx.restore();
-        }
-        if (p > 0 && p < 1 && alt) {                         // the glint itself
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            for (const [w, al] of [[150, 0.25], [70, 0.45], [18, 1]]) {
-                ctx.fillStyle = `rgba(255,250,215,${al})`;
-                ctx.beginPath();
-                ctx.moveTo(edge + lean - w, -PAD); ctx.lineTo(edge + lean + w, -PAD);
-                ctx.lineTo(edge - lean + w, H + PAD); ctx.lineTo(edge - lean - w, H + PAD);
-                ctx.fill();
-            }
-            ctx.restore();
-        }
-        if (s > 0) {
-            const r = rng('sparkles');
-            for (let i = 0; i < 26; i++) {
-                const at = r() * 2.1, x = 70 + r() * (W - 140), y = 430 + r() * 950, size = 26 + r() * 58;
-                const life = (s - at) / 0.55;
-                if (life > 0 && life < 1) star(ctx, x, y, size * Math.sin(Math.PI * life), '#ffffff');
-            }
-        }
+        });
+        sparkles(ctx, s);
         banner(ctx, mon.name, 1);
-        if (alt) {
-            const e = outBack(ramp(s, 0.3, 0.55));
-            if (e > 0) {
-                ctx.save();
-                ctx.translate(LEFT + 100, 424);
-                ctx.scale(e, e);
-                ctx.fillStyle = 'rgba(12,14,30,0.85)';
-                ctx.beginPath();
-                ctx.roundRect(-104, -38, 220, 76, 38);
-                ctx.fill();
-                star(ctx, -58, 0, 25, GOLD);
-                text(ctx, 'Shiny', -22, 18, 52, GOLD);
-                ctx.restore();
-            }
-        }
-        handle(ctx, outBack(ramp(t, 14, 14.3), 1.1), 1462);
+        if (alt) shinyTag(ctx, outBack(ramp(s, 0.3, 0.55)));
+        handle(ctx, outBack(ramp(t, T.sparkle + 0.6, T.sparkle + 0.9), 1.1), 1462);
         frame(ctx);
     }
 
+    return { mon, main, alt, walkUp, reveal, cryShot, dexShot, statsShot, shinyShot, evolve, outline, family, wipe, shake };
+}
+
+/** The part of the stage an evolving shape can fill, relative to its feet. */
+const SHAPE = { w: 1200, h: 1200, up: 1080, step: 4 };
+
+/** Two outlines blended (0 = a, 1 = b), as a solid white shape. */
+function morph(a, b, m) {
+    const w = SHAPE.w / SHAPE.step, h = SHAPE.h / SHAPE.step;
+    const c = createCanvas(w, h), x = c.getContext('2d'), im = x.createImageData(w, h);
+    for (let i = 0; i < a.length; i++) {
+        im.data.fill(255, i * 4, i * 4 + 3);
+        im.data[i * 4 + 3] = 255 * clamp(lerp(a[i], b[i], m) * 0.8 + 0.5);
+    }
+    x.putImageData(im, 0, 0);
+    return c;
+}
+
+/** Turns "which shot, with what camera shake" into a frame renderer. */
+function film(T, direct) {
     const canvas = createCanvas(W, H), ctx = canvas.getContext('2d', { alpha: false });
     return (t) => {
-        const shot = t < T.reveal ? walkUp : t < T.inhale ? reveal : t < T.dex ? cryShot
-            : t < T.stats ? dexShot : t < T.shiny ? statsShot : shinyShot;
+        const { cast, shot, args = [] } = direct(t);
         ctx.save();
-        ctx.translate(...shake(t));
-        shot(ctx, t);
+        ctx.translate(...cast.shake(t));
+        cast[shot](ctx, t, ...args);
         ctx.restore();
-        for (const w of WIPES) wipe(ctx, t - w);
+        for (const w of T.wipes) cast.wipe(ctx, t - w);
         return canvas;
     };
+}
+
+export async function soloScene(entry, T) {
+    const [me] = T.stages, cast = await loadCast(entry, T, me);
+    return film(T, (t) => ({
+        cast,
+        shot: t < me.reveal ? 'walkUp' : t < me.inhale ? 'reveal' : t < T.dex ? 'cryShot'
+            : t < T.stats ? 'dexShot' : t < T.shiny ? 'statsShot' : 'shinyShot',
+    }));
+}
+
+export async function lineScene(entries, T) {
+    const n = entries.length;
+    const line = await Promise.all(entries.map((e, i) => loadCast(e, T, T.stages[i], lerp(0.72, 1, n > 1 ? i / (n - 1) : 1))));
+    return film(T, (t) => {
+        if (t >= T.family) return { cast: line.at(-1), shot: 'family', args: [line] };
+        const i = T.stages.findIndex((s) => t < s.close), s = T.stages[i], cast = line[i];
+        if (t < s.reveal) return { cast, shot: 'walkUp' };
+        if (s.evolve && t >= s.evolve) return { cast, shot: 'evolve', args: [line[i + 1]] };
+        return { cast, shot: s.inhale && t >= s.inhale ? 'cryShot' : 'reveal' };
+    });
 }

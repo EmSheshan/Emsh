@@ -1,12 +1,13 @@
 // audio.mjs — sound for the reels, synthesized from scratch: no samples, so
 // nothing to license.
 //
-//   makeCry(mon)            a Game Boy-style cry, shaped by the dex entry
-//   makeSoundtrack(mon, cry) hits, music and the cry, on the timeline
+//   makeCry(mon)                a cry like the recent games', shaped by the dex entry
+//   makeRetroCry(mon)           the same idea in Game Boy sound
+//   makeSoundtrack(T, id, cries) hits, music and the cries, on the timeline
 //
 // Everything is seeded by the Pokémon's id: the same one always sounds the same.
 
-import { T, WIPES, BEAT, statAt } from './timeline.mjs';
+import { BEAT, statAt } from './timeline.mjs';
 
 export const RATE = 48000;
 const TAU = Math.PI * 2;
@@ -37,20 +38,174 @@ const VOICES = {
     Steel: { growl: 0.2, noise: 0.1 }, Fairy: { vibrato: 0.4, bend: 0.3 },
 };
 
+/** 0 for the tiniest Pokémon, 1 for the most massive. */
+const sizeOf = (mon) => clamp(0.6 * (Math.log10(Math.max(0.3, mon.weightkg ?? 20)) + 0.5) / 3.5
+    + 0.4 * clamp((mon.heightm ?? 1) / 3));
+
+// What the types add to a modern cry, on top of the voice.
+//   deep    a second voice an octave down     metal    ringing, like struck steel
+//   shimmer glassy overtones                  crackle  sparks and embers
+//   rustle  leaves and wings                  wobble   underwater warble
+//   ghost   a trailing double                 growl    roughness in the throat
+const LAYERS = {
+    Normal: {}, Fire: { crackle: 0.5, growl: 0.15 }, Water: { wobble: 0.7 }, Electric: { crackle: 0.8, metal: 0.2 },
+    Grass: { rustle: 0.5 }, Ice: { shimmer: 0.6 }, Fighting: { growl: 0.3 }, Poison: { wobble: 0.5, growl: 0.2 },
+    Ground: { deep: 0.5, growl: 0.2 }, Flying: { rustle: 0.4 }, Psychic: { shimmer: 0.4, ghost: 0.4 },
+    Bug: { rustle: 0.4, metal: 0.3 }, Rock: { deep: 0.4, metal: 0.2 }, Ghost: { ghost: 0.8, wobble: 0.3 },
+    Dragon: { deep: 0.6, growl: 0.3 }, Dark: { growl: 0.4, deep: 0.2 }, Steel: { metal: 0.8 }, Fairy: { shimmer: 0.7 },
+};
+
+// Where the mouth resonates for each vowel, in Hz, for a person-sized throat.
+const VOWELS = {
+    a: [800, 1250, 2700, 3700], e: [480, 1900, 2600, 3600], i: [310, 2250, 3000, 3800],
+    o: [480, 850, 2600, 3500], u: [330, 700, 2400, 3400],
+};
+
+/** Smooth curve through [time 0-1, value] points. */
+function curve(points, t) {
+    const k = points.findIndex(([q]) => q >= t);
+    if (k <= 0) return k ? points.at(-1)[1] : points[0][1];
+    const [q0, v0] = points[k - 1], [q1, v1] = points[k];
+    const p = (t - q0) / (q1 - q0);
+    return lerp(v0, v1, p * p * (3 - 2 * p));
+}
+
+/**
+ * A voice, built the way throats work: vocal cords (a few slightly unsteady
+ * pulse waves and breath) sung through a mouth that moves between vowels.
+ * Size sets the pitch, the length of the throat and how rough it is; HP the
+ * length, Speed the snap, Attack the growl. An evolution line shares its
+ * melody and vowels (family), so the stages sound related as they get deeper.
+ */
+export function makeCry(mon, family = mon.id) {
+    const r = rng(`voice:${family}`);                      // the melody, shared
+    const n = rng(`grain:${mon.id}`);                      // the noise, its own
+    const st = mon.baseStats, size = sizeOf(mon);
+    const fx = { deep: 0, metal: 0, shimmer: 0, crackle: 0, rustle: 0, wobble: 0, ghost: 0, growl: 0 };
+    for (const t of mon.types) for (const k in fx) fx[k] = Math.max(fx[k], LAYERS[t]?.[k] ?? 0);
+
+    const base = 880 * 2 ** (-2.9 * size + (r() - 0.5) * 0.35);
+    const throat = lerp(1.65, 0.72, size);
+    const rough = clamp(fx.growl * 0.5 + size * 0.55 + (st.atk - 80) / 400);
+    const long = (0.38 + 0.75 * size + 0.3 * st.hp / 255) * (1.12 - st.spe / 800);
+
+    // The motif: one to three calls. Small ones chirp it; big ones slur it
+    // into a grunt and a roar.
+    const pick = () => 'aeiou'[Math.floor(r() * 5)];
+    const notes = [r(), r(), r()].map((x) => 0.8 + x * 0.55);
+    const vowels = [pick(), pick(), pick()], peak = 1.4 + r() * 0.35, dip = 0.8 + r() * 0.15;
+    const calls = [], lead = size < 0.35 ? 2 : 1;
+    let at = 0;
+    for (let i = 0; i < lead; i++) {
+        const d = 0.1 + size * 0.14;
+        calls.push({ at, d, gain: 0.7, pitch: [[0, notes[i] * 0.85], [0.35, notes[i] * 1.15], [1, notes[i] * 0.8]], mouth: [vowels[i], 'a'] });
+        at += d + lerp(0.05, -0.02, size);
+    }
+    calls.push({ at, d: long, gain: 1,
+        pitch: [[0, 0.72], [0.09, peak], [0.3, peak * dip], [0.52, peak * (dip + 0.12)], [0.78, 0.95], [1, 0.58]],
+        mouth: [vowels[2] === 'a' ? 'o' : vowels[2], 'a', size > 0.5 ? 'o' : 'e', 'u'] });
+    const total = at + long;
+
+    const N = Math.ceil((total + 0.7) * RATE), out = new Float32Array(N);
+    const voices = [{ m: 1, g: 0.5 }, { m: 1.009, g: 0.3 }, { m: 0.992, g: 0.3 }, { m: 2.003, g: 0.12 },
+        { m: 0.5, g: 0.2 * size + 0.55 * fx.deep }].map((v) => ({ ...v, p: n(), cyc: 0 }));
+    const low = new Float32Array(4), band = new Float32Array(4), F = new Float32Array(4), G = [1, 0.75, 0.38, 0.2];
+    let drift = 0, flap = 0, breathLp = 0, rustle = 0, rLow = 0, spark = 0, shim = 0, tilt = 0;
+    for (let i = 0; i < total * RATE; i++) {
+        const t = i / RATE;
+        const c = calls.findLast((x) => t >= x.at), q = clamp((t - c.at) / c.d);
+        const env = Math.min(1, (t - c.at) / lerp(0.012, 0.05, size)) * (1 - q ** lerp(3, 5, size))
+            * (c.gain === 1 ? lerp(1, 0.72, Math.sin(Math.PI * clamp(q * 2))) + 0.1 * q : 1) * c.gain;
+
+        // Vocal cords are never quite steady: slow drift, vibrato, warble.
+        drift += 0.0006 * ((n() * 2 - 1) * 6 - drift);
+        const f = base * curve(c.pitch, q) * (1 + 0.03 * drift
+            + 0.018 * clamp(q * 3) * Math.sin(TAU * 7.5 * t) + 0.05 * fx.wobble * Math.sin(TAU * 13 * t));
+        let cords = 0;
+        for (const v of voices) {
+            const inc = f * v.m / RATE;
+            v.p += inc;
+            if (v.p >= 1) { v.p -= 1; v.cyc ^= 1; }
+            // Saw with its corner rounded off (polyBLEP), every other cycle
+            // weaker when rough: that is what makes a growl.
+            let x = 2 * v.p - 1;
+            if (v.p < inc) { const a = v.p / inc; x -= a + a - a * a - 1; }
+            else if (v.p > 1 - inc) { const a = (v.p - 1) / inc; x -= a * a + a + a + 1; }
+            cords += x * v.g * (v.cyc ? 1 - 0.6 * rough : 1);
+        }
+        flap += 0.004 * ((n() * 2 - 1) * 14 - flap);         // irregular throb
+        const throb = 1 - rough * 0.55 * (0.5 + 0.5 * Math.sin(TAU * lerp(70, 32, size) * t + flap * 2));
+        breathLp += 0.5 * (n() * 2 - 1 - breathLp);
+        const breath = breathLp * (0.14 + 0.35 * rough + 0.5 * Math.exp(-(t - c.at) * 40)) * (0.6 + 0.4 * Math.abs(cords));
+        let x = Math.tanh((cords * 1.3 + breath) * lerp(1, 1.9, rough)) * throb * env;
+
+        // The mouth. Vowels are re-aimed every 32 samples; that is smooth enough.
+        if (i % 32 === 0) {
+            const m = q * (c.mouth.length - 1), k = Math.min(c.mouth.length - 2, Math.floor(m));
+            for (let b = 0; b < 4; b++) {
+                const hzAt = lerp(VOWELS[c.mouth[k]][b], VOWELS[c.mouth[k + 1]][b], m - k) * throat;
+                F[b] = 2 * Math.sin(Math.PI * Math.min(0.16, Math.max(hzAt, b ? 0 : f * 0.95) / RATE));
+            }
+        }
+        let y = x * 0.16;
+        for (let b = 0; b < 4; b++) {
+            low[b] += F[b] * band[b];
+            band[b] += F[b] * (x - low[b] - (0.2 + 0.05 * b) * band[b]);
+            y += band[b] * G[b] * 0.5;
+        }
+        tilt += 0.03 * (x - tilt);
+        y += tilt * 0.7 * size;                             // chest
+
+        // Type layers follow the voice, so they sound part of it.
+        if (fx.shimmer) {
+            shim += f * 3 / RATE;
+            y += fx.shimmer * 0.09 * env * (Math.sin(TAU * shim) + 0.7 * Math.sin(TAU * shim * 1.503) + 0.5 * Math.sin(TAU * shim * 2.01))
+                * (0.6 + 0.4 * Math.sin(TAU * 17 * t));
+        }
+        if (fx.rustle) {
+            const w = n() * 2 - 1, g = 0.75 + 0.3 * Math.sin(TAU * 3 * t);
+            rLow += g * rustle; rustle += g * (w - rLow - 0.9 * rustle);
+            y += rustle * fx.rustle * 0.07 * env * (0.4 + 0.6 * Math.abs(Math.sin(TAU * 11 * t + drift * 3)));
+        }
+        if (fx.crackle) {
+            if (n() < 0.004) spark = n() * 2 - 1;
+            spark *= 0.93;
+            y += spark * fx.crackle * 0.5 * env;
+        }
+        out[i] = Math.tanh(y * 1.5);
+    }
+    if (fx.metal) comb(out, base * 2.76, 0.93, fx.metal * 0.3);
+    if (fx.ghost) for (let i = N - 1, d = Math.round(0.09 * RATE); i >= d; i--) out[i] += out[i - d] * 0.5 * fx.ghost;
+    let slow = 0;
+    for (let i = 0; i < N; i++) { slow += 0.004 * (out[i] - slow); out[i] -= slow; }
+    const wet = reverb(out, 0.68);
+    for (let i = 0; i < N; i++) out[i] += wet[i] * 0.2;
+    return normalize(out, 0.95);
+}
+
+/** Adds a ringing resonance at one pitch. */
+function comb(buf, freq, feedback, amount) {
+    const d = Math.max(2, Math.round(RATE / freq)), line = new Float32Array(d);
+    for (let i = 0; i < buf.length; i++) {
+        const y = line[i % d];
+        line[i % d] = buf[i] + y * feedback;
+        buf[i] += y * amount;
+    }
+}
+
 /**
  * Bigger, heavier Pokémon are lower and longer; fast ones are clipped; Attack
  * adds growl and Sp. Atk a purer tone; the types add their own texture.
  * Two pulse channels and a noise channel, updated 60 times a second in 16
  * volume steps like the original hardware, then through a moving "mouth".
  */
-export function makeCry(mon) {
+export function makeRetroCry(mon) {
     const r = rng(`cry:${mon.id}`);
     const st = mon.baseStats;
     const v = { noise: 0, vibrato: 0, growl: 0, bend: 0 };
     for (const t of mon.types) for (const k in v) v[k] += VOICES[t]?.[k] ?? 0;
 
-    const size = clamp(0.6 * (Math.log10(Math.max(0.3, mon.weightkg ?? 20)) + 0.5) / 3.5
-        + 0.4 * clamp((mon.heightm ?? 1) / 3));
+    const size = sizeOf(mon);
     const base = 620 * 2 ** (-2.5 * size + (r() - 0.5) * 0.4);
     const length = (0.55 + 0.75 * size + 0.4 * st.hp / 255) * (1.15 - st.spe / 700);
     const growl = clamp(v.growl * 0.7 + st.atk / 500);
@@ -171,8 +326,10 @@ function reverb(src, feedback) {
     return out;
 }
 
-export function makeSoundtrack(mon, cry) {
-    const r = rng(`music:${mon.id}`);
+/** cries: one per stage of the timeline T. */
+export function makeSoundtrack(T, id, cries) {
+    const r = rng(`music:${id}`);
+    const first = T.stages[0].reveal;
     const N = Math.round(T.end * RATE);
     const dry = new Float32Array(N), send = new Float32Array(N), music = new Float32Array(N);
 
@@ -232,55 +389,83 @@ export function makeSoundtrack(mon, cry) {
     T.stomps.forEach((t, i) => boom(t, 0.5 + i * 0.14));
     const root = 41 + Math.floor(r() * 5);
     let a = 0, b = 0, dl = 0;
-    add(dry, 0, T.reveal, (t) => {                         // low drone, brightening
+    add(dry, 0, first, (t) => {                            // low drone, brightening
         a = (a + hz(root - 12) / RATE) % 1;
         b = (b + hz(root - 12) * 1.007 / RATE) % 1;
-        dl += lerp(0.008, 0.07, (t / T.reveal) ** 3) * ((a + b - 1) - dl);
+        dl += lerp(0.008, 0.07, (t / first) ** 3) * ((a + b - 1) - dl);
         return dl * 0.5;
     }, 0.2);
-    whoosh(T.charge - 0.3, T.reveal - T.charge + 0.3, 250, 6500, 0.55, (p) => p ** 2.5);
 
-    // ---- the reveal
-    boom(T.reveal, 1.05, 42, 1.4);
-    crash(T.reveal, 0.4);
-    [0, 7, 12, 16].forEach((n, i) => blip(dry, T.reveal, root + 12 + n - (n === 16 ? 1 : 0), 0.7, 0.09, i % 2 ? 0.25 : 0.5, 0.4));
-    whoosh(T.reveal + 0.12, 0.22, 900, 3500, 0.4, (p) => Math.sin(Math.PI * p));
-    boom(T.reveal + 0.3, 0.4, 70, 0.3);
+    // ---- each stage
+    T.stages.forEach((s, k) => {
+        const from = k ? T.stages[k - 1].evolve + 1.2 : T.charge - 0.3;
+        whoosh(from, s.reveal - from, 250, 6500, 0.55, (p) => p ** 2.5);
+        boom(s.reveal, 1.05, 42, 1.4);
+        crash(s.reveal, 0.4);
+        [0, 7, 12, 15].forEach((n, i) => blip(dry, s.reveal, root + 12 + n, 0.7, 0.09, i % 2 ? 0.25 : 0.5, 0.4));
+        whoosh(s.reveal + 0.12, 0.22, 900, 3500, 0.4, (p) => Math.sin(Math.PI * p));
+        boom(s.reveal + 0.3, 0.4, 70, 0.3);
 
-    // ---- the cry, alone
-    whoosh(T.inhale, T.cry - T.inhale, 300, 2600, 0.4, (p) => Math.sin(Math.PI * p ** 1.6));
-    boom(T.cry, 0.3, 38, 0.8);
-    add(dry, T.cry, cry.length / RATE, (t, i) => cry[i] * 1.25, 0.12);
+        if (s.inhale) {                                    // the close-up: the cry, alone
+            whoosh(s.inhale, s.cry - s.inhale, 300, 2600, 0.4, (p) => Math.sin(Math.PI * p ** 1.6));
+            boom(s.cry, 0.3, 38, 0.8);
+        }
+        const cry = cries[k];
+        add(dry, s.cry, cry.length / RATE, (t, i) => (cry[i] ?? 0) * 1.05, 0.12);
 
-    // ---- wipes, stats, shiny
-    for (const w of WIPES) {
+        if (s.evolve) {                                    // climbing arpeggio, faster and faster
+            const span = s.close - s.evolve, notes = 26;
+            for (let i = 0; i < notes; i++) {
+                const p = i / notes, tri = [0, 4, 7, 12][i % 4] + 12 * Math.floor(i / 9);
+                blip(dry, s.evolve + 0.3 + (span - 0.35) * p ** 0.8, root + 12 + tri, 0.2, 0.05 + 0.06 * p, 0.25, 0.5);
+            }
+            let ph = 0;
+            add(dry, s.evolve, span, (t) => {
+                ph += hz(root) * 2 ** (t / span) / RATE;
+                return 0.12 * (t / span) * (Math.sin(TAU * ph) + 0.5 * Math.sin(TAU * ph * 1.5));
+            }, 0.3);
+        }
+    });
+
+    // ---- wipes, stats, the family, shiny
+    for (const w of T.wipes) {
         whoosh(w - 0.26, 0.5, 700, 4200, 0.45, (p) => Math.sin(Math.PI * p));
         boom(w, 0.55, 55, 0.5);
     }
     const scale = [0, 3, 5, 7, 10, 12];
-    for (let i = 0; i < 6; i++) blip(dry, statAt(i), root + 24 + scale[i], 0.16, 0.13, 0.25, 0.3);
+    if (T.stats) for (let i = 0; i < 6; i++) blip(dry, statAt(T, i), root + 24 + scale[i], 0.16, 0.13, 0.25, 0.3);
+    T.hops?.forEach((t, i) => blip(dry, t, root + 24 + [0, 3, 7, 12][i % 4], 0.22, 0.14, 0.25, 0.4));
     [0, 4, 7, 12, 16, 19, 24].forEach((n, i) => bell(T.sparkle + i * 0.055, root + 36 + n, 0.13));
 
-    // ---- music: square bass, arpeggio, drums; i - VI - VII - i
+    // ---- music: square bass, arpeggio, drums; i - VI - VII - i. It stops for
+    // close-ups and evolutions, and steps back while a stage cries.
     const chords = [[0, [0, 3, 7]], [-4, [0, 4, 7]], [-2, [0, 4, 7]], [0, [0, 3, 7]]];
     const last = T.end - 2 * BEAT;                        // final hit, then ring out
-    const playing = (t) => (t >= T.reveal && t < T.inhale) || (t >= T.dex && t < last);
+    const level = (t) => {
+        if (t < first || t >= last) return 0;
+        for (const [k, s] of T.stages.entries()) {
+            const quiet = s.inhale ?? s.evolve;
+            if (t >= quiet && t < s.close) return 0;
+            if (!s.inhale && t >= s.cry && t < s.cry + cries[k].length / RATE - 0.5) return 0.4;
+        }
+        return 1;
+    };
     const step = BEAT / 4;
-    for (let k = 0; T.reveal + k * step < last - 1e-6; k++) {
-        const t = T.reveal + k * step;
-        if (!playing(t + 1e-6)) continue;
+    for (let k = 0; first + k * step < last - 1e-6; k++) {
+        const t = first + k * step, g = level(t + 1e-6);
+        if (!g) continue;
         const [shift, tri] = chords[Math.floor(k / 16) % 4];
-        if (k % 2 === 0) blip(music, t, root - 12 + shift + (k % 8 === 6 ? 12 : 0), 0.19, 0.26, 0.5);
-        blip(music, t, root + 12 + shift + tri[k % 3] + (k % 6 > 2 ? 12 : 0), 0.13, 0.085, 0.25, 0.25);
+        if (k % 2 === 0) blip(music, t, root - 12 + shift + (k % 8 === 6 ? 12 : 0), 0.19, 0.26 * g, 0.5);
+        blip(music, t, root + 12 + shift + tri[k % 3] + (k % 6 > 2 ? 12 : 0), 0.13, 0.085 * g, 0.25, 0.25);
         if (k % 4 === 0) {                                // kick
             let ph = 0;
-            add(music, t, 0.22, (s) => { ph += (46 + 160 * Math.exp(-s * 45)) / RATE; return 0.6 * Math.sin(TAU * ph) * Math.exp(-s * 13); });
+            add(music, t, 0.22, (s) => { ph += (46 + 160 * Math.exp(-s * 45)) / RATE; return 0.6 * g * Math.sin(TAU * ph) * Math.exp(-s * 13); });
         }
         if (k % 8 === 4) {                                // snare
             let ph = 0;
-            add(music, t, 0.2, (s) => { ph += 190 / RATE; return (noise() * 0.3 + Math.sin(TAU * ph) * 0.22) * Math.exp(-s * 20); }, 0.2);
+            add(music, t, 0.2, (s) => { ph += 190 / RATE; return g * (noise() * 0.3 + Math.sin(TAU * ph) * 0.22) * Math.exp(-s * 20); }, 0.2);
         }
-        if (k % 2 === 0) add(music, t, 0.05, (s) => noise() * 0.09 * Math.exp(-s * 70));
+        if (k % 2 === 0) add(music, t, 0.05, (s) => noise() * 0.09 * g * Math.exp(-s * 70));
     }
     boom(last, 0.8, 45, 0.8);
     crash(last, 0.22, 0.8);
