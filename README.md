@@ -29,7 +29,7 @@ andela/  lacadia/            one folder per region:
   data/scenes/                crisp habitat photos for tiles and the hero
 extra-art/                    art (and data) for designs not on the site
 environments/                 background photos, one per environment name (forest.jpg, …)
-tools/                        art, backdrop and scene scripts
+tools/                        art, backdrop, scene and reel scripts
 ```
 
 ## Adding a Pokémon
@@ -41,6 +41,12 @@ tools/                        art, backdrop and scene scripts
 3. Build its backgrounds: `npm install` once, then `node tools/build-backdrops.mjs <region>`
    and `python3 tools/build-scenes.py <region>`. They use the photo
    `environments/<background>.jpg`; with no photo the page shows its plain colour.
+
+## Making a reel
+
+`node tools/build-reel.mjs albythos` makes `reels/albythos.mp4`: a 16-second
+vertical video with a generated cry, made from the Pokémon's art and dex row.
+It needs `npm install` and ffmpeg. See the top of the script for options.
 
 ## Adding a region
 
