@@ -144,7 +144,7 @@ class Puppet {
                     + flutter * pin * far ** 2 * Math.sin(wave + ex * 2)
                     + tremble * pin * Math.sin(t * 173 + ey * 9) * up);
                 gy[j * cols + i] = box.h * (-breathe * br * up - Math.abs(lean) * 0.25 * up ** 2
-                    + flutter * pin * far ** 2 * Math.cos(wave - ey * 2) * Math.sign(ex || 1)
+                    + flutter * pin * far ** 2 * Math.cos(wave - ey * 2) * Math.tanh(ex * 5)
                     + tremble * pin * Math.cos(t * 211 + ex * 9) * up * 0.6);
             }
         }
@@ -337,7 +337,7 @@ export async function loadScene({ mon, number, art, shiny, photo, cryEnv }) {
         ctx.translate(cx, cy);
         ctx.scale(1, squash);
         ctx.beginPath();
-        ctx.arc(0, 0, 40 + reach * outCubic(p), 0, TAU);
+        ctx.arc(0, 0, 40 + width / 2 + reach * outCubic(p), 0, TAU);
         ctx.lineWidth = width * (1 - p) + 1;
         ctx.strokeStyle = `rgba(${color},${(1 - p) * 0.9 * ramp(p, 0, 0.12)})`;
         ctx.stroke();
