@@ -42,3 +42,19 @@ export function lineTimeline(count) {
         end: t + 5.6,
     };
 }
+
+/**
+ * The film (--film): a title, a shot for each stage, the whole line, shiny.
+ * Each shot opens on a close-up; at `name` the name lights up; at `leave` the
+ * lights go out and the camera is off to the next one.
+ */
+export function filmTimeline(count) {
+    const shots = [];
+    let t = 2.4;
+    for (let i = 0; i < count; i++) {
+        const name = t + (i === count - 1 ? 1.8 : 1.2);
+        shots.push({ start: t, name, cry: name + 0.3, leave: name + 3, end: name + 3.6 });
+        t = name + 3.6;
+    }
+    return { shots, line: t, names: shots.map((_, i) => t + 1.5 + i * 0.3), sparkle: t + 3.6, end: t + 7.2 };
+}

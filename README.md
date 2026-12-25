@@ -46,7 +46,9 @@ tools/                        art, backdrop, scene and reel scripts
 
 `node tools/build-reel.mjs albythos` makes `reels/albythos.mp4`: a 15-second
 vertical video with a generated cry, made from the Pokémon's art and dex row.
-Add `--line` for its whole evolution line in one video. It needs `npm install`
+Add `--line` for its whole evolution line in one video. `--film springbun`
+makes the line as a dark, cinematic short; each line needs its sets and joints
+described in `tools/reel/film.json` first. It needs `npm install`
 and ffmpeg. See the top of the script for options.
 
 ## Adding a region

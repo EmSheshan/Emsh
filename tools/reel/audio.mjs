@@ -303,7 +303,7 @@ function normalize(buf, peak) {
 }
 
 /** A plain Schroeder reverb: four combs into two all-passes. */
-function reverb(src, feedback) {
+export function reverb(src, feedback) {
     const out = new Float32Array(src.length);
     for (const ms of [29.7, 37.1, 41.1, 43.7]) {
         const d = Math.round(ms * RATE / 1000), line = new Float32Array(d);

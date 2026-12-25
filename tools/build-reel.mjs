@@ -5,6 +5,7 @@
 //   node tools/build-reel.mjs albythos          # -> reels/albythos.mp4
 //   node tools/build-reel.mjs albythos aurago   # several
 //   node tools/build-reel.mjs --line springbun  # its whole evolution line -> reels/springbun-line.mp4
+//   node tools/build-reel.mjs --film springbun  # the line as a dark, cinematic short -> reels/springbun-film.mp4
 //   node tools/build-reel.mjs --cry albythos    # just reels/albythos-cry.wav
 //   node tools/build-reel.mjs --still 5.6 albythos   # one frame, as a PNG
 // Add --retro for a Game Boy-style cry instead of a modern one. --line and
@@ -17,6 +18,7 @@
 //
 // tools/reel/materials.json lists the colours in a Pokémon's art that should
 // shine like metal, such as Albythos's gold: { "albythos": ["#deb254"] }
+// --film needs the line described in tools/reel/film.json; see tools/reel/film.mjs.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -25,8 +27,9 @@ import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { parseCSV, buildDex } from '../shared/pokeData.js';
-import { FPS, SOLO, lineTimeline } from './reel/timeline.mjs';
+import { FPS, SOLO, lineTimeline, filmTimeline } from './reel/timeline.mjs';
 import { makeCry, makeRetroCry, makeSoundtrack, envelope, wav } from './reel/audio.mjs';
+import { makeFilmtrack } from './reel/filmtrack.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
 const ROOT = path.resolve(path.dirname(SELF), '..');
@@ -39,7 +42,7 @@ const flag = (name, values = 0) => {
     const i = args.indexOf(`--${name}`);
     return i < 0 ? null : args.splice(i, 1 + values).slice(1);
 };
-const retro = Boolean(flag('retro')), whole = Boolean(flag('line'));
+const retro = Boolean(flag('retro')), film = Boolean(flag('film')), whole = film || Boolean(flag('line'));
 
 const find = (...files) => files.find((f) => fs.existsSync(f)) ?? null;
 
@@ -84,10 +87,11 @@ async function plan(id) {
     const family = await firstOf(id);
     const cries = cast.map(({ mon }) => (retro ? makeRetroCry(mon) : makeCry(mon, family)));
     cast.forEach((c, i) => { c.cryEnv = envelope(cries[i], FPS); });
-    return { cast, cries, T: whole ? lineTimeline(cast.length) : SOLO, name: whole ? `${family}-line` : id };
+    return { cast, cries, T: film ? filmTimeline(cast.length) : whole ? lineTimeline(cast.length) : SOLO, name: film ? `${family}-film` : whole ? `${family}-line` : id };
 }
 
 async function loadFrames({ cast, T }) {
+    if (film) return (await import('./reel/film.mjs')).filmScene(cast, T);
     const { soloScene, lineScene } = await import('./reel/scene.mjs');
     return whole ? lineScene(cast, T) : soloScene(cast[0], T);
 }
@@ -112,13 +116,13 @@ async function build(id) {
     const { cast, cries, T, name } = await plan(id);
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'reel-'));
     try {
-        fs.writeFileSync(path.join(tmp, 'sound.wav'), wav(makeSoundtrack(T, cast[0].mon.id, cries)));
+        fs.writeFileSync(path.join(tmp, 'sound.wav'), wav((film ? makeFilmtrack : makeSoundtrack)(T, cast[0].mon.id, cries)));
 
         const frames = Math.round(T.end * FPS), jobs = Math.max(1, Math.min(8, os.availableParallelism()));
         const parts = await Promise.all(Array.from({ length: jobs }, async (_, i) => {
             const file = path.join(tmp, `${i}.mp4`);
             const range = [i, i + 1].map((k) => String(Math.round(k * frames / jobs)));
-            const [code] = await once(spawn(process.execPath, [SELF, ...(retro ? ['--retro'] : []), ...(whole ? ['--line'] : []), '--part', id, ...range, file], { stdio: 'inherit' }), 'close');
+            const [code] = await once(spawn(process.execPath, [SELF, ...(retro ? ['--retro'] : []), ...(film ? ['--film'] : whole ? ['--line'] : []), '--part', id, ...range, file], { stdio: 'inherit' }), 'close');
             if (code) throw new Error(`rendering ${id} failed`);
             return file;
         }));
