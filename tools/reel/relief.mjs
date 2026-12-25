@@ -1,13 +1,10 @@
-// relief.mjs — a flat drawing as a lit 3D model.
+// relief.mjs — a flat drawing that light can play over.
 //
 // The drawing is inflated into a relief: the whole body bulges, and so does
 // every part closed in by the line art, so a horn or a scale gets its own
-// roundness. That makes a height map, a normal map and a mesh; the drawing is
-// the mesh's texture, so the UV of a vertex is simply where it sits in the art.
-// Each frame is lit in texture space (colour, bumps, shine, cast shadows) and
-// the result is drawn through the turned mesh.
-//
-// It is a relief, not a full model: it holds up to about 35 degrees each way.
+// roundness. That gives a height map and a normal map. Each frame is lit in
+// texture space (colour, bumps, shine, cast shadows), then drawn through a mesh
+// that breathes and leans, with the feet planted.
 
 import { createCanvas } from 'canvas';
 
@@ -85,7 +82,7 @@ export class Relief {
         const body = resize(inflate(mask(gn, () => true), gn, gn * 0.1), gn, n);
         const parts = resize(inflate(mask(ln, (o) => luma[o] > 34), ln, ln * 0.035), ln, n);
         const h = this.height = new Float32Array(n * n);
-        const big = 0.15 * box.h, small = 0.034 * box.h;
+        const big = 0.15 * box.h, small = 0.022 * box.h;
         for (let i = 0; i < h.length; i++) h[i] = body[i] * big + parts[i] * small;
         soften(h, n, 3);
 
@@ -128,11 +125,14 @@ export class Relief {
         const d = x.getImageData(0, 0, n, n).data;
         const rgb = new Float32Array(n * n * 3), a = new Uint8Array(n * n), luma = new Uint8Array(n * n), shine = new Float32Array(n * n);
         let x0 = n, x1 = 0, y0 = n, y1 = 0;
+        const mean = [0, 0, 0, 0];
         for (let i = 0, o = 0; o < n * n; i += 4, o++) {
             a[o] = d[i + 3];
             for (let k = 0; k < 3; k++) rgb[o * 3 + k] = (d[i + k] / 255) ** 2;
             luma[o] = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
             if (a[o] > 40) {
+                for (let k = 0; k < 3; k++) mean[k] += d[i + k];
+                mean[3]++;
                 const px = o % n, py = Math.floor(o / n);
                 x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
             }
@@ -143,44 +143,27 @@ export class Relief {
                 if (luma[o] > 60) shine[o] = Math.max(shine[o], clamp((dot - 0.975) / 0.015));
             }
         }
-        return { rgb, a, luma, shine: soften(shine, n, 2), box: { x0, x1, y0, y1, cx: (x0 + x1) / 2, h: y1 - y0, w: x1 - x0 } };
-    }
-
-    /** Another texture for the same mesh, such as the shiny. */
-    skin(img, metal = []) {
-        return this.#texture(img, metal);
+        return { rgb, a, luma, mean: mean.slice(0, 3).map((v) => v / Math.max(1, mean[3])), shine: soften(shine, n, 2), box: { x0, x1, y0, y1, cx: (x0 + x1) / 2, h: y1 - y0, w: x1 - x0 } };
     }
 
     /**
      * Lights the texture. Positions are in body heights from the feet: x right,
      * y up, z towards the viewer. lights: { x, y, z, color: [r, g, b], power,
-     * reach, shadow }. mode: 'lit', 'clay' (no colour) or 'normals'.
+     * reach, shadow }.
      */
-    light(lights, { yaw = 0, ambient = [0.1, 0.1, 0.16], rim = [0, 0, 0], skin = this.color, mode = 'lit' } = {}) {
-        const { n, nx, ny, nz, open, height, lit, box } = this, { rgb, a, shine } = skin;
-        this.a = a;
-        if (mode === 'normals') {
-            for (let i = 0, o = 0; i < n * n; i++, o += 3) {
-                lit[o] = (nx[i] * 0.5 + 0.5) ** 2; lit[o + 1] = (0.5 - ny[i] * 0.5) ** 2; lit[o + 2] = nz[i] ** 2;
-            }
-            return;
-        }
-        // Turn the lights and the eye into the model's own space.
-        const cs = Math.cos(yaw), sn = Math.sin(yaw);
-        const local = (x, y, z) => [box.cx + (x * cs - z * sn) * box.h, box.y1 - y * box.h, (x * sn + z * cs) * box.h];
+    light(lights, { ambient = [0.1, 0.1, 0.16], rim = [0, 0, 0] } = {}) {
+        const { n, nx, ny, nz, open, height, lit, box } = this, { rgb, a, shine } = this.color;
         const set = lights.filter((l) => l.power > 0.001).map((l) => {
-            const at = local(l.x, l.y, l.z);
+            const at = [box.cx + l.x * box.h, box.y1 - l.y * box.h, l.z * box.h];
             return { ...l, at, shade: l.shadow ? this.#shadow(at) : null, r2: ((l.reach ?? 0.7) * box.h) ** 2 };
         });
-        const vx = -sn, vz = cs;
-        const clay = mode === 'clay';
         for (let y = 1; y < n - 1; y++) {
             for (let x = 1, i = y * n + 1; x < n - 1; x++, i++) {
                 if (!a[i]) continue;
                 const X = nx[i], Y = ny[i], Z = nz[i], o = i * 3, dim = open[i];
-                const m = clay ? 0 : shine[i];
-                const ar = clay ? 0.42 : rgb[o], ag = clay ? 0.42 : rgb[o + 1], ab = clay ? 0.46 : rgb[o + 2];
-                const facing = Math.max(0, X * vx + Z * vz), edge = (1 - facing) ** 3 * dim;
+                const m = shine[i];
+                const ar = rgb[o], ag = rgb[o + 1], ab = rgb[o + 2];
+                const edge = (1 - Z) ** 3 * dim;
                 let r = ambient[0] * dim, g = ambient[1] * dim, b = ambient[2] * dim;
                 let sr = rim[0] * edge, sg = rim[1] * edge, sb = rim[2] * edge;
                 for (let q = 0; q < set.length; q++) {
@@ -194,8 +177,8 @@ export class Relief {
                     if (l.shade) p *= l.shade[((y / SHADOW) | 0) * this.sn + ((x / SHADOW) | 0)];
                     const diff = p * (nl + 0.15) / 1.15;
                     // Blinn highlight: tight and tinted on metal, faint elsewhere.
-                    const hx = lx + vx, hz = lz + vz;
-                    let s = Math.max(0, (X * hx + Y * ly + Z * hz) / Math.sqrt(hx * hx + ly * ly + hz * hz));
+                    const hz = lz + 1;
+                    let s = Math.max(0, (X * lx + Y * ly + Z * hz) / Math.sqrt(lx * lx + ly * ly + hz * hz));
                     s *= s; s *= s; s *= s; s *= s;                // ^16
                     const s2 = s * s;
                     const spec = p * (0.16 * s + m * (0.9 * s + 2.2 * s2 * s2));
@@ -203,9 +186,14 @@ export class Relief {
                     sr += spec * l.color[0]; sg += spec * l.color[1]; sb += spec * l.color[2];
                 }
                 const w = 1 - m;                                    // metal tints its highlight
-                lit[o] = ar * r + sr * (w + m * ar * 1.8);
-                lit[o + 1] = ag * g + sg * (w + m * ag * 1.8);
-                lit[o + 2] = ab * b + sb * (w + m * ab * 1.8);
+                r *= ar; g *= ag; b *= ab;
+                // Bright light rolls off by brightness, not per channel, so
+                // the art keeps its colours.
+                const top = Math.max(r, g, b);
+                if (top > 0.5) { const f = (0.5 + 0.45 * (1 - Math.exp((0.5 - top) / 0.45))) / top; r *= f; g *= f; b *= f; }
+                lit[o] = r + sr * (w + m * ar * 1.8);
+                lit[o + 1] = g + sg * (w + m * ag * 1.8);
+                lit[o + 2] = b + sb * (w + m * ab * 1.8);
             }
         }
     }
@@ -233,39 +221,25 @@ export class Relief {
     }
 
     /**
-     * Draws the lit model into a w x h canvas, standing at (x, foot), `tall`
-     * pixels high. twist turns the head further than the feet; the rest as in
-     * Puppet.pose(), as fractions of the body's height.
+     * Draws the lit art into `canvas`, moved by (left, top). The movements are
+     * fractions of the body's height.
      */
-    draw(w, h, { x, foot, tall, yaw = 0, twist = 0, t = 0, breathe = 0.012, sway = 0.006, lean = 0, tremble = 0, wire = 0 }) {
-        const { n, g, box, height, lit, a } = this, k = tall / box.h, eye = 3.2 * box.h;
-        const px = new Float32Array(g * g * 2), py = new Float32Array(g * g * 2), pz = new Float32Array(g * g * 2);
+    draw(canvas, left, top, { t = 0, breathe = 0.012, sway = 0.006, lean = 0, tremble = 0 } = {}) {
+        const { n, g, box, lit } = this, { a } = this.color, w = canvas.width, h = canvas.height;
+        const px = new Float32Array(g * g), py = new Float32Array(g * g);
         const br = Math.sin(TAU * t / 1.6), sw = Math.sin(TAU * t / 3.2 + 0.6);
         for (let j = 0; j < g; j++) {
             const up = clamp((box.y1 - j * CELL) / box.h, 0, 1.1), pin = smooth(clamp(up / 0.25));
-            const an = yaw + twist * smooth(clamp(up)), c = Math.cos(an), s = Math.sin(an);
             for (let i = 0; i < g; i++) {
-                const v = j * g + i, H = height[j * CELL * n + i * CELL];
-                const ex = (i * CELL - box.cx) / box.h, ey = (j * CELL - box.y1) / box.h;
-                const X = i * CELL - box.cx + box.h * (sway * sw * up ** 1.6 + lean * up ** 1.4 + breathe * br * ex * pin
+                const v = j * g + i, ex = (i * CELL - box.cx) / box.h, ey = (j * CELL - box.y1) / box.h;
+                px[v] = left + i * CELL + box.h * (sway * sw * up ** 1.6 + lean * up ** 1.4 + breathe * br * ex * pin
                     + tremble * pin * up * Math.sin(t * 173 + ey * 9));
-                const Y = j * CELL - box.y1 + box.h * (-breathe * br * up - Math.abs(lean) * 0.25 * up * up
+                py[v] = top + j * CELL + box.h * (-breathe * br * up - Math.abs(lean) * 0.25 * up * up
                     + tremble * pin * up * 0.6 * Math.cos(t * 211 + ex * 9));
-                for (let side = 0; side < 2; side++) {               // front, then a shallower back
-                    const Zo = side ? -H * 0.5 : H, Z = -X * s + Zo * c, p = eye / (eye - Z), q = v + side * g * g;
-                    px[q] = x + (X * c + Zo * s) * k * p;
-                    py[q] = foot + ((Y + box.h * 0.5) * p - box.h * 0.5) * k;
-                    pz[q] = Z;
-                }
             }
         }
-
-        const canvas = createCanvas(w, h), ctx = canvas.getContext('2d'), im = ctx.createImageData(w, h), out = im.data;
-        const order = [];
-        for (const v of this.quads) order.push(v, v + g * g);
-        order.sort((p, q) => pz[p] + pz[p + g + 1] - pz[q] - pz[q + g + 1]);   // far to near
-
-        const tri = (A, B, C, ua, va, ub, vb, uc, vc, dark) => {
+        const ctx = canvas.getContext('2d'), im = ctx.createImageData(w, h), out = im.data;
+        const tri = (A, B, C, ua, va, ub, vb, uc, vc) => {
             const ax = px[A], ay = py[A], bx = px[B], by = py[B], cx = px[C], cy = py[C];
             const area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
             if (Math.abs(area) < 1e-4) return;
@@ -294,39 +268,22 @@ export class Relief {
                     const c0 = (1 - fu) * (1 - fv) * a[q], c1 = fu * (1 - fv) * a[q + 1], c2 = (1 - fu) * fv * a[q + n], c3 = fu * fv * a[q + n + 1];
                     const al = c0 + c1 + c2 + c3;
                     if (al < 2) continue;
-                    const o = (Y * w + X) * 4, p = q * 3, cover = al / 255, z = dark / al;
+                    const o = (Y * w + X) * 4, p = q * 3, cover = al / 255, z = 1 / al;
                     const under = out[o + 3] / 255 * (1 - cover), sum = cover + under;
                     for (let e = 0; e < 3; e++) {
                         const L = (lit[p + e] * c0 + lit[p + 3 + e] * c1 + lit[p + n * 3 + e] * c2 + lit[p + n * 3 + 3 + e] * c3) * z;
-                        // Bright light rolls off instead of clipping.
-                        const T = 255 * Math.sqrt(L < 0.6 ? L : 0.6 + 0.4 * (1 - Math.exp((0.6 - L) / 0.4)));
+                        const T = 255 * Math.sqrt(Math.min(1, L));
                         out[o + e] = (T * cover + out[o + e] * under) / sum;
                     }
                     out[o + 3] = sum * 255;
                 }
             }
         };
-        for (const v of order) {
-            const f = v % (g * g), i = (f % g) * CELL, j = Math.floor(f / g) * CELL, e = CELL, dark = v === f ? 1 : 0.35;
-            tri(v, v + 1, v + g, i, j, i + e, j, i, j + e, dark);
-            tri(v + 1, v + g + 1, v + g, i + e, j, i + e, j + e, i, j + e, dark);
+        for (const v of this.quads) {
+            const i = (v % g) * CELL, j = Math.floor(v / g) * CELL, e = CELL;
+            tri(v, v + 1, v + g, i, j, i + e, j, i, j + e);
+            tri(v + 1, v + g + 1, v + g, i + e, j, i + e, j + e, i, j + e);
         }
         ctx.putImageData(im, 0, 0);
-
-        if (wire) {                                                 // the mesh itself, thinned out
-            ctx.globalCompositeOperation = 'source-atop';
-            ctx.strokeStyle = `rgba(255,255,255,${wire})`;
-            ctx.lineWidth = 1.3;
-            ctx.beginPath();
-            const every = 3;
-            for (const v of this.quads) {
-                const i = v % g, j = Math.floor(v / g);
-                if (j % every === 0) { ctx.moveTo(px[v], py[v]); ctx.lineTo(px[v + 1], py[v + 1]); }
-                if (i % every === 0) { ctx.moveTo(px[v], py[v]); ctx.lineTo(px[v + g], py[v + g]); }
-                if (i % every === j % every) { ctx.moveTo(px[v], py[v]); ctx.lineTo(px[v + g + 1], py[v + g + 1]); }
-            }
-            ctx.stroke();
-        }
-        return canvas;
     }
 }

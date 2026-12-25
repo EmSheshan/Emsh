@@ -406,10 +406,6 @@ export function makeSoundtrack(T, id, cries) {
         whoosh(s.reveal + 0.12, 0.22, 900, 3500, 0.4, (p) => Math.sin(Math.PI * p));
         boom(s.reveal + 0.3, 0.4, 70, 0.3);
 
-        if (s.inhale) {                                    // the close-up: the cry, alone
-            whoosh(s.inhale, s.cry - s.inhale, 300, 2600, 0.4, (p) => Math.sin(Math.PI * p ** 1.6));
-            boom(s.cry, 0.3, 38, 0.8);
-        }
         const cry = cries[k];
         add(dry, s.cry, cry.length / RATE, (t, i) => (cry[i] ?? 0) * 1.05, 0.12);
 
@@ -438,15 +434,14 @@ export function makeSoundtrack(T, id, cries) {
     [0, 4, 7, 12, 16, 19, 24].forEach((n, i) => bell(T.sparkle + i * 0.055, root + 36 + n, 0.13));
 
     // ---- music: square bass, arpeggio, drums; i - VI - VII - i. It stops for
-    // close-ups and evolutions, and steps back while a stage cries.
+    // evolutions, and steps back during a cry.
     const chords = [[0, [0, 3, 7]], [-4, [0, 4, 7]], [-2, [0, 4, 7]], [0, [0, 3, 7]]];
     const last = T.end - 2 * BEAT;                        // final hit, then ring out
     const level = (t) => {
         if (t < first || t >= last) return 0;
         for (const [k, s] of T.stages.entries()) {
-            const quiet = s.inhale ?? s.evolve;
-            if (t >= quiet && t < s.close) return 0;
-            if (!s.inhale && t >= s.cry && t < s.cry + cries[k].length / RATE - 0.5) return 0.4;
+            if (s.evolve && t >= s.evolve && t < s.close) return 0;
+            if (t >= s.cry && t < s.cry + cries[k].length / RATE - 0.5) return 0.4;
         }
         return 1;
     };
