@@ -7,8 +7,9 @@
 //   node tools/build-reel.mjs --line springbun  # its whole evolution line -> reels/springbun-line.mp4
 //   node tools/build-reel.mjs --cry albythos    # just reels/albythos-cry.wav
 //   node tools/build-reel.mjs --still 5.6 albythos   # one frame, as a PNG
+//   node tools/build-reel.mjs --lights albythos # the 3D look -> reels/albythos-lights.mp4
 // Add --retro for a Game Boy-style cry instead of a modern one. --line and
-// --still can be combined.
+// --lights can be combined with --still.
 //
 // Needs `npm install` and ffmpeg. Everything comes from the region's data:
 // pokedex.csv / megadex.csv, pokemonArt/ and environments/<background>.jpg.
@@ -17,7 +18,8 @@
 //
 // The cry shot zooms in on the mouth. That is a guess (upper middle) unless
 // tools/reel/poses.json says where it is, as fractions of the art's width and
-// height: { "albythos": { "mouth": [0.595, 0.335] } }
+// height: { "albythos": { "mouth": [0.595, 0.335] } }. For --lights, "metal"
+// lists the colours in the art that should shine like metal.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -26,7 +28,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { parseCSV, buildDex } from '../shared/pokeData.js';
-import { FPS, SOLO, lineTimeline } from './reel/timeline.mjs';
+import { FPS, SOLO, LIGHTS, lineTimeline } from './reel/timeline.mjs';
 import { makeCry, makeRetroCry, makeSoundtrack, envelope, wav } from './reel/audio.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
@@ -40,7 +42,7 @@ const flag = (name, values = 0) => {
     const i = args.indexOf(`--${name}`);
     return i < 0 ? null : args.splice(i, 1 + values).slice(1);
 };
-const retro = Boolean(flag('retro')), whole = Boolean(flag('line'));
+const retro = Boolean(flag('retro')), whole = Boolean(flag('line')), lights = Boolean(flag('lights'));
 
 const find = (...files) => files.find((f) => fs.existsSync(f)) ?? null;
 
@@ -85,12 +87,12 @@ async function plan(id) {
     const family = await firstOf(id);
     const cries = cast.map(({ mon }) => (retro ? makeRetroCry(mon) : makeCry(mon, family)));
     cast.forEach((c, i) => { c.cryEnv = envelope(cries[i], FPS); });
-    return { cast, cries, T: whole ? lineTimeline(cast.length) : SOLO, name: whole ? `${family}-line` : id };
+    return { cast, cries, T: whole ? lineTimeline(cast.length) : lights ? LIGHTS : SOLO, name: whole ? `${family}-line` : lights ? `${id}-lights` : id };
 }
 
 async function loadFrames({ cast, T }) {
-    const { soloScene, lineScene } = await import('./reel/scene.mjs');
-    return whole ? lineScene(cast, T) : soloScene(cast[0], T);
+    const { soloScene, lightScene, lineScene } = await import('./reel/scene.mjs');
+    return whole ? lineScene(cast, T) : lights ? lightScene(cast[0], T) : soloScene(cast[0], T);
 }
 
 /** Renders frames [from, to) into one silent clip. Runs in a child process. */
@@ -119,7 +121,7 @@ async function build(id) {
         const parts = await Promise.all(Array.from({ length: jobs }, async (_, i) => {
             const file = path.join(tmp, `${i}.mp4`);
             const range = [i, i + 1].map((k) => String(Math.round(k * frames / jobs)));
-            const [code] = await once(spawn(process.execPath, [SELF, ...(retro ? ['--retro'] : []), ...(whole ? ['--line'] : []), '--part', id, ...range, file], { stdio: 'inherit' }), 'close');
+            const [code] = await once(spawn(process.execPath, [SELF, ...(retro ? ['--retro'] : []), ...(whole ? ['--line'] : []), ...(lights ? ['--lights'] : []), '--part', id, ...range, file], { stdio: 'inherit' }), 'close');
             if (code) throw new Error(`rendering ${id} failed`);
             return file;
         }));

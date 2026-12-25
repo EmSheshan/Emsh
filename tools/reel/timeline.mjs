@@ -47,3 +47,13 @@ export function lineTimeline(count) {
         end: t + 5.6,
     };
 }
+
+/** The 3D look: lamps come on, it turns, its mesh is shown, it cries, it goes shiny. */
+export const LIGHTS = {
+    ...INTRO,
+    stages: [{ reveal: 2.4, inhale: 7.2, cry: 7.6, close: 9.6 }],
+    layers: [4.8, 5.6, 6.4],  // clay mesh, normal map, back to the finished look
+    wipes: [9.6],
+    sparkle: 10.4,
+    end: 12.8,
+};

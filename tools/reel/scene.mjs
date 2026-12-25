@@ -16,6 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { BEAT, FPS, statAt } from './timeline.mjs';
 import { rng } from './audio.mjs';
+import { Relief } from './relief.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -1116,7 +1117,189 @@ async function loadCast({ mon, number, art, shiny, photo, cryEnv }, T, me, fit =
         frame(ctx);
     }
 
-    return { mon, main, alt, walkUp, reveal, cryShot, dexShot, statsShot, shinyShot, evolve, outline, family, wipe, shake };
+    // ------------------------------------------------ the 3D look
+
+    let model;
+    const relief = () => {
+        if (!model) {
+            const metal = (poses[mon.id]?.metal ?? []).map(rgb);
+            model = new Relief(artImg, { metal });
+            model.shiny = shinyImg && model.skin(shinyImg, metal);
+        }
+        return model;
+    };
+
+    /** The lamps at time t, in body heights from the feet (see Relief.light). */
+    function lamps(t) {
+        const on = (at) => (t < at ? 0 : 1 + 1.2 * Math.exp(-(t - at) * 7)) * ramp(t, at, at + 0.06);
+        const linear = (c) => c.map((v) => (v / 255) ** 2);
+        const free = smooth(ramp(t, me.reveal, me.reveal + 0.8));       // they start to circle
+        const orb = (from, phase, color, at) => {
+            const a = phase + (t - me.reveal) * 1.75;
+            const p = [Math.cos(a) * 0.56, 0.55 + 0.28 * Math.sin(a * 0.7 + phase), Math.sin(a) * 0.72];
+            const [x, y, z] = from.map((v, i) => lerp(v, p[i], free));
+            return { x, y, z, color: linear(color), rgb: color, power: 4.2 * on(at), reach: 0.7, shadow: true, orb: true };
+        };
+        return [
+            orb([-0.47, 0.98, -0.1], Math.PI, mix(stage, [255, 255, 255], 0.3), T.stomps[0]),
+            orb([0.5, 0.62, 0.12], 0, [255, 176, 84], T.stomps[1]),
+            { x: 0.15, y: 1.5, z: 1.3, color: [0.85, 0.9, 1], power: 0.35 * on(T.stomps[2]) + 1.15 * ramp(t, me.reveal, me.reveal + 0.1), reach: 1.6 },
+        ];
+    }
+
+    const EYE = 3.2;                                              // as in Relief.draw()
+    function lampAt(l, foot, tall) {
+        const p = EYE / (EYE - l.z);
+        return [W / 2 + l.x * tall * p, foot - ((l.y - 0.5) * p + 0.5) * tall, p];
+    }
+
+    function drawLamp(ctx, l, x, y, size) {
+        if (!l.orb || l.power < 0.01) return;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const glow = Math.min(1.6, l.power / 3.4);
+        for (const [r, color] of [[size * 7, css(l.rgb, 0.34 * glow)], [size * 2.4, css(mix(l.rgb, [255, 255, 255], 0.5), 0.8)], [size, 'rgba(255,255,255,1)']]) {
+            const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+            g.addColorStop(0, color);
+            g.addColorStop(0.35, color.replace(/[\d.]+\)$/, (a) => `${parseFloat(a) * 0.4})`));
+            g.addColorStop(1, css(l.rgb, 0));
+            ctx.fillStyle = g;
+            ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+        }
+        ctx.restore();
+    }
+
+    /** Dark room, coloured light on the floor, and the shadows across it. */
+    function room(ctx, t, lights, foot, tall, body) {
+        put(ctx, nightBg, 0, 0, 1.03);
+        wash(ctx, css(NAVY, 0.5));
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (const l of lights) {
+            if (!l.orb || l.power < 0.01) continue;
+            const [x, y] = lampAt(l, foot, tall), k = Math.min(1.4, l.power / 3.4);
+            const back = ctx.createRadialGradient(x, y, 0, x, y, 900);      // haze in the air
+            back.addColorStop(0, css(l.rgb, 0.42 * k * (l.z < 0 ? 1 : 0.6)));
+            back.addColorStop(1, css(l.rgb, 0));
+            ctx.fillStyle = back;
+            wash(ctx, back);
+            ctx.save();
+            ctx.translate(x, foot + l.z * 150);
+            ctx.scale(1, 0.24);
+            const pool = ctx.createRadialGradient(0, 0, 0, 0, 0, 760);
+            pool.addColorStop(0, css(l.rgb, 0.6 * k));
+            pool.addColorStop(1, css(l.rgb, 0));
+            ctx.fillStyle = pool;
+            ctx.fillRect(-760, -760, 1520, 1520);
+            ctx.restore();
+        }
+        ctx.restore();
+        const shade = tinted(blurred(body, W / 4, H / 4, 4), '#04040c');
+        for (const l of lights) {                                 // thrown away from each lamp
+            if (!l.orb || l.power < 0.01) continue;
+            ctx.save();
+            ctx.globalAlpha = 0.5;
+            ctx.translate(W / 2, foot);
+            ctx.transform(1, 0, l.x * 0.7, l.z >= 0 ? 0.1 + l.z * 0.25 : -0.1 + l.z * 0.35, 0, 0);
+            ctx.drawImage(shade, -W / 2, -foot, W, H);
+            ctx.restore();
+        }
+        shadow(ctx, W / 2, foot - 6, 460, 0.7);
+    }
+
+    function lightShow(ctx, t) {
+        const m = relief(), a = t - me.reveal, s = t - T.sparkle, lights = lamps(t);
+        const tall = Math.min(960, 930 * m.box.h / m.box.w), foot = 1500;
+        const yaw = t < me.reveal ? lerp(-0.34, -0.2, t / me.reveal) : lerp(-0.2, 0.42 * Math.sin(a * TAU / 4.8), smooth(ramp(a, 0, 0.6)));
+        const rim = mix(lit, [255, 255, 255], 0.2).map((v) => (v / 255) ** 2 * (0.25 + 0.55 * ramp(a, 0, 0.2)));
+        const ambient = [0.05, 0.05, 0.1].map((v) => v * (0.3 + ramp(a, 0, 0.2)));
+        const land = ring(a, 2.4, 5) * 0.03;
+        const body = (mode, skin) => {
+            m.light(lights, { yaw: yaw * 1.1, ambient, rim, mode, skin });
+            return m.draw(W, H, { x: W / 2, foot, tall: tall * (1 + land), yaw, twist: yaw * 0.25, t, wire: mode === 'lit' ? 0 : 0.5 });
+        };
+        // Which look is on screen, and which one is sweeping in.
+        const looks = ['lit', 'clay', 'normals', 'lit'], names = ['', '3D mesh', 'Normal map', 'Texture and lights'];
+        const k = T.layers.filter((at) => t >= at).length;
+        const age = k ? t - T.layers[k - 1] : 9, shiny = s > 0 && m.shiny;
+        const now = body(looks[k], shiny ? m.shiny : undefined);
+        const before = shiny ? (s < 0.4 ? body('lit') : null) : age < 0.4 ? body(looks[k - 1]) : null;
+
+        room(ctx, t, lights, foot, tall, now);
+        for (const l of lights) if (l.z < 0) drawLamp(ctx, l, ...lampAt(l, foot, tall).slice(0, 2), 20 * EYE / (EYE - l.z));
+        sweep(ctx, before ? (shiny ? s : age) : 9, (swept) => ctx.drawImage(swept ? now : before, 0, 0));
+        for (const l of lights) if (l.z >= 0) drawLamp(ctx, l, ...lampAt(l, foot, tall).slice(0, 2), 20 * EYE / (EYE - l.z));
+        motes(ctx, t, '255,235,200', 40);
+        if (a >= 0) {
+            shock(ctx, W / 2, foot, a, { reach: 900, squash: 0.24, width: 50 });
+            burst(ctx, 'lights', a, W / 2, foot, { count: 34, speed: 1700, up: 2.8, life: 1.2, spread: 700 });
+        }
+        if (shiny) sparkles(ctx, s);
+        ctx.drawImage(dots, -PAD, -PAD);
+
+        if (a > 0.12) banner(ctx, mon.name, outBack(ramp(a, 0.12, 0.38), 1.2));
+        if (k && t < me.inhale) {
+            const q = outCubic(ramp(age, 0.05, 0.3));
+            ctx.globalAlpha = q;
+            label(ctx, names[k], LEFT + (q - 1) * 60, 424, 54);
+            ctx.globalAlpha = 1;
+        }
+        if (shiny) shinyTag(ctx, outBack(ramp(s, 0.3, 0.55)));
+        handle(ctx, outBack(ramp(s, 0.6, 0.9), 1.1), 1600);
+        frame(ctx);
+        const flash = a >= 0 ? 0.55 * (1 - ramp(a, 0, 0.25)) : 0;
+        if (flash > 0) wash(ctx, `rgba(255,255,255,${flash})`);
+    }
+
+    /** The close-up cry, lit from its own mouth by how loud it is. */
+    function lightCry(ctx, t) {
+        const m = relief(), loud = cryAt(t), k = m.box;
+        const breath = smooth(ramp(t, me.inhale, me.cry - 0.06)) * (1 - ramp(t, me.cry - 0.06, me.cry + 0.02));
+        const out = outBack(ramp(t, me.cry - 0.06, me.cry + 0.14), 1.6);
+        const tall = lerp(1080, 1950, out) - 60 * breath + loud * 40;
+        const yaw = lerp(0, 0.3, out) - 0.12 * ramp(t, me.cry, me.close);
+        const mx = W * 0.56, my = lerp(860, 800, out);
+        const ux = ((mouth[0] * 0.94 + 0.03) * m.n - k.cx) / k.h, uy = (k.y1 - (mouth[1] * 0.94 + 0.03) * m.n) / k.h;
+        const depth = 0.12;
+        const x = mx - (ux * Math.cos(yaw) + depth * Math.sin(yaw)) * tall, foot = my + uy * tall;
+        const lights = lamps(t).map((l) => ({ ...l, power: l.power * (l.orb ? 0.4 : 0.55) * (1 - 0.5 * breath) }));
+        lights.push({ x: ux + 0.16, y: uy - 0.02, z: 0.3, color: [1, 0.72, 0.36], power: 3.6 * loud, reach: 0.22 });
+        m.light(lights, { yaw: yaw * 1.1, ambient: [0.06, 0.05, 0.12], rim: lit.map((v) => (v / 255) ** 2 * (0.45 + 0.5 * loud)) });
+        const body = m.draw(W, H, {
+            x, foot, tall, yaw, twist: yaw * 0.25, t, breathe: 0.008, sway: 0.003,
+            lean: -0.04 * breath + 0.04 * out * (1 - ramp(t, me.close - 0.6, me.close - 0.1)), tremble: loud * 0.004,
+        });
+
+        put(ctx, stageBg, 0, 0, 1.05);
+        wash(ctx, css(NAVY, lerp(0.6, 0.86, breath) * (1 - loud * 0.55)));
+        rays(ctx, mx, my, t * 0.7, css(lit, 0.06 + loud * 0.2), 14);
+        ctx.drawImage(burstDots, -PAD, -PAD);
+        if (breath > 0) speedLines(ctx, t, mx, my, 560, 0.28 * breath, lit.join(','));
+        if (t >= me.cry) {
+            speedLines(ctx, t, mx, my, 600 - loud * 150, 0.25 + loud * 0.4);
+            cryRings(ctx, t, mx, my);
+        }
+        const halo = tinted(blurred(body, W / 4, H / 4, 16), css(lit));
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.35 + loud * 0.5;
+        ctx.drawImage(halo, 0, 0, W, H);
+        ctx.restore();
+        ctx.drawImage(body, 0, 0);
+        burst(ctx, 'cry-front', t - me.cry, mx, my + 100, { count: 34, speed: 3200, size: 34, life: 1.7, gravity: 900 });
+
+        const floor = ctx.createLinearGradient(0, 1120, 0, 1420);
+        floor.addColorStop(0, css(NAVY, 0));
+        floor.addColorStop(1, css(NAVY, 0.88));
+        ctx.fillStyle = floor;
+        ctx.fillRect(-PAD, 1120, W + 2 * PAD, H + PAD - 1120);
+        waveform(ctx, t, ramp(t, me.inhale + 0.1, me.cry));
+        frame(ctx);
+        const flash = 0.5 * (1 - ramp(t, me.cry, me.cry + 0.16));
+        if (t >= me.cry && flash > 0) wash(ctx, `rgba(255,255,255,${flash})`);
+    }
+
+    return { lightShow, lightCry, mon, main, alt, walkUp, reveal, cryShot, dexShot, statsShot, shinyShot, evolve, outline, family, wipe, shake };
 }
 
 /** The part of the stage an evolving shape can fill, relative to its feet. */
@@ -1155,6 +1338,12 @@ export async function soloScene(entry, T) {
         shot: t < me.reveal ? 'walkUp' : t < me.inhale ? 'reveal' : t < T.dex ? 'cryShot'
             : t < T.stats ? 'dexShot' : t < T.shiny ? 'statsShot' : 'shinyShot',
     }));
+}
+
+/** The 3D look (relief.mjs): textured mesh, moving lights. */
+export async function lightScene(entry, T) {
+    const [me] = T.stages, cast = await loadCast(entry, T, me);
+    return film(T, (t) => ({ cast, shot: t >= me.inhale && t < me.close ? 'lightCry' : 'lightShow' }));
 }
 
 export async function lineScene(entries, T) {
