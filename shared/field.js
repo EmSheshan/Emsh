@@ -7,6 +7,7 @@
 
 import { loadDex } from "./pokeData.js";
 import { region } from "./region.js";
+import { setParticles } from "./particles.js";
 
 const pad = (n) => String(n).padStart(3, "0");
 // url()s inside CSS variables resolve against the stylesheet that uses them
@@ -84,6 +85,7 @@ function startHero() {
     slide.innerHTML = `<div class="hero-photo"></div><img class="hero-mon" alt="" src="${artUrl}"><img class="hero-mon hero-glow" alt="" src="${artUrl}">`;
     slide.querySelector(".hero-photo").style.setProperty("--hero-photo", `url("${abs(photoUrl)}")`);
     stage.append(slide);
+    setParticles(slide, env);
 
     cap.classList.remove("is-shown");
     setTimeout(() => {

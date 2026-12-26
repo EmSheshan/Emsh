@@ -5,6 +5,7 @@
 // Reads each region's data folder directly; no region code is loaded.
 
 import { parseCSV, buildDex } from "./shared/pokeData.js";
+import { setParticles } from "./shared/particles.js";
 
 const REGIONS = [
   { key: "lacadia", name: "Lacadia" },
@@ -112,6 +113,7 @@ async function show(m) {
   slide.innerHTML = `<div class="hero-photo"></div><img class="hero-mon" alt="" src="${art}"><img class="hero-mon hero-glow" alt="" src="${art}">`;
   slide.querySelector(".hero-photo").style.setProperty("--hero-photo", `url("${abs(photo)}")`);
   stage.append(slide);
+  setParticles(slide, m.env);
 
   cap.classList.remove("is-shown");
   setTimeout(() => {

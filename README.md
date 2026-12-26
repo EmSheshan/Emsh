@@ -16,6 +16,7 @@ shared/                       code + styles used by every region
   field.css, field.js         the field-guide look: habitat hero, paper page,
                               A–Z index, photo tiles
   field-card.css/.js          the field-guide Pokémon page
+  particles.js                faint pollen, embers, snow, sunbeams, haze… per habitat photo (HABITATS)
   index.js                    the dex grid (search, filters, tiles)
   styles.css                  base styles (fonts, type colours, grid)
 andela/  lacadia/            one folder per region:

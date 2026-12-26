@@ -208,6 +208,86 @@ body.field {
 .hero-slide.is-active .hero-photo {
   transform: scale(1);
 }
+/* Pollen, sparks, snow: a few faint specks over the photo, behind the Pokémon
+   and the text (particles.js). */
+.hero-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: particles-in 2s ease both;
+}
+@keyframes particles-in {
+  from { opacity: 0; }
+}
+/* Haze: two wide, very faint banks low in the picture, sliding slowly past
+   each other. Painted once; only their position animates. */
+.hero-haze {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: particles-in 2s ease both;
+}
+.hero-haze i {
+  position: absolute;
+  left: -40%;
+  width: 180%;
+  bottom: -12%;
+  height: 62%;
+  opacity: 0.17;
+  background:
+    radial-gradient(38% 46% at 30% 62%, rgb(var(--haze)), rgba(var(--haze), 0.45) 45%, rgba(var(--haze), 0) 100%),
+    radial-gradient(30% 34% at 72% 48%, rgba(var(--haze), 0.8), rgba(var(--haze), 0.3) 50%, rgba(var(--haze), 0) 100%);
+  animation: haze-drift 46s ease-in-out infinite alternate;
+}
+.hero-haze i + i {
+  bottom: 6%;
+  opacity: 0.11;
+  scale: -1 0.8;
+  animation-duration: 64s;
+  animation-direction: alternate-reverse;
+}
+@keyframes haze-drift {
+  from { transform: translateX(-16%); }
+  to { transform: translateX(16%); }
+}
+
+/* Sunbeams: each shaft is a thin wedge of light from --from, fading out on its
+   way down. Only opacity animates, so the shafts are painted once. */
+.hero-beams,
+.hero-beams i {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hero-beams {
+  animation: particles-in 2s ease both;
+}
+.hero-beams i {
+  opacity: var(--glow);
+  background: conic-gradient(from var(--start) at var(--from),
+    rgba(var(--light), 0) 0,
+    rgba(var(--light), 0.55) calc(var(--wide) * 0.3),
+    rgb(var(--light)) calc(var(--wide) * 0.45),
+    rgba(var(--light), 0.4) calc(var(--wide) * 0.7),
+    rgba(var(--light), 0) var(--wide));
+  -webkit-mask-image: linear-gradient(#000 0, rgba(0, 0, 0, 0.6) 40%, transparent 82%);
+  mask-image: linear-gradient(#000 0, rgba(0, 0, 0, 0.6) 40%, transparent 82%);
+  animation: beam-breathe 12s ease-in-out infinite alternate;
+}
+@keyframes beam-breathe {
+  from { opacity: calc(var(--glow) * 0.5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-haze,
+  .hero-haze i,
+  .hero-beams,
+  .hero-beams i {
+    animation: none;
+  }
+}
 
 .hero-nav {
   position: relative;
