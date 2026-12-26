@@ -1,8 +1,9 @@
 /* region.css — Lacadia's look on the shared field-guide pages (shared/field.css).
-   Both regions set the same tokens and get the same treatments; only these differ: colours,
+   Both regions set the same tokens and get the same treatments (a fade band
+   under titles, mixed-case names); only these differ: colours,
    the display face, the sheet's pattern and the small marker.
    From the original Lacadia site: sand and peach with a basket weave, teal ink,
-   an orange accent, diamonds, Faculty Glyphic.
+   an orange accent, the orange-gold-teal fade, diamonds, Faculty Glyphic.
    Scoped to html[data-region] (and its body) so the hub can load every
    region's file at once and each region card picks up its own look. Rules
    double [data-region] to outrank field.css's "body.field .x". */
@@ -31,6 +32,12 @@ html[data-region="lacadia"] body,
   --head: "Faculty Glyphic", Georgia, serif;
   --display-weight: 400;   /* Faculty Glyphic has one weight */
   --name-weight: 400;
+  --fade: linear-gradient(90deg, #f87545, #deb66d 50%, #128884);
+  /* The band under titles and along the footer: a basket weave of diamonds. */
+  --band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14'%3E%3Cpath d='M12 1l6 6-6 6-6-6z'/%3E%3Cpath d='M0 1l6 6-6 6M24 1l-6 6 6 6' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") left center / 24px 14px repeat-x;
+  --band-height: 14px;
+  --band-width: 168px;
+  --band-radius: 0;
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='a' width='40' height='40' patternTransform='rotate(45)scale(4)' patternUnits='userSpaceOnUse'%3E%3Crect width='100%25' height='100%25' fill='#faf0e7'/%3E%3Cpath fill='none' stroke='#f3e6db' stroke-width='4' d='M15 5h10v30H15zM35-5V5H5V-5zm0 40v10H5V35zm0-50h10v30H35zm20 30v10H25V15zm-40 0v10h-30V15zm20 10h10v30H35zm-40 0H5v30H-5zm0-40H5v30H-5z'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='800%25' height='800%25' fill='url(#a)'/%3E%3C/svg%3E");
 }
 

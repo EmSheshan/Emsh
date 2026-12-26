@@ -53,6 +53,7 @@
   --night: #141417;          /* page behind the sheet */
   /* Each region overrides these in its data/region.css; the rules below use
      them the same way everywhere, so only colour, type and pattern differ. */
+  --fade: linear-gradient(90deg, var(--gold), var(--moss));   /* the band under section titles */
   --pattern: none;           /* the sheet's texture */
   --display-weight: 400;     /* the region's display face: big words */
   --name-weight: 700;        /* ...and names, titles */
@@ -61,10 +62,10 @@
   --head: "DM Sans", system-ui, sans-serif;
   --sans: "DM Sans", system-ui, sans-serif;
 
-  --radius: 12px;            /* pictures and panels */
-  /* Page margin. Past 1480px it grows, so the content stays centred while the
-     hero photo runs edge to edge. */
-  --gutter: max(clamp(20px, 4vw, 56px), calc((100vw - 1368px) / 2));
+  --sheet-radius: 28px;
+  --frame: clamp(8px, 1.1vw, 16px);   /* paper margin around the hero window */
+  --window-radius: 20px;
+  --gutter: clamp(20px, 4vw, 56px);
 }
 
 /* ---------------------------------------------------------------- page */
@@ -108,17 +109,21 @@ body.field {
   margin: 0;
   display: block;
   min-height: 100vh;
-  background: var(--paper) var(--pattern);
+  padding: clamp(0px, 1.4vw, 18px);
+  background: var(--night) !important;
+  background-image: none !important;
   color: var(--ink);
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
 }
-/* A small plain label. */
+/* Tracked small caps: the encyclopedia's labelling voice. */
 .eyebrow {
   margin: 0 0 1.1rem;
   font-family: var(--sans);
-  font-size: 1rem;
+  font-size: 0.8rem;
   font-weight: 600;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
   color: var(--ink);
 }
 
@@ -128,8 +133,28 @@ body.field {
   position: relative;
   overflow: hidden;
   min-height: min(88vh, 860px);
+  max-width: 1480px;
+  margin: 0 auto;
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
   color: var(--cream);
-  background: var(--forest);
+  background: var(--paper) var(--pattern);          /* the sheet; the photo is a window cut in it */
+}
+
+/* The paper's edge casting a shadow into the recessed window -- strongest
+   along the top, as if lit from above. Sits over the photo and the Pokémon,
+   under the nav and title. */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: var(--frame) var(--frame) 0;
+  z-index: 1;
+  border-radius: var(--window-radius);
+  pointer-events: none;
+  box-shadow:
+    inset 0 16px 28px -8px rgba(0, 0, 0, 0.55),
+    inset 14px 0 26px -16px rgba(0, 0, 0, 0.45),
+    inset -14px 0 26px -16px rgba(0, 0, 0, 0.45),
+    inset 0 -12px 24px -12px rgba(0, 0, 0, 0.4);
 }
 
 /* The stage holds one slide per shown Pokémon: its habitat photo (shaded for
@@ -144,7 +169,9 @@ body.field {
 }
 .hero-stage {
   z-index: 0;
+  inset: var(--frame) var(--frame) 0;
   overflow: hidden;
+  border-radius: var(--window-radius);
   background: var(--forest);
 }
 .hero-slide {
@@ -175,11 +202,14 @@ body.field {
   position: relative;
   z-index: 3;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  padding: clamp(18px, 2.4vw, 30px) var(--gutter) 0;
+  /* Measured from inside the photo window (inset by --frame), the same as the
+     Pokémon pages, so the corner logo sits in the same spot everywhere. */
+  padding: calc(var(--frame) + clamp(14px, 2.4vw, 30px)) calc(var(--frame) + var(--gutter)) 0;
 }
 .brand {
+  align-self: flex-start;            /* pinned, not centred against the right-hand links */
   display: inline-flex;
   align-items: center;
   gap: 0.6em;
@@ -196,15 +226,39 @@ body.field {
   transform: rotate(45deg);
 }
 
+/* "LACADIA" with a long hairline arrow under it, like the reference's nav. */
 .hero-link {
-  font-size: 0.95rem;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+  font-size: 0.8rem;
   font-weight: 600;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
   color: var(--cream);
   text-decoration: none;
 }
-.hero-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
+.hero-link-rule {
+  position: relative;
+  width: 8.5rem;
+  height: 1px;
+  background: currentColor;
+  transition: width 0.3s ease;
+}
+.hero-link-rule::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+.hero-link:hover .hero-link-rule {
+  width: 10.5rem;
 }
 
 .hero-mon {
@@ -214,7 +268,7 @@ body.field {
   translate: 0 24px;
   transition: opacity 0.5s ease 0.15s, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
   will-change: opacity, translate;
-  left: var(--gutter);
+  left: clamp(-30px, 1.5vw, 40px);
   /* Floats in the window, clear of its bottom edge. A fixed box: tall
      Pokémon fill its height, wide ones shrink to its width, so none can
      reach the title on the right. */
@@ -254,7 +308,7 @@ body.field {
   transition: opacity 0.7s ease 0.15s, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
 }
 
-/* "Nº 004  Pumace  · Badlands" -- who you're looking at, linking to its page. */
+/* "Nº 004  PUMACE  · BADLANDS" -- who you're looking at, linking to its page. */
 .hero-caption {
   position: absolute;
   z-index: 3;
@@ -262,8 +316,10 @@ body.field {
   bottom: clamp(22px, 3vw, 34px);
   display: inline-flex;
   gap: 0.9rem;
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
   color: var(--cream);
   text-decoration: none;
   opacity: 0;
@@ -299,8 +355,7 @@ body.field {
   margin: 0 0 1.4em;
   font-family: var(--sans);
   font-style: italic;
-  font-weight: 400;
-  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55);
+  font-weight: 300;
   font-size: clamp(1.15rem, 2vw, 1.85rem);
   line-height: 1.3;
   text-align: right;
@@ -326,16 +381,42 @@ body.field {
   clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
 }
 
+.hero-scroll {
+  position: absolute;
+  z-index: 3;
+  left: var(--gutter);
+  bottom: clamp(22px, 3vw, 34px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--cream);
+  text-decoration: none;
+}
+.hero-scroll::after {
+  content: "";
+  width: 3.5rem;
+  height: 1px;
+  background: currentColor;
+}
+
 /* ---------------------------------------------------------------- paper */
 
 .paper {
+  max-width: 1480px;
+  margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
   gap: clamp(28px, 4vw, 64px);
   padding: clamp(36px, 5vw, 64px) var(--gutter) clamp(48px, 6vw, 88px);
+  background: var(--paper) var(--pattern);
+  border-radius: 0 0 var(--sheet-radius) var(--sheet-radius);
 }
 
-/* A–Z index: big capitals, plain names. */
+/* A–Z index: serif capitals, tracked caps names. */
 .az {
   position: sticky;
   top: 24px;
@@ -359,7 +440,7 @@ body.field {
 .az-list a {
   display: block;
   padding: 0.28rem 0;
-  font-size: 0.875rem;
+  font-size: 0.9rem;
   font-weight: 500;
   color: var(--ink);
   text-decoration: none;
@@ -395,6 +476,17 @@ body.field {
   letter-spacing: -0.01em;
   color: var(--ink);
 }
+.section-title::after {
+  content: "";
+  display: block;
+  width: var(--band-width, 120px);
+  height: var(--band-height, 6px);
+  margin-top: 14px;
+  border-radius: var(--band-radius, 3px);
+  background: var(--fade);
+  -webkit-mask: var(--band, none);
+  mask: var(--band, none);         /* each region cuts the band into its own weave */
+}
 .section-head--sub {
   margin-top: clamp(56px, 7vw, 96px);
 }
@@ -409,6 +501,19 @@ body.field:not(.hub):not(.field-card) .hero {
   body.field:not(.hub):not(.field-card) .hero {
     min-height: 72svh;           /* phones stack art over title: they need the height */
   }
+}
+
+/* Region pages: the italic line sits above the name, clear of wide Pokémon. */
+body.field:not(.hub) .hero-title {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+}
+body.field:not(.hub) .hero-sub {
+  margin: 0;
+}
+body.field:not(.hub) .hero-sub br {
+  display: none;
 }
 
 /* ---------------------------------------------------------------- search */
@@ -428,7 +533,7 @@ body.field .search-filter-bar.open {
   padding: 14px 16px;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 16px;
   box-shadow: none;
 }
 /* Desktop: search and type filters stay in reach while scrolling the grid. */
@@ -471,8 +576,9 @@ body.field .result-count-badge {
   border: 0;
   padding: 0;
   font-family: var(--sans);
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   font-weight: 600;
+  letter-spacing: 0.11em;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -492,7 +598,7 @@ body.field .type-filter-btn {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
@@ -541,7 +647,7 @@ body.field .pokemon::before {
   display: none;                     /* styles.css's tile frame */
 }
 
-/* The art sits on a soft photo of its habitat. */
+/* The art sits on a crisp photo of its habitat; one big rounded corner. */
 body.field .pokemon-art {
   aspect-ratio: 1 / 1;
   display: flex;
@@ -549,10 +655,12 @@ body.field .pokemon-art {
   justify-content: center;
   overflow: hidden;
   isolation: isolate;
-  border-radius: var(--radius);
+  border-radius: 14px 14px 14px 76px;
   background: var(--forest);
 }
-body.field .pokemon-art::before {
+/* The habitat, softly blurred, recessed into the paper like the hero window. */
+body.field .pokemon-art::before,
+body.field .pokemon-art::after {
   content: "";
   position: absolute;
   pointer-events: none;
@@ -564,6 +672,14 @@ body.field .pokemon-art::before {
   background:
     linear-gradient(180deg, rgba(10, 18, 13, 0.25) 0%, rgba(10, 18, 13, 0) 35%, rgba(10, 18, 13, 0.18) 100%),
     var(--scene, linear-gradient(160deg, var(--moss), var(--forest))) center / cover no-repeat;
+}
+body.field .pokemon-art::after {
+  inset: 0;
+  z-index: 1;
+  box-shadow:
+    inset 0 10px 16px -6px rgba(0, 0, 0, 0.5),
+    inset 8px 0 14px -10px rgba(0, 0, 0, 0.35),
+    inset 0 -6px 12px -8px rgba(0, 0, 0, 0.25);
 }
 body.field .pokemon-art .dex-num {
   z-index: 3;
@@ -580,8 +696,9 @@ body.field .pokemon-art .dex-num {
   left: 14px;
   margin: 0;
   font-family: var(--sans);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 600;
+  letter-spacing: 0.11em;
   color: var(--cream);
   background: none;
   clip-path: none;
@@ -632,17 +749,16 @@ body.field .no-results {
   grid-column: 1 / -1;
   background: none;
   box-sizing: border-box;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
   color: var(--ink);
 }
 body.field .no-results-title {
   font-family: var(--head);
-  font-weight: var(--name-weight);
-  letter-spacing: 0;
-  text-transform: none;
   color: var(--ink);
 }
-body.field .no-results-sub {
-  color: var(--muted);
+body.field .no-results-mark {
+  color: var(--gold);
 }
 
 /* ---------------------------------------------------------------- footer */
@@ -652,15 +768,15 @@ body.field .footer {
   width: 100%;
   max-width: 900px;
   margin: 0 auto;
-  padding: 28px 20px 40px;
+  padding: 28px var(--gutter) 40px;
   background: none;
   border: 0;
   box-shadow: none;
   margin-bottom: 0;
   text-align: center;
-  color: var(--muted);
+  color: rgba(232, 232, 221, 0.6);
   font-family: var(--sans);
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -676,8 +792,18 @@ body.field .back-to-top {
 body.field .back-to-top::before {
   display: none;
 }
-/* Phones: the button would sit on the Pokémon's names, so it only shows for a
-   moment after scrolling up (index.js). */
+
+/* The region's weave along the foot of the page. */
+html[data-region] body.field .footer::before {
+  content: "";
+  display: block;
+  height: var(--band-height, 6px);
+  margin: 0 auto 22px;
+  max-width: 480px;
+  background: var(--fade);
+  -webkit-mask: var(--band, none);
+  mask: var(--band, none);
+}
 
 /* ---------------------------------------------------------------- small screens */
 
@@ -718,7 +844,7 @@ body.field .back-to-top::before {
   .hero-title {
     left: var(--gutter);
     right: var(--gutter);
-    bottom: 58px;
+    bottom: 76px;
     flex-direction: column;
     align-items: flex-end;
     gap: 6px;
@@ -733,6 +859,9 @@ body.field .back-to-top::before {
   body.field #megadex {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 26px 14px;
+  }
+  body.field .pokemon-art {
+    border-radius: 12px 12px 12px 52px;
   }
   body.field .name-row {
     flex-direction: column;
@@ -750,7 +879,11 @@ body.field .back-to-top::before {
   .hero-caption {
     right: auto;
     left: var(--gutter);
-    bottom: 24px;
+    bottom: 48px;
+    letter-spacing: 0.11em;
+  }
+  .hero-scroll {
+    bottom: 20px;
   }
 }
 
@@ -759,6 +892,7 @@ body.field .back-to-top::before {
   .hero-photo,
   .hero-mon,
   .hero-caption,
+  .hero-link-rule,
   body.field .pokemon-image,
   .az-list a {
     transition: none;
@@ -768,4 +902,21 @@ body.field .back-to-top::before {
 /* No habitat written yet: no separator either. */
 .hero-caption-env:empty::before {
   content: none;
+}
+
+/* ---------------------------------------------------------------- two cards
+
+   Every page: the photo hero and the cream sheet below are two separate
+   rounded cards with a small gap, the photo window inset on all four sides,
+   so no card has a flat seam on one edge and rounded corners on the other. */
+body.field .hero {
+  border-radius: var(--sheet-radius);
+}
+body.field .hero .hero-stage,
+body.field .hero::after {
+  bottom: var(--frame);
+}
+body.field .paper {
+  margin-top: clamp(8px, 1.1vw, 16px);
+  border-radius: var(--sheet-radius);
 }

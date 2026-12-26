@@ -13,7 +13,7 @@
 /* One column: no A–Z index here. */
 .team-page .paper {
   display: block;
-  padding-top: 12px;
+  border-radius: var(--sheet-radius);
 }
 
 .team-top {
@@ -22,17 +22,16 @@
   justify-content: space-between;
   padding: clamp(14px, 2.4vw, 26px) var(--gutter);
 }
-.team-top .brand {
-  color: var(--ink);
-}
 .team-top-links {
   display: flex;
   gap: 22px;
 }
 .team-top-links a {
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  color: var(--ink);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--cream);
   text-decoration: none;
   opacity: 0.8;
   transition: opacity 0.2s ease;
@@ -87,8 +86,10 @@
 .team-sub {
   margin: 0 0 16px;
   font-family: var(--sans);
-  font-size: 1.25rem;
+  font-size: 0.8rem;
   font-weight: 600;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
   color: var(--ink);
 }
 
@@ -104,7 +105,7 @@
   list-style: none;
   overflow: hidden;
   gap: 1px;                         /* the hairlines between slots, and rows when it wraps */
-  border-radius: var(--radius);
+  border-radius: 28px;
   background: color-mix(in oklab, var(--ink) 12%, #fff);
   box-shadow: 0 0 0 1px var(--line), 0 18px 40px -24px rgba(0, 0, 0, 0.35);
 }
@@ -189,15 +190,19 @@
 }
 .slot-hint {
   padding: 10px 14px 0;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 .slot-meta {
   margin-top: 10px;
   padding: 0 14px;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 600;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -293,7 +298,7 @@
   gap: 5px;
   padding: 3px 10px 3px 4px;
   border-radius: 99px;
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--ink);
   background: color-mix(in oklab, var(--t) 70%, white);
@@ -345,7 +350,7 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   background: #fff;
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 .cov-name {
@@ -353,7 +358,7 @@
   color: var(--ink);
 }
 .cov-n {
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -402,7 +407,7 @@
   position: relative;
   display: block;
   aspect-ratio: 1 / 1;
-  border-radius: var(--radius);
+  border-radius: 12px 12px 12px 40px;
   background: var(--paper) var(--pattern);
   box-shadow: 0 0 0 1px var(--line);
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
@@ -485,13 +490,16 @@ body.field .picker .type-filter-btn.active {
   .cov {
     gap: 5px;
     padding: 7px 8px 7px 6px;
-    font-size: 0.8rem;
   }
   .cov-n {
     font-size: 0.75rem;
   }
   .slot-name {
     font-size: 1.02rem;
+  }
+  .slot-meta {
+    letter-spacing: 0;
+    white-space: normal;       /* the whole number shows, on two lines if need be */
   }
   .slot-meta,
   .slot-name,

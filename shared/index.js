@@ -77,6 +77,7 @@ async function loadPokemonData() {
   if (!pokemonList.length) {
     document.getElementById("pokedex").innerHTML = `
       <div class="no-results">
+        <div class="no-results-mark">◆</div>
         <p class="no-results-title">Nothing here yet</p>
         <p class="no-results-sub">Designs are on their way.</p>
       </div>`;
@@ -243,8 +244,9 @@ function filterCards() {
         noResults = document.createElement("div");
         noResults.className = "no-results";
         noResults.innerHTML = `
-                    <p class="no-results-title">No matches</p>
-                    <p class="no-results-sub">Try a different name, or clear the type filters.</p>
+                    <div class="no-results-mark">◆</div>
+                    <p class="no-results-title">Nothing in the archive</p>
+                    <p class="no-results-sub">No Pokémon match that search. Try a different name, or clear the type filters.</p>
                 `;
         container.appendChild(noResults);
       }

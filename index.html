@@ -6,7 +6,7 @@
     <title>emsh — Pokédex</title>
     <meta
       name="description"
-      content="Em's fan-made Pokémon: the Lacadia and Andela regions."
+      content="Em's fan-made Pokémon: field guides to the Lacadia and Andela regions."
     />
     <link
       rel="icon"
@@ -28,19 +28,23 @@
     <section class="hero" aria-label="emsh">
       <nav class="hero-nav">
         <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>emsh</a>
-        <a class="hero-link" href="team.html">Team maker</a>
+        <a class="hero-link" href="#regions">
+          <span>The regions</span><span class="hero-link-rule" aria-hidden="true"></span>
+        </a>
       </nav>
       <div class="hero-stage" aria-hidden="true"></div>
       <div class="hero-title">
         <p class="hero-sub">Fan-made Pokémon,<br />drawn by Em</p>
         <h1 class="hero-word">emsh<span class="hero-spark"></span></h1>
       </div>
+      <a class="hero-scroll" href="#regions">Choose a region</a>
       <a class="hero-caption" href="#"><span class="hero-caption-num"></span><span class="hero-caption-name"></span><span class="hero-caption-env"></span></a>
     </section>
 
     <main class="paper hub-paper" id="regions">
       <header class="section-head">
-        <h2 class="section-title">Regions</h2>
+        <p class="eyebrow">Field guides</p>
+        <h2 class="section-title">The regions</h2>
       </header>
 
       <!-- data-region names a folder with data/; hub.js adds the count, the
@@ -50,24 +54,29 @@
           <span class="region-window"><span class="region-photo"></span><img class="region-art" alt="" /></span>
           <span class="region-body">
             <span class="region-name">Lacadia</span>
-            <span class="region-meta"><span class="region-count">&nbsp;</span></span>
+            <span class="region-meta"><span class="region-count">&nbsp;</span><span class="region-go">Open the field guide</span></span>
           </span>
         </a>
         <a class="region" href="andela/index.html" data-region="andela">
           <span class="region-window"><span class="region-photo"></span><img class="region-art" alt="" /></span>
           <span class="region-body">
             <span class="region-name">Andela</span>
-            <span class="region-meta"><span class="region-count">&nbsp;</span></span>
+            <span class="region-meta"><span class="region-count">&nbsp;</span><span class="region-go">Open the field guide</span></span>
           </span>
         </a>
       </div>
 
+      <header class="section-head section-head--toys">
+        <p class="eyebrow">Toys</p>
+        <h2 class="section-title">Make a team</h2>
+      </header>
       <!-- hub.js stands three Pokémon from across the regions in the window. -->
       <a class="toy" href="team.html">
         <span class="toy-window"><span class="toy-mons"></span></span>
         <span class="toy-body">
-          <h2 class="toy-name">Team maker</h2>
+          <span class="toy-name">Team maker</span>
           <span class="toy-text">Pick six from Lacadia and Andela, shinies too. See where the team is weak, then save it as an image.</span>
+          <span class="region-go">Build a team</span>
         </span>
       </a>
     </main>

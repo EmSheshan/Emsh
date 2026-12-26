@@ -75,7 +75,8 @@ function bandHTML(mon, list, formIndex) {
     if (!sid) return `<span class="band-step band-step--${dir} is-empty"></span>`;
     const p = forms.get(sid)[0];
     return `<a class="band-step band-step--${dir}" href="?pokemon=${sid}" data-go="${sid}">
-      <span class="band-step-label">${dir === "prev" ? "← " : ""}${p.num != null ? `Nº ${pad(p.num)}<span class="band-step-name">  ${esc(baseName(p))}</span>` : esc(baseName(p))}${dir === "next" ? " →" : ""}</span></a>`;
+      <span class="band-step-label">${p.num != null ? `Nº ${pad(p.num)}<span class="band-step-name">  ${esc(baseName(p))}</span>` : esc(baseName(p))}</span>
+      <span class="hero-link-rule" aria-hidden="true"></span></a>`;
   };
   const formTabs = list.length > 1
     ? `<div class="form-tabs" role="tablist" aria-label="Forms"><span class="form-pill" aria-hidden="true"></span>${list.map((f, k) =>
@@ -138,7 +139,7 @@ function notesHTML(mon) {
 
   return `
     <section class="notes">
-      <h2 class="entry-label">Details</h2>
+      <h2 class="entry-label">Field notes</h2>
       <div class="notes-grid">${items}</div>
     </section>`;
 }

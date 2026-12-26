@@ -1,5 +1,5 @@
 /* hub.css — the landing page, on the field-guide system (shared/field.css):
- * the same habitat hero, then a paper sheet of region cards. Each card
+ * the same recessed hero window, then a paper sheet of region cards. Each card
  * carries data-region, so it picks up that region's colours from
  * <region>/data/region.css.
  */
@@ -9,14 +9,17 @@
   grid-template-columns: 1fr;
 }
 
+/* Fixed-size tiles, not stretched to fill the row. */
 .regions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 340px));
+  justify-content: start;
   gap: clamp(20px, 3vw, 36px);
   margin-top: 8px;
 }
 @media (max-width: 640px) {
   .regions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
   }
 }
@@ -26,10 +29,9 @@
 .region {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  overflow: hidden;
-  padding: 0 0 20px;
-  border-radius: var(--radius);
+  gap: 16px;
+  padding: 12px 12px 18px;
+  border-radius: 28px;
   background: var(--paper) var(--pattern, none);
   box-shadow: 0 0 0 1px var(--line);
   color: var(--ink);
@@ -42,17 +44,19 @@
   outline: none;
 }
 
-/* The region's habitat with a featured Pokémon standing in it. */
+/* A window cut into the paper: the region's habitat, blurred, the paper's
+   edge shadowing into it, and a featured Pokémon standing in it. */
 .region-window {
   position: relative;
   display: block;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 4 / 4.4;
   overflow: hidden;
   isolation: isolate;
-  border-radius: 0;
+  border-radius: 18px 18px 18px 110px;
   background: var(--forest);
 }
-.region-photo {
+.region-photo,
+.region-window::after {
   position: absolute;
   border-radius: inherit;
   pointer-events: none;
@@ -64,6 +68,15 @@
     linear-gradient(180deg, rgba(10, 18, 13, 0.3), rgba(10, 18, 13, 0) 40%, rgba(10, 18, 13, 0.25)),
     var(--photo, linear-gradient(160deg, var(--moss), var(--forest))) center / cover no-repeat;
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.region-window::after {
+  content: "";
+  inset: 0;
+  z-index: 2;
+  box-shadow:
+    inset 0 14px 22px -8px rgba(0, 0, 0, 0.55),
+    inset 10px 0 18px -12px rgba(0, 0, 0, 0.4),
+    inset 0 -8px 16px -10px rgba(0, 0, 0, 0.3);
 }
 .region-art {
   position: absolute;
@@ -98,7 +111,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 0 20px;
+  padding: 0 4px;
 }
 .region-name {
   font-family: var(--serif);
@@ -112,14 +125,30 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
   color: var(--muted);
+}
+.region-go {
+  color: var(--moss);
+}
+.region-go::after {
+  content: "\2192";
+  display: inline-block;
+  margin-left: 0.6em;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.region:hover .region-go::after,
+.toy:hover .region-go::after {
+  transform: translateX(4px);
 }
 @media (prefers-reduced-motion: reduce) {
   .region,
   .region-photo,
-  .region-art {
+  .region-art,
+  .region-go::after {
     transition: none;
   }
 }
@@ -132,6 +161,9 @@
 
 /* ---------------------------------------------------------------- toys */
 
+.section-head--toys {
+  margin-top: clamp(56px, 8vw, 96px);
+}
 /* The team maker: a wide card, three Pokémon standing together in a dark
    window, the text beside them. */
 .toy {
@@ -139,8 +171,9 @@
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(20px, 3vw, 40px);
-  overflow: hidden;
-  border-radius: var(--radius);
+  max-width: 820px;
+  padding: 12px;
+  border-radius: 28px;
   background: #fff;
   box-shadow: 0 0 0 1px var(--line);
   color: var(--ink);
@@ -160,9 +193,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 2 / 1;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 0;
+  border-radius: 18px 18px 18px 90px;
   background:
     radial-gradient(ellipse at 50% 90%, rgba(216, 185, 95, 0.28), transparent 60%),
     var(--forest);
@@ -193,7 +226,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 20px 24px 20px 0;
+  padding-right: 12px;
 }
 .toy-name {
   font-family: var(--head);
@@ -211,7 +244,7 @@
     grid-template-columns: 1fr;
   }
   .toy-body {
-    padding: 0 20px 20px;
+    padding: 0 8px 8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -220,8 +253,10 @@
     transition: none;
   }
 }
-@media (max-width: 640px) {
-  .region-window {
-    aspect-ratio: 1 / 1.1;
-  }
+.toy .region-go {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
 }
