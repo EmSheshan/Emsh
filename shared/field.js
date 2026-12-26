@@ -176,5 +176,5 @@ for (const grid of ["pokedex", "megadex"].map((id) => document.getElementById(id
   grid.querySelectorAll("a.pokemon").forEach(decorate);
   new MutationObserver((muts) =>
     muts.forEach((m) => m.addedNodes.forEach((n) => n.matches?.("a.pokemon") && decorate(n))),
-  ).observe(grid, { childList: true });
+  ).observe(grid, { childList: true, subtree: true });   // tiles sit inside their family's run
 }

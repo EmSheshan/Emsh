@@ -124,25 +124,27 @@ function notesHTML(mon) {
   const env = mon.environment;
 
   const note = (label, body, cls = "") => `<div class="note ${cls}"><h3>${label}</h3>${body}</div>`;
-  const items = [
+  const facts = [
     note("Type", `<p class="note-chips">${mon.types.map(typeChip).join("")}</p>`),
     mon.heightm != null ? note("Height", `<p class="note-figure">${mon.heightm} m</p>`) : "",
     mon.weightkg != null ? note("Weight", `<p class="note-figure">${mon.weightkg} kg</p>`) : "",
     env ? note("Habitat", `<p class="note-figure note-figure--word">${esc(env)}</p>`) : "",
-    ...ab.map(([a, n]) => note(
+  ].join("");
+  const abilityNotes = ab.map(([a, n]) => note(
       `${isOriginal(a) ? '<span class="orig" title="${esc(region.name)} original"></span>' : ""}${esc(a)}${n ? `<span class="note-tag">${n}</span>` : ""}`,
-      `<p>${esc(abDesc(a))}</p>`, isOriginal(a) ? "note--original" : "")),
-    mv ? note(
+      `<p>${esc(abDesc(a))}</p>`, isOriginal(a) ? "note--original" : "")).join("");
+  const move = mv ? note(
       `Signature move`,
       `<p class="move-name">${esc(mon.signatureMove)} ${mv.type ? typeIcon(mv.type) : ""}${mv.category ? `<img src="${SHARED}moveIcons/${mv.category}.png" alt="${mv.category}" class="t-icon">` : ""}</p>
        <p class="move-stats">${[mv.power ? `Power ${mv.power}` : "", mv.accuracy ? `Accuracy ${mv.accuracy === true ? "—" : mv.accuracy}` : "", mv.pp ? `${mv.pp} PP` : ""].filter(Boolean).join(" · ")}</p>
-       <p>${esc(mv.description || "")}</p>`, "note--wide") : "",
-  ].join("");
+       <p>${esc(mv.description || "")}</p>`) : "";
 
   return `
     <section class="notes">
       <h2 class="entry-label">Field notes</h2>
-      <div class="notes-grid">${items}</div>
+      <div class="note-facts">${facts}</div>
+      ${abilityNotes ? `<div class="note-group notes-grid">${abilityNotes}</div>` : ""}
+      ${move ? `<div class="note-group">${move}</div>` : ""}
     </section>`;
 }
 
@@ -374,7 +376,7 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
   placePill(pillFrom);
   stickyNav(mon);
   // One compact entry: About + Field notes beside Base stats, Family below.
-  content.innerHTML = `<div class="entry">${aboutHTML(mon)}${statsHTML(mon)}${notesHTML(mon)}${evoHTML(mon)}</div>`;
+  content.innerHTML = `<div class="entry">${aboutHTML(mon)}${notesHTML(mon)}${statsHTML(mon)}${evoHTML(mon)}</div>`;
   fitFamNames(content);
   requestAnimationFrame(() => content.classList.add("is-in"));
   markIndex(sid);
