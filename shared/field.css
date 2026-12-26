@@ -197,7 +197,7 @@ body.field {
 .hero-slide.is-active .hero-photo {
   transform: scale(1);
 }
-/* Pollen, embers, snow: a few faint specks over the photo, behind the Pokémon
+/* Pollen, sparks, snow: a few faint specks over the photo, behind the Pokémon
    and the text (particles.js). */
 .hero-particles {
   position: absolute;

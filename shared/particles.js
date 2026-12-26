@@ -1,5 +1,5 @@
 // particles.js — what hangs in the air of a habitat photo: a few faint specks
-// (pollen in the woods, embers over lava) and, where the photo's own light
+// (pollen in the woods, sparks over lava) and, where the photo's own light
 // calls for it, soft sunbeams. Used by every hero (hub.js, field.js,
 // field-card.js); styled by .hero-particles and .hero-beams in field.css.
 //
@@ -14,12 +14,55 @@
 //           above it, so the shafts run nearly side by side); aim: which way it falls (180 = straight down, less = to the
 //           right); color; strength
 const HABITATS = {
-  "bluebell-woods": { specks: "pollen", beams: { from: [30, -70], aim: 165, color: "255, 238, 196", strength: 0.6 } },
-  "sunlit-sea": { specks: "plankton", beams: { from: [48, -70], aim: 180, color: "205, 246, 255", strength: 0.42 } },
-  "lava-sea": { specks: "embers" },
+  // sun through leaves or water
+  "bluebell-woods": { specks: "pollen", beams: { from: [30, -70], aim: 165, color: "255, 238, 196", strength: 0.45 } },
+  "bamboo": { specks: "pollen", beams: { from: [52, -70], aim: 180, color: "240, 255, 190", strength: 0.3 } },
+  "forest": { specks: "pollen", beams: { from: [80, -70], aim: 193, color: "214, 255, 226", strength: 0.28 } },
+  "jungle": { specks: "pollen", beams: { from: [45, -70], aim: 178, color: "244, 255, 226", strength: 0.26 } },
+  "dark-jungle": { specks: "lint", beams: { from: [78, -70], aim: 192, color: "170, 235, 235", strength: 0.2 } },
+  "sunlit-sea": { specks: "plankton", beams: { from: [48, -70], aim: 180, color: "205, 246, 255", strength: 0.32 } },
+  // fields and gardens
+  "meadow": { specks: "pollen" },
+  "farm": { specks: "pollen" },
+  "wheat-field": { specks: "pollen" },
+  "desert-rain": { specks: "pollen" },
+  "vegetable-garden": { specks: "pollen" },
+  "standing-stones": { specks: "pollen" },
+  "rocky-plain": { specks: "pollen" },
+  "marsh": { specks: "pollen" },
+  "lotus": { specks: "pollen" },
+  "mossy-pond": { specks: "pollen" },
+  "pine-path": { specks: "pollen" },
+  "jungle-pyramid": { specks: "pollen" },
+  "autumn-trees": { specks: "leaves" },
+  "sakura-canal": { specks: "petals" },
+  "fireflies": { specks: "fireflies" },
+  // fire
+  "lava-sea": { specks: "sparks" },
+  "bonfire": { specks: "sparks" },
+  // dry ground
   "canyon": { specks: "dust" },
+  "badlands": { specks: "dust" },
+  "desert-night": { specks: "dust" },
+  "agave-field": { specks: "dust" },
+  // cold
   "frosted-forest": { specks: "snow" },
+  "frosted-hills": { specks: "snow" },
+  "snow": { specks: "snow" },
+  "snowy-shore": { specks: "snow" },
+  "pink-peak": { specks: "snow" },
+  "ice-cave": { specks: "frost" },
+  // underground
   "cave": { specks: "lint" },
+  "cavern": { specks: "lint" },
+  "crystal-cave": { specks: "lint" },
+  "green-cave": { specks: "lint" },
+  "sea-cave": { specks: "lint" },
+  "carved-tunnel": { specks: "lint" },
+  "cave-painting": { specks: "lint" },
+  // under water
+  "shallows": { specks: "plankton" },
+  "jellyfish": { specks: "plankton" },
 };
 
 // Each value is a [from, to] range that every speck picks from.
@@ -30,13 +73,20 @@ const HABITATS = {
 //   sway   how far it wanders from side to side, in px
 //   pulse  seconds for one slow brighten-and-dim
 //   spin   turns per minute, either way
+//   core   a second, hotter colour in the middle; these stay in sharp focus
+//   cools  fades out as it climbs
+//   blinks goes dark between pulses
 const KINDS = {
-  pollen: { shape: "clump", color: "255, 240, 185", size: [2, 5.5], alpha: [0.4, 0.8], vx: [2, 7], vy: [-7, -2], sway: [8, 22], pulse: [6, 11], spin: [0.5, 2] },
-  embers: { shape: "flake", color: "255, 184, 104", size: [2, 5.5], alpha: [0.75, 1], vx: [-3, 5], vy: [-26, -12], sway: [5, 14], pulse: [2.5, 5], spin: [2, 9], cools: true },
-  dust: { shape: "grain", color: "255, 222, 180", size: [1.6, 5], alpha: [0.35, 0.7], vx: [9, 22], vy: [-2, 2], sway: [3, 9], pulse: [5, 9], spin: [1, 5] },
-  snow: { shape: "snowflake", color: "255, 255, 255", size: [2.5, 6.7], alpha: [0.5, 0.9], vx: [-4, 3], vy: [10, 20], sway: [8, 20], pulse: [9, 15], spin: [1, 4] },
-  lint: { shape: "fibre", color: "255, 226, 170", size: [2.2, 6], alpha: [0.35, 0.65], vx: [-3, 3], vy: [-3, 2], sway: [5, 14], pulse: [6, 12], spin: [0.5, 2] },
-  plankton: { shape: "grain", color: "214, 248, 255", size: [1.5, 4.3], alpha: [0.3, 0.6], vx: [-3, 3], vy: [-4, 3], sway: [6, 16], pulse: [6, 12], spin: [0.5, 2] },
+  pollen: { shape: "clump", color: "255, 240, 185", size: [2, 5], alpha: [0.3, 0.6], vx: [2, 7], vy: [-7, -2], sway: [8, 22], pulse: [6, 11], spin: [0.5, 2] },
+  sparks: { shape: "sliver", color: "255, 138, 48", core: "255, 240, 196", size: [2.4, 4.8], alpha: [0.8, 1], vx: [-3, 5], vy: [-28, -13], sway: [5, 14], pulse: [1.4, 3.2], spin: [3, 11], cools: true },
+  dust: { shape: "grain", color: "255, 222, 180", size: [1.6, 4.5], alpha: [0.25, 0.5], vx: [9, 22], vy: [-2, 2], sway: [3, 9], pulse: [5, 9], spin: [1, 5] },
+  snow: { shape: "snowflake", color: "255, 255, 255", size: [2.4, 6], alpha: [0.38, 0.68], vx: [-4, 3], vy: [10, 20], sway: [8, 20], pulse: [9, 15], spin: [1, 4] },
+  frost: { shape: "grain", color: "214, 238, 255", size: [1.4, 3.6], alpha: [0.28, 0.55], vx: [-2, 3], vy: [2, 6], sway: [5, 12], pulse: [3, 7], spin: [1, 4] },
+  lint: { shape: "fibre", color: "255, 226, 170", size: [2, 5.4], alpha: [0.25, 0.5], vx: [-3, 3], vy: [-3, 2], sway: [5, 14], pulse: [6, 12], spin: [0.5, 2] },
+  plankton: { shape: "grain", color: "214, 248, 255", size: [1.5, 4], alpha: [0.22, 0.45], vx: [-3, 3], vy: [-4, 3], sway: [6, 16], pulse: [6, 12], spin: [0.5, 2] },
+  petals: { shape: "petal", color: "255, 214, 226", size: [2.8, 5.6], alpha: [0.4, 0.7], vx: [-9, -2], vy: [9, 17], sway: [10, 24], pulse: [9, 15], spin: [2, 6] },
+  leaves: { shape: "leaf", color: "226, 142, 62", size: [3, 6], alpha: [0.4, 0.7], vx: [-6, 3], vy: [9, 18], sway: [12, 28], pulse: [9, 15], spin: [2, 6] },
+  fireflies: { shape: "glow", color: "214, 255, 120", size: [3, 5.5], alpha: [0.45, 0.8], vx: [-4, 4], vy: [-4, 3], sway: [10, 26], pulse: [4, 9], spin: [0, 0], blinks: true },
 };
 
 const FRAME_MS = 1000 / 30;          // slow specks don't need more, and it saves battery
@@ -60,9 +110,9 @@ const SHAPES = {
     g.closePath();
     g.fill();
   },
-  // A thin curl of ash, longer than it is wide.
-  flake(g) {
-    SHAPES.grain(g, between([0.25, 0.6]));
+  // A spark: a jagged splinter, longer than it is wide.
+  sliver(g) {
+    SHAPES.grain(g, between([0.4, 0.75]));
   },
   // A few grains stuck together.
   clump(g) {
@@ -96,10 +146,36 @@ const SHAPES = {
     g.quadraticCurveTo(between([-0.3, 0.3]), between([-0.9, 0.9]), 0.95, between([-0.4, 0.4]));
     g.stroke();
   },
+  // Cherry petal: a lopsided drop with a nick in its wide end.
+  petal(g) {
+    const fat = between([0.45, 0.7]);
+    g.beginPath();
+    g.moveTo(-0.95, 0);
+    g.bezierCurveTo(-0.4, -fat, 0.6, -fat * between([0.9, 1.3]), 0.95, -0.25);
+    g.lineTo(0.7, between([-0.05, 0.05]));
+    g.lineTo(0.9, 0.28);
+    g.bezierCurveTo(0.5, fat, -0.4, fat * between([0.7, 1]), -0.95, 0);
+    g.fill();
+  },
+  // Small dry leaf: pointed at both ends, bent to one side.
+  leaf(g) {
+    const bend = between([-0.25, 0.25]);
+    g.beginPath();
+    g.moveTo(-1, 0);
+    g.quadraticCurveTo(-0.1, bend - between([0.6, 0.95]), 0.95, between([-0.1, 0.1]));
+    g.quadraticCurveTo(0, bend + between([0.45, 0.8]), -1, 0);
+    g.fill();
+  },
+  // A firefly is the one thing here that really is a round light.
+  glow(g) {
+    g.beginPath();
+    g.arc(0, 0, 0.3, 0, Math.PI * 2);
+    g.fill();
+  },
 };
 
 /** Draws one speck, once; `blur` (0 to 1) puts it out of focus. */
-function speck({ shape, color }, blur) {
+function speck({ shape, color, core }, blur) {
   const c = document.createElement("canvas");
   c.width = c.height = 64;
   const g = c.getContext("2d");
@@ -108,6 +184,15 @@ function speck({ shape, color }, blur) {
   g.lineCap = "round";
   g.fillStyle = g.strokeStyle = `rgb(${color})`;
   g.shadowColor = `rgba(${color}, 0.9)`;
+  if (core) {                                  // crisp, white-hot in the middle
+    g.shadowBlur = 3;
+    SHAPES[shape](g);
+    g.shadowBlur = 0;
+    g.scale(0.7, 0.7);
+    g.fillStyle = `rgb(${core})`;
+    SHAPES[shape](g);
+    return c;
+  }
   g.shadowBlur = 5 + blur * 14;
   g.globalAlpha = 1 - blur * 0.6;
   SHAPES[shape](g);
@@ -177,8 +262,9 @@ export function setParticles(slide, habitat) {
       const sway = s.sway * (0.7 * Math.sin(beat) + 0.3 * Math.sin(beat * 2.7 + s.phase * 3));
       const x = wrap(s.x * w + s.vx * time + sway, w + EDGE * 2) - EDGE;
       const y = wrap(s.y * h + s.vy * time, h + EDGE * 2) - EDGE;
-      let a = s.alpha * (0.65 + 0.35 * Math.sin((time / s.pulse) * Math.PI * 2 + s.phase));
-      if (kind.cools) a *= Math.min(1, Math.max(0, y / h) * 2.5);   // embers die out as they climb
+      const pulse = Math.sin((time / s.pulse) * Math.PI * 2 + s.phase);
+      let a = s.alpha * (kind.blinks ? Math.max(0, pulse) ** 1.5 : 0.65 + 0.35 * pulse);
+      if (kind.cools) a *= Math.min(1, Math.max(0, y / h) * 2.5);   // sparks die out as they climb
       ctx.globalAlpha = a;
       ctx.setTransform(dpr, 0, 0, dpr, x * dpr, y * dpr);
       ctx.rotate(s.phase + (time / 60) * s.spin * Math.PI * 2);
@@ -200,7 +286,7 @@ export function setParticles(slide, habitat) {
   };
 
   const resized = new ResizeObserver(() => {
-    dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = Math.min(devicePixelRatio || 1, kind.core ? 3 : 2);   // full sharpness for sparks
     w = canvas.clientWidth;
     h = canvas.clientHeight;
     canvas.width = Math.round(w * dpr);
