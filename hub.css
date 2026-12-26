@@ -46,16 +46,35 @@
 /* Each card is a swatch of its region: its own paper and pattern, colours and
    display type (from <region>/data/region.css, scoped to data-region). */
 .region {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: 16px;
   padding: 12px 12px 18px;
   border-radius: 28px;
-  background: var(--paper) var(--pattern, none);
+  background: var(--paper);
   box-shadow: 0 0 0 1px var(--line);
   color: var(--ink);
   text-decoration: none;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* The pattern frames the window and is gone by the time the name starts. */
+.region::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--pattern);
+  -webkit-mask: linear-gradient(#000 45%, transparent 76%);
+  mask: linear-gradient(#000 45%, transparent 76%);
+}
+@media (max-width: 640px) {
+  .region::before {                /* the name starts higher here */
+    -webkit-mask: linear-gradient(#000 25%, transparent 56%);
+    mask: linear-gradient(#000 25%, transparent 56%);
+  }
 }
 .region:hover,
 .region:focus-visible {
