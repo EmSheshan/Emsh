@@ -91,7 +91,7 @@ function renderSlots() {
         <span class="slot-photo"${m.photo ? ` style="--photo:url('${m.photo}')"` : ""}></span>
         <img class="slot-art" alt="" src="${art(m, t.shiny)}">
       </a>
-      <span class="slot-meta">${m.region.name}${m.num != null ? ` · Nº ${pad(m.num)}` : ""}</span>
+      <span class="slot-meta">${m.region.name}${m.num != null ? ` · Nº&nbsp;${pad(m.num)}` : ""}</span>
       <span class="slot-name">${esc(m.name)}</span>
       <span class="slot-types">${m.types.map(typeChip).join("")}</span>
       <span class="slot-tools">

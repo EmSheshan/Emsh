@@ -493,6 +493,11 @@ h1.section-title {
   -webkit-mask: var(--band, none);
   mask: var(--band, none);         /* each region cuts the band into its own weave */
 }
+.section-note {
+  margin: 14px 0 0;
+  font-size: 1.05rem;
+  color: var(--muted);
+}
 .section-head--sub {
   margin-top: clamp(56px, 7vw, 96px);
 }

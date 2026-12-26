@@ -39,7 +39,8 @@ html[data-region="lacadia"] body,
   --band-width: 156px;       /* a filled diamond at each end */
   --band-foot: 276px;
   --band-radius: 0;
-  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='a' width='40' height='40' patternTransform='rotate(45)scale(4)' patternUnits='userSpaceOnUse'%3E%3Crect width='100%25' height='100%25' fill='#faf0e7'/%3E%3Cpath fill='none' stroke='#f3e6db' stroke-width='4' d='M15 5h10v30H15zM35-5V5H5V-5zm0 40v10H5V35zm0-50h10v30H35zm20 30v10H25V15zm-40 0v10h-30V15zm20 10h10v30H35zm-40 0H5v30H-5zm0-40H5v30H-5z'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='800%25' height='800%25' fill='url(#a)'/%3E%3C/svg%3E");
+  /* The # signs must stay written as %23, or the browser drops the image. */
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='a' width='40' height='40' patternTransform='rotate(45)scale(4)' patternUnits='userSpaceOnUse'%3E%3Crect width='100%25' height='100%25' fill='%23faf0e7'/%3E%3Cpath fill='none' stroke='%23f3e6db' stroke-width='4' d='M15 5h10v30H15zM35-5V5H5V-5zm0 40v10H5V35zm0-50h10v30H35zm20 30v10H25V15zm-40 0v10h-30V15zm20 10h10v30H35zm-40 0H5v30H-5zm0-40H5v30H-5z'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='800%25' height='800%25' fill='url(%23a)'/%3E%3C/svg%3E");
 }
 
 /* Marker: a diamond. */

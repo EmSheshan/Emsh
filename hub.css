@@ -121,6 +121,10 @@
   letter-spacing: -0.01em;
   color: var(--ink);
 }
+.region-from {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
 .region-meta {
   display: flex;
   flex-direction: column;
