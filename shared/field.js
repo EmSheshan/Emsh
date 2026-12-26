@@ -8,10 +8,6 @@
 import { loadDex } from "./pokeData.js";
 import { region } from "./region.js";
 
-// This page has no light/dark toggle; drop the class the old site may have set.
-document.documentElement.classList.remove("dark-mode");
-document.addEventListener("DOMContentLoaded", () => document.body.classList.remove("dark-mode"));
-
 const pad = (n) => String(n).padStart(3, "0");
 // url()s inside CSS variables resolve against the stylesheet that uses them
 // (shared/), not this page -- so hand them absolute URLs.

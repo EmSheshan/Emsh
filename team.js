@@ -87,7 +87,7 @@ function renderSlots() {
     if (!t) return `<li class="slot slot--empty"><span class="slot-window"><span class="slot-plus" aria-hidden="true"></span></span><span class="slot-hint">Empty</span></li>`;
     const m = t.mon;
     return `<li class="slot${t.shiny ? " is-shiny" : ""}" data-region="${m.region.key}" data-i="${i}">
-      <a class="slot-window" href="${m.region.key}/cardPage.html?pokemon=${m.speciesId}" aria-label="${esc(m.name)}'s field guide page">
+      <a class="slot-window" href="${m.region.key}/cardPage.html?pokemon=${m.speciesId}" aria-label="${esc(m.name)}'s page">
         <span class="slot-photo"${m.photo ? ` style="--photo:url('${m.photo}')"` : ""}></span>
         <img class="slot-art" alt="" src="${art(m, t.shiny)}">
       </a>
@@ -258,13 +258,11 @@ async function saveImage() {
   g.font = `700 60px ${v(root, "--head")}`;
   g.textBaseline = "alphabetic";
   g.fillText("My team", side, 96);
-  g.font = `600 13px ${v(root, "--sans")}`;
+  g.font = `600 16px ${v(root, "--sans")}`;
   g.fillStyle = v(root, "--gold");
-  g.letterSpacing = "4px";
   g.textAlign = "right";
-  g.fillText("EMSH · FAN-MADE POKÉMON", W - side, 92);
+  g.fillText("emsh, fan-made Pokémon", W - side, 92);
   g.textAlign = "left";
-  g.letterSpacing = "0px";
 
   const slotEls = slotsEl.querySelectorAll(".slot[data-i]");
   for (const [i, t] of team.entries()) {
@@ -278,7 +276,7 @@ async function saveImage() {
     // The window: habitat photo, then the art.
     const wx = x + 12, wy = y + 12, ww = cardW - 24, wh = 270;
     g.save();
-    g.beginPath(); g.roundRect(wx, wy, ww, wh, [16, 16, 16, 80]); g.clip();
+    g.beginPath(); g.roundRect(wx, wy, ww, wh, 12); g.clip();
     g.fillStyle = v(st, "--forest");
     g.fillRect(wx, wy, ww, wh);
     const photo = m.photo && await loadImg(m.photo);
@@ -297,11 +295,9 @@ async function saveImage() {
     if (t.shiny) star(g, wx + ww - 26, wy + 26, 11, v(st, "--gold"));
 
     g.fillStyle = v(st, "--muted");
-    g.font = `600 11px ${v(st, "--sans")}`;
-    g.letterSpacing = "2.5px";
-    g.fillText(`${m.region.name}${m.num != null ? ` · Nº ${pad(m.num)}` : ""}${t.shiny ? " · Shiny" : ""}`.toUpperCase(), x + 18, y + 306);
-    g.letterSpacing = "0px";
-    g.fillStyle = v(st, "--ink");
+    g.font = `600 14px ${v(st, "--sans")}`;
+    g.fillText(`${m.region.name}${m.num != null ? ` · Nº ${pad(m.num)}` : ""}${t.shiny ? " · Shiny" : ""}`, x + 18, y + 306);
+      g.fillStyle = v(st, "--ink");
     let size = 30;
     g.font = `${v(st, "--name-weight")} ${size}px ${v(st, "--head")}`;
     while (g.measureText(m.name).width > cardW - 36 && size > 16) g.font = `${v(st, "--name-weight")} ${--size}px ${v(st, "--head")}`;

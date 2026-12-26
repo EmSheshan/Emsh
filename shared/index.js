@@ -77,7 +77,6 @@ async function loadPokemonData() {
   if (!pokemonList.length) {
     document.getElementById("pokedex").innerHTML = `
       <div class="no-results">
-        <div class="no-results-mark">◆</div>
         <p class="no-results-title">Nothing here yet</p>
         <p class="no-results-sub">Designs are on their way.</p>
       </div>`;
@@ -112,9 +111,19 @@ async function loadPokemonData() {
     // Back to top button
     const backToTopBtn = document.getElementById("backToTop");
     if (backToTopBtn) {
+      // On phones it would sit on the Pokémon's names, so there it only shows
+      // for a moment after scrolling up.
+      const phone = matchMedia("(max-width: 640px)");
+      let lastY = window.scrollY;
+      let hide;
       window.addEventListener("scroll", () => {
-        backToTopBtn.classList.toggle("visible", window.scrollY > 400);
-      });
+        const y = window.scrollY;
+        const up = y < lastY;
+        lastY = y;
+        backToTopBtn.classList.toggle("visible", y > 400 && (up || !phone.matches));
+        clearTimeout(hide);
+        if (phone.matches) hide = setTimeout(() => backToTopBtn.classList.remove("visible"), 1800);
+      }, { passive: true });
       backToTopBtn.addEventListener("click", () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
@@ -234,9 +243,8 @@ function filterCards() {
         noResults = document.createElement("div");
         noResults.className = "no-results";
         noResults.innerHTML = `
-                    <div class="no-results-mark">◆</div>
-                    <p class="no-results-title">Nothing in the archive</p>
-                    <p class="no-results-sub">No Pokémon match that search. Try a different name, or clear the type filters.</p>
+                    <p class="no-results-title">No matches</p>
+                    <p class="no-results-sub">Try a different name, or clear the type filters.</p>
                 `;
         container.appendChild(noResults);
       }
@@ -253,9 +261,12 @@ function filterCards() {
 function updateResultCount(count) {
   const badge = document.getElementById("resultCount");
   if (!badge) return;
-  const total = document.querySelectorAll(".pokemon").length;
-  if (count === undefined) count = total;
-  badge.textContent = `${count} / ${total}`;
+  // Unfiltered: the regional dex's own count, the same number the home page
+  // gives (Megas and Xenos aren't part of it).
+  const inDex = document.querySelectorAll("#pokedex .pokemon").length;
+  const all = document.querySelectorAll(".pokemon").length;
+  badge.textContent =
+    count === undefined || count === all ? `${inDex} Pokémon` : `${count} found`;
 }
 
 /**

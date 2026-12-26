@@ -883,12 +883,12 @@ export const abilities = {
   },
   Pacifism: {
     description:
-      "Whenever this Pokemon targets the opponent with a status move, the opponent's Sp. Atk stat is lowered by one stage.",
+      "Whenever this Pokémon targets the opponent with a status move, the opponent's Sp. Atk stat is lowered by one stage.",
     tag: "andela",
   },
   "Ill Omen": {
     description:
-      "Whenever this Pokemon affects the opponent with a status condition, the opponent also gains the curse effect.",
+      "Whenever this Pokémon affects the opponent with a status condition, the opponent also gains the curse effect.",
     tag: "andela",
   },
   Exothermal: {

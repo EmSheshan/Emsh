@@ -13,7 +13,7 @@
 /* One column: no A–Z index here. */
 .team-page .paper {
   display: block;
-  border-radius: var(--sheet-radius);
+  padding-top: 12px;
 }
 
 .team-top {
@@ -22,16 +22,17 @@
   justify-content: space-between;
   padding: clamp(14px, 2.4vw, 26px) var(--gutter);
 }
+.team-top .brand {
+  color: var(--ink);
+}
 .team-top-links {
   display: flex;
   gap: 22px;
 }
 .team-top-links a {
-  font-size: 0.7rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--cream);
+  color: var(--ink);
   text-decoration: none;
   opacity: 0.8;
   transition: opacity 0.2s ease;
@@ -86,10 +87,8 @@
 .team-sub {
   margin: 0 0 16px;
   font-family: var(--sans);
-  font-size: 0.7rem;
+  font-size: 1.25rem;
   font-weight: 600;
-  letter-spacing: 0.34em;
-  text-transform: uppercase;
   color: var(--ink);
 }
 
@@ -105,7 +104,7 @@
   list-style: none;
   overflow: hidden;
   gap: 1px;                         /* the hairlines between slots, and rows when it wraps */
-  border-radius: 28px;
+  border-radius: var(--radius);
   background: color-mix(in oklab, var(--ink) 12%, #fff);
   box-shadow: 0 0 0 1px var(--line), 0 18px 40px -24px rgba(0, 0, 0, 0.35);
 }
@@ -190,19 +189,15 @@
 }
 .slot-hint {
   padding: 10px 14px 0;
-  font-size: 0.62rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 .slot-meta {
   margin-top: 10px;
   padding: 0 14px;
-  font-size: 0.6rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -298,7 +293,7 @@
   gap: 5px;
   padding: 3px 10px 3px 4px;
   border-radius: 99px;
-  font-size: 0.7rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--ink);
   background: color-mix(in oklab, var(--t) 70%, white);
@@ -338,7 +333,7 @@
 }
 .coverage-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 8px;
 }
 .cov {
@@ -350,7 +345,7 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   background: #fff;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 .cov-name {
@@ -358,7 +353,7 @@
   color: var(--ink);
 }
 .cov-n {
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -407,7 +402,7 @@
   position: relative;
   display: block;
   aspect-ratio: 1 / 1;
-  border-radius: 12px 12px 12px 40px;
+  border-radius: var(--radius);
   background: var(--paper) var(--pattern);
   box-shadow: 0 0 0 1px var(--line);
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
@@ -487,6 +482,14 @@ body.field .picker .type-filter-btn.active {
   color: var(--cream);
 }
 @media (max-width: 640px) {
+  .cov {
+    gap: 5px;
+    padding: 7px 8px 7px 6px;
+    font-size: 0.8rem;
+  }
+  .cov-n {
+    font-size: 0.75rem;
+  }
   .slot-name {
     font-size: 1.02rem;
   }

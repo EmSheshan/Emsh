@@ -996,7 +996,7 @@ export const abilities = {
     "tag": "lacadia"
   },
   "Hunter's Instincts": {
-    "description": "This Pokémon's critical hit ratio increases if the opponent's Pokemon HP is below 50%.",
+    "description": "This Pokémon's critical hit ratio increases if the opponent's Pokémon HP is below 50%.",
     "tag": "lacadia"
   },
   "Abrasive": {

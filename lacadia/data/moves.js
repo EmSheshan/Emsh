@@ -122,7 +122,7 @@ export const moves = {
         type: Type.FAIRY,
         category: Category.STATUS,
         pp: 20,
-        description: "The user takes a break from battle to enjoy some berries. This switches out the user and heals the Pokemon that switched in for a quarter of their max HP.",
+        description: "The user takes a break from battle to enjoy some berries. This switches out the user and heals the Pokémon that switched in for a quarter of their max HP.",
     },
     "Psycho-Fluid Distortion": {
         type: Type.PSYCHIC,
