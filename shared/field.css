@@ -54,7 +54,7 @@
   /* Each region overrides these in its data/region.css; the rules below use
      them the same way everywhere, so only colour, type and pattern differ. */
   --fade: linear-gradient(90deg, var(--gold), var(--moss));   /* the band under section titles */
-  --pattern: none;           /* the sheet's texture */
+  --pattern: none;           /* the region's pattern, only on its home page card */
   --display-weight: 400;     /* the region's display face: big words */
   --name-weight: 700;        /* ...and names, titles */
 
@@ -137,7 +137,7 @@ body.field {
   margin: 0 auto;
   border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
   color: var(--cream);
-  background: var(--paper) var(--pattern);          /* the sheet; the photo is a window cut in it */
+  background: var(--paper);          /* the sheet; the photo is a window cut in it */
 }
 
 /* The paper's edge casting a shadow into the recessed window -- strongest
@@ -414,7 +414,7 @@ body.field {
   grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
   gap: clamp(28px, 4vw, 64px);
   padding: clamp(36px, 5vw, 64px) var(--gutter) clamp(48px, 6vw, 88px);
-  background: var(--paper) var(--pattern);
+  background: var(--paper);
   border-radius: 0 0 var(--sheet-radius) var(--sheet-radius);
 }
 

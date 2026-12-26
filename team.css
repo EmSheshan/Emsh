@@ -125,14 +125,13 @@
   gap: 3px;
   min-width: 0;
   padding: 0 0 16px;
-  background: var(--paper) var(--pattern);
+  background: var(--paper);
   animation: slot-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-/* Andela's paper is the site's own, so its slots take a sage tint (multiplied
-   over the fret pattern) to read apart from the page and from Lacadia. */
+/* Andela's paper is the site's own, so its slots take a sage tint
+   to read apart from the page and from Lacadia. */
 .slot[data-region="andela"] {
   background-color: #e3e8d2;
-  background-blend-mode: multiply;
 }
 @keyframes slot-in {
   from { opacity: 0; }
@@ -466,7 +465,7 @@
   display: block;
   aspect-ratio: 1 / 1;
   border-radius: 12px 12px 12px 40px;
-  background: var(--paper) var(--pattern);
+  background: var(--paper);
   box-shadow: 0 0 0 1px var(--line);
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
 }

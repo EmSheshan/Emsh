@@ -1,7 +1,7 @@
 /* region.css — Lacadia's look on the shared field-guide pages (shared/field.css).
    Both regions set the same tokens and get the same treatments (a fade band
    under titles, mixed-case names); only these differ: colours,
-   the display face, the sheet's pattern and the small marker.
+   the display face, the home page card's pattern and the small marker.
    From the original Lacadia site: sand and peach with a basket weave, teal ink,
    an orange accent, the orange-gold-teal fade, diamonds, Faculty Glyphic.
    Scoped to html[data-region] (and its body) so the hub can load every
