@@ -19,7 +19,7 @@ const HABITATS = {
   "bamboo": { specks: "pollen", beams: { from: [52, -70], aim: 180, color: "240, 255, 190", strength: 0.3 } },
   "forest": { specks: "pollen", beams: { from: [80, -70], aim: 193, color: "214, 255, 226", strength: 0.28 } },
   "jungle": { specks: "pollen", beams: { from: [45, -70], aim: 178, color: "244, 255, 226", strength: 0.26 } },
-  "dark-jungle": { specks: "grit", beams: { from: [78, -70], aim: 192, color: "170, 235, 235", strength: 0.2 } },
+  "dark-jungle": { specks: "pollen", beams: { from: [78, -70], aim: 192, color: "170, 235, 235", strength: 0.2 } },
   "sunlit-sea": { specks: "plankton", beams: { from: [48, -70], aim: 180, color: "205, 246, 255", strength: 0.32 } },
   // fields and gardens
   "meadow": { specks: "pollen" },
@@ -34,8 +34,11 @@ const HABITATS = {
   "mossy-pond": { specks: "pollen" },
   "pine-path": { specks: "pollen" },
   "jungle-pyramid": { specks: "pollen" },
-  "autumn-trees": { specks: "leaves" },
-  "sakura-canal": { specks: "petals" },
+  "autumn-trees": { specks: "pollen" },
+  "sakura-canal": { specks: "pollen" },
+  "dusk-pines": { specks: "pollen" },
+  "gray-forest": { specks: "pollen" },
+  "misty-forest": { specks: "pollen" },
   "fireflies": { specks: "fireflies" },
   // fire
   "lava-sea": { specks: "sparks" },
@@ -54,6 +57,7 @@ const HABITATS = {
   "ice-cave": { specks: "frost" },
   // underground
   "cave": { specks: "grit" },
+  "murky-swamp": { specks: "spores" },
   "cavern": { specks: "grit" },
   "crystal-cave": { specks: "grit" },
   "green-cave": { specks: "grit" },
@@ -61,7 +65,6 @@ const HABITATS = {
   "carved-tunnel": { specks: "grit" },
   "cave-painting": { specks: "grit" },
   // under water
-  "shallows": { specks: "plankton" },
   "jellyfish": { specks: "plankton" },
 };
 
@@ -86,8 +89,7 @@ const KINDS = {
   frost: { shape: "chip", haze: "150, 200, 236", color: "214, 238, 255", size: [1.4, 3.6], alpha: [0.28, 0.55], vx: [-2, 3], vy: [2, 6], sway: [5, 12], pulse: [3, 7], spin: [1, 4] },
   grit: { shape: "crumb", haze: "200, 170, 128", color: "255, 226, 170", size: [2, 5.4], alpha: [0.25, 0.5], vx: [-3, 3], vy: [-3, 2], sway: [5, 14], pulse: [6, 12], spin: [0.5, 2] },
   plankton: { shape: "crumb", haze: "120, 200, 214", color: "214, 248, 255", size: [1.5, 4], alpha: [0.22, 0.45], vx: [-3, 3], vy: [-4, 3], sway: [6, 16], pulse: [6, 12], spin: [0.5, 2] },
-  petals: { shape: "petal", color: "255, 214, 226", size: [2.8, 5.6], alpha: [0.4, 0.7], vx: [-9, -2], vy: [9, 17], sway: [10, 24], pulse: [9, 15], spin: [2, 6] },
-  leaves: { shape: "leaf", color: "226, 142, 62", size: [3, 6], alpha: [0.4, 0.7], vx: [-6, 3], vy: [9, 18], sway: [12, 28], pulse: [9, 15], spin: [2, 6] },
+  spores: { shape: "clump", haze: "134, 156, 104", color: "214, 228, 168", size: [1.8, 4.8], alpha: [0.28, 0.55], vx: [-3, 4], vy: [-6, -1], sway: [8, 20], pulse: [7, 13], spin: [0.5, 2] },
   fireflies: { shape: "glow", haze: "120, 160, 110", color: "214, 255, 120", size: [3, 5.5], alpha: [0.45, 0.8], vx: [-4, 4], vy: [-4, 3], sway: [10, 26], pulse: [4, 9], spin: [0, 0], blinks: true },
 };
 
@@ -163,31 +165,6 @@ const SHAPES = {
       g.lineTo(Math.cos(turn) * far, Math.sin(turn) * far);
       g.stroke();
     }
-  },
-  // Cherry petal: a lopsided drop with a nick in its wide end.
-  petal(g) {
-    const fat = between([0.62, 0.85]);
-    g.beginPath();
-    g.moveTo(-0.95, 0);
-    g.bezierCurveTo(-0.4, -fat, 0.6, -fat * between([0.9, 1.3]), 0.95, -0.25);
-    g.lineTo(0.7, between([-0.05, 0.05]));
-    g.lineTo(0.9, 0.28);
-    g.bezierCurveTo(0.5, fat, -0.4, fat * between([0.7, 1]), -0.95, 0);
-    g.fill();
-  },
-  // Small dry leaf: broad near the stalk, drawn out to a tip.
-  leaf(g) {
-    const top = between([0.62, 0.85]), under = between([0.62, 0.85]);
-    g.beginPath();
-    g.moveTo(-0.75, 0);
-    g.bezierCurveTo(-0.6, -top, 0.25, -top, 0.95, between([-0.12, 0.12]));
-    g.bezierCurveTo(0.25, under, -0.6, under, -0.75, 0);
-    g.fill();
-    g.lineWidth = 0.14;
-    g.beginPath();
-    g.moveTo(-0.75, 0);
-    g.lineTo(-1.05, between([-0.12, 0.12]));
-    g.stroke();
   },
   // A firefly is the one thing here that really is a round light.
   glow(g) {
