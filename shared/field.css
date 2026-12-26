@@ -476,6 +476,12 @@ body.field {
   letter-spacing: -0.01em;
   color: var(--ink);
 }
+/* The heading's soft shadow on the letters only: as a filter (styles.css) it
+   also blurred the edges of the band. */
+h1.section-title {
+  filter: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
 .section-title::after {
   content: "";
   display: block;
@@ -799,7 +805,8 @@ html[data-region] body.field .footer::before {
   display: block;
   height: var(--band-height, 6px);
   margin: 0 auto 22px;
-  max-width: 480px;
+  width: var(--band-foot, 120px);
+  max-width: 100%;
   background: var(--fade);
   -webkit-mask: var(--band, none);
   mask: var(--band, none);
