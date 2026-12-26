@@ -15,7 +15,8 @@ def lines(im):
 def init(n,kind,fill):
     if kind=='hand':
         i=Image.open(f'/tmp/w/h/{n}.png').convert('RGBA');b=Image.new('RGB',(96,96),'white');b.paste(i,(8,8),i);return b.resize((768,768),0)
-    a=art(n,fill)
+    from src import place
+    q=place(n,n,fill);a=Image.new('RGB',(768,768),'white');a.paste(q,(0,0),q)
     return a if kind=='art' else a.resize((96,96),Image.LANCZOS).resize((768,768),0)
 print('ready',flush=True)
 while True:

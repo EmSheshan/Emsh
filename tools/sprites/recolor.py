@@ -4,9 +4,8 @@ from PIL import Image
 from scipy import ndimage as ndi
 from skimage.color import rgb2lab,lab2rgb
 A='/home/user/Emsh/lacadia/data/pokemonArt/'
-def place(n,ref,fill=.8):
-    im=Image.open(A+n+'.webp').convert('RGBA');bb=Image.open(A+ref+'.webp').convert('RGBA').getbbox();im=im.crop(bb);k=768*fill/max(im.size)
-    im=im.resize((round(im.width*k),round(im.height*k)),1);c=Image.new('RGBA',(768,768),(255,255,255,0));c.paste(im,((768-im.width)//2,768-im.height-60));return np.asarray(c)
+from src import place as _p
+def place(n,ref,fill=.8): return np.asarray(_p(n,ref,fill))
 def km(x,w,k,it=40):
     c=[x[w.argmax()]]
     while len(c)<k:
@@ -76,7 +75,7 @@ def run(path,n,out,mats=10,fill=.8,maxc=15,shade=True):
     for i in range(mats):                       # parts the model left flat get one clean shadow, light from top left
         b0=keys.get((i,0));sh=keys.get((i,-14))
         if not shade or b0 is None or MA[i][0]<60 or (G==b0).sum()<90: continue
-        if sh is not None and (G==sh).sum()>.12*(G==b0).sum(): continue
+        if sh is not None and (G==sh).sum()>.05*(G==b0).sum(): continue
         q=ndi.binary_opening(G==b0,np.ones((2,2)));own=np.isin(G,[v for kk,v in keys.items() if kk[0]==i])|(M==i);inn=(own&on&(G!=keys.get(('ink',i),-9)));far=np.zeros_like(q);far[:-3,:-2]=inn[3:,2:]
         z=q&~far;z=ndi.binary_opening(z,np.ones((2,2)));G[z]=add(tone(MA[i],-14),tone(MB[i],-14),(i,-14))
     K=np.array([7.,0,-3]);G[on&e&~lit]=add(K,K,'black')
@@ -90,15 +89,19 @@ def run(path,n,out,mats=10,fill=.8,maxc=15,shade=True):
                 i,j=u[p],u[r];d=(((PA[i]-PA[j])**2).sum()+.5*((PB[i]-PB[j])**2).sum())*min(cnt[i],cnt[j])**.35*(6 if any(keys.get(('v',c)) in (i,j) for c in vivid) else 1)
                 if bestp is None or d<bestp[0]: bestp=(d,i,j) if cnt[i]>=cnt[j] else (d,j,i)
         _,i,j=bestp;G[G==j]=i
-    ys,xs=np.where(on);G=G[ys.min():ys.max()+1,xs.min():xs.max()+1];h,w=G.shape;assert h<=80 and w<=80,(h,w)
-    F=np.full((80,80),-1);F[79-h if h<80 else 0:][:h,(80-w)//2:(80-w)//2+w]=G
+    ys,xs=np.where(on);G=G[ys.min():ys.max()+1,xs.min():xs.max()+1];h,w=G.shape;assert h<=96 and w<=96,(h,w)
+    F=np.full((96,96),-1);F[95-h if h<96 else 0:][:h,(96-w)//2:(96-w)//2+w]=G
     for P,sfx in((PA,''),(PB,'_shiny')):
-        rgb=(np.clip(lab2rgb(P[None])[0],0,1)*255).round().astype(np.uint8);im=np.zeros((80,80,4),np.uint8);im[F>=0,:3]=rgb[F[F>=0]];im[F>=0,3]=255;Image.fromarray(im).save(out+sfx+'.png')
+        rgb=(np.clip(lab2rgb(P[None])[0],0,1)*255).round().astype(np.uint8);im=np.zeros((96,96,4),np.uint8);im[F>=0,:3]=rgb[F[F>=0]];im[F>=0,3]=255;Image.fromarray(im).save(out+sfx+'.png')
     return w,h,len(u)
 if __name__=='__main__':
     S=Image.new('RGB',(490*(len(sys.argv)-1),1470),(205,215,205))
     for i,a in enumerate(sys.argv[1:]):
         j,n,*fl=a.split(':');print(a,run(f'/tmp/m/out/{j}.png',n,f'/tmp/m/snap/{j}',fill=float(fl[0]) if fl else .8,shade=len(fl)<2))
-        S.paste(Image.open(f'/tmp/m/out/{j}.png').resize((480,480)),(i*490,0))
-        for r,x in enumerate(['','_shiny']): q=Image.open(f'/tmp/m/snap/{j}{x}.png').resize((480,480),0);S.paste(q,(i*490,490+490*r),q)
+        def z(p,m):
+            p=p.convert('RGBA')
+            if fl and float(fl[0])<.6: w=p.width;p=p.crop((int(w*.27),int(w*(.3 if m else .52)),int(w*.73),int(w*(.76 if m else .98))))
+            return p.resize((480,480),0)
+        S.paste(z(Image.open(f'/tmp/m/out/{j}.png'),1),(i*490,0))
+        for r,x in enumerate(['','_shiny']): q=z(Image.open(f'/tmp/m/snap/{j}{x}.png'),0);S.paste(q,(i*490,490+490*r),q)
     S.save('/tmp/m/look.png')
