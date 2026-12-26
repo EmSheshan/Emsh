@@ -210,6 +210,39 @@ body.field {
 @keyframes particles-in {
   from { opacity: 0; }
 }
+/* Haze: two wide, very faint banks low in the picture, sliding slowly past
+   each other. Painted once; only their position animates. */
+.hero-haze {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: particles-in 2s ease both;
+}
+.hero-haze i {
+  position: absolute;
+  left: -40%;
+  width: 180%;
+  bottom: -12%;
+  height: 62%;
+  opacity: 0.17;
+  background:
+    radial-gradient(38% 46% at 30% 62%, rgb(var(--haze)), rgba(var(--haze), 0.45) 45%, rgba(var(--haze), 0) 100%),
+    radial-gradient(30% 34% at 72% 48%, rgba(var(--haze), 0.8), rgba(var(--haze), 0.3) 50%, rgba(var(--haze), 0) 100%);
+  animation: haze-drift 46s ease-in-out infinite alternate;
+}
+.hero-haze i + i {
+  bottom: 6%;
+  opacity: 0.11;
+  scale: -1 0.8;
+  animation-duration: 64s;
+  animation-direction: alternate-reverse;
+}
+@keyframes haze-drift {
+  from { transform: translateX(-16%); }
+  to { transform: translateX(16%); }
+}
+
 /* Sunbeams: each shaft is a thin wedge of light from --from, fading out on its
    way down. Only opacity animates, so the shafts are painted once. */
 .hero-beams,
@@ -237,6 +270,8 @@ body.field {
   from { opacity: calc(var(--glow) * 0.5); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .hero-haze,
+  .hero-haze i,
   .hero-beams,
   .hero-beams i {
     animation: none;

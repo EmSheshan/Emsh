@@ -1,11 +1,11 @@
 // particles.js — what hangs in the air of a habitat photo: a few faint specks
 // (pollen in the woods, sparks over lava) and, where the photo's own light
-// calls for it, soft sunbeams. Used by every hero (hub.js, field.js,
-// field-card.js); styled by .hero-particles and .hero-beams in field.css.
+// calls for it, soft sunbeams and a slow haze. Used by every hero (hub.js, field.js,
+// field-card.js); styled by .hero-particles, .hero-beams and .hero-haze in field.css.
 //
 // Both sit just above the photo, so the Pokémon and all text are in front.
 // The specks rest while scrolled away or in a hidden tab. For people who ask
-// for reduced motion there are no specks, and the sunbeams hold still.
+// for reduced motion there are no specks, and the sunbeams and haze hold still.
 
 // Photo name (environments/<name>.jpg) -> what's in its air. A habitat that
 // isn't listed stays as it is.
@@ -76,21 +76,23 @@ const HABITATS = {
 //   core   a second, hotter colour in the middle; these stay in sharp focus
 //   cools  fades out as it climbs
 //   blinks goes dark between pulses
+//   haze   colour of the mist, smoke or blown dust low in the picture (a
+//          habitat with sunbeams takes their colour); clear air has none
 const KINDS = {
   pollen: { shape: "clump", color: "255, 240, 185", size: [2, 5], alpha: [0.3, 0.6], vx: [2, 7], vy: [-7, -2], sway: [8, 22], pulse: [6, 11], spin: [0.5, 2] },
-  sparks: { shape: "sliver", color: "255, 138, 48", core: "255, 240, 196", size: [2.4, 4.8], alpha: [0.8, 1], vx: [-3, 5], vy: [-28, -13], sway: [5, 14], pulse: [1.4, 3.2], spin: [3, 11], cools: true },
-  dust: { shape: "grain", color: "255, 222, 180", size: [1.6, 4.5], alpha: [0.25, 0.5], vx: [9, 22], vy: [-2, 2], sway: [3, 9], pulse: [5, 9], spin: [1, 5] },
-  snow: { shape: "snowflake", color: "255, 255, 255", size: [2.4, 6], alpha: [0.38, 0.68], vx: [-4, 3], vy: [10, 20], sway: [8, 20], pulse: [9, 15], spin: [1, 4] },
-  frost: { shape: "grain", color: "214, 238, 255", size: [1.4, 3.6], alpha: [0.28, 0.55], vx: [-2, 3], vy: [2, 6], sway: [5, 12], pulse: [3, 7], spin: [1, 4] },
-  lint: { shape: "fibre", color: "255, 226, 170", size: [2, 5.4], alpha: [0.25, 0.5], vx: [-3, 3], vy: [-3, 2], sway: [5, 14], pulse: [6, 12], spin: [0.5, 2] },
-  plankton: { shape: "grain", color: "214, 248, 255", size: [1.5, 4], alpha: [0.22, 0.45], vx: [-3, 3], vy: [-4, 3], sway: [6, 16], pulse: [6, 12], spin: [0.5, 2] },
+  sparks: { shape: "sliver", haze: "150, 92, 84", color: "255, 138, 48", core: "255, 240, 196", size: [2.4, 4.8], alpha: [0.8, 1], vx: [-3, 5], vy: [-28, -13], sway: [5, 14], pulse: [1.4, 3.2], spin: [3, 11], cools: true },
+  dust: { shape: "grain", haze: "236, 196, 150", color: "255, 222, 180", size: [1.6, 4.5], alpha: [0.25, 0.5], vx: [9, 22], vy: [-2, 2], sway: [3, 9], pulse: [5, 9], spin: [1, 5] },
+  snow: { shape: "snowflake", haze: "236, 244, 250", color: "255, 255, 255", size: [2.4, 6], alpha: [0.38, 0.68], vx: [-4, 3], vy: [10, 20], sway: [8, 20], pulse: [9, 15], spin: [1, 4] },
+  frost: { shape: "grain", haze: "150, 200, 236", color: "214, 238, 255", size: [1.4, 3.6], alpha: [0.28, 0.55], vx: [-2, 3], vy: [2, 6], sway: [5, 12], pulse: [3, 7], spin: [1, 4] },
+  lint: { shape: "fibre", haze: "200, 170, 128", color: "255, 226, 170", size: [2, 5.4], alpha: [0.25, 0.5], vx: [-3, 3], vy: [-3, 2], sway: [5, 14], pulse: [6, 12], spin: [0.5, 2] },
+  plankton: { shape: "grain", haze: "120, 200, 214", color: "214, 248, 255", size: [1.5, 4], alpha: [0.22, 0.45], vx: [-3, 3], vy: [-4, 3], sway: [6, 16], pulse: [6, 12], spin: [0.5, 2] },
   petals: { shape: "petal", color: "255, 214, 226", size: [2.8, 5.6], alpha: [0.4, 0.7], vx: [-9, -2], vy: [9, 17], sway: [10, 24], pulse: [9, 15], spin: [2, 6] },
   leaves: { shape: "leaf", color: "226, 142, 62", size: [3, 6], alpha: [0.4, 0.7], vx: [-6, 3], vy: [9, 18], sway: [12, 28], pulse: [9, 15], spin: [2, 6] },
-  fireflies: { shape: "glow", color: "214, 255, 120", size: [3, 5.5], alpha: [0.45, 0.8], vx: [-4, 4], vy: [-4, 3], sway: [10, 26], pulse: [4, 9], spin: [0, 0], blinks: true },
+  fireflies: { shape: "glow", haze: "120, 160, 110", color: "214, 255, 120", size: [3, 5.5], alpha: [0.45, 0.8], vx: [-4, 4], vy: [-4, 3], sway: [10, 26], pulse: [4, 9], spin: [0, 0], blinks: true },
 };
 
 const FRAME_MS = 1000 / 30;          // slow specks don't need more, and it saves battery
-const EDGE = 12;                     // they wrap around just outside the picture
+const EDGE = 34;                     // they wrap around just outside the picture
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const between = ([lo, hi]) => lo + Math.random() * (hi - lo);
 const wrap = (v, size) => ((v % size) + size) % size;
@@ -175,12 +177,12 @@ const SHAPES = {
 };
 
 /** Draws one speck, once; `blur` (0 to 1) puts it out of focus. */
-function speck({ shape, color, core }, blur) {
+function speck({ shape, color, core }, blur, near) {
   const c = document.createElement("canvas");
   c.width = c.height = 64;
   const g = c.getContext("2d");
   g.translate(32, 32);
-  g.scale(18, 18);
+  g.scale(near ? 10 : 18, near ? 10 : 18);    // room for the wide blur of a near one
   g.lineCap = "round";
   g.fillStyle = g.strokeStyle = `rgb(${color})`;
   g.shadowColor = `rgba(${color}, 0.9)`;
@@ -223,33 +225,62 @@ function sunbeams({ from, aim, color, strength }, spread) {
   return box;
 }
 
+/** Two wide banks of haze that slide past each other (field.css). */
+function haze(color) {
+  const box = document.createElement("div");
+  box.className = "hero-haze";
+  box.setAttribute("aria-hidden", "true");
+  box.style.setProperty("--haze", color);
+  for (let i = 0; i < 2; i++) {
+    const bank = document.createElement("i");
+    bank.style.animationDelay = `${between([-40, 0]).toFixed(1)}s`;
+    box.append(bank);
+  }
+  return box;
+}
+
+/** How far off a speck is. Most are in the middle distance; far ones are small,
+    faint and slow, and a few drift past close by, large and out of focus.
+    Sparks have no close ones: they stay crisp. */
+function depth(i, kind) {
+  if (i % 8 === 0 && !kind.core) return { near: true, size: 3, fade: 0.38, speed: 1.7, blur: 1 };
+  if (i % 8 < 4) return { size: 0.62, fade: 0.7, speed: 0.55, blur: 0.15 };
+  return { size: 1.08, fade: 1, speed: 1, blur: Math.random() ** 2 };
+}
+
 /** Gives a .hero-slide the air of its habitat, replacing any it had. */
 export function setParticles(slide, habitat) {
-  slide.querySelectorAll(".hero-particles, .hero-beams").forEach((el) => el.remove());
+  slide.querySelectorAll(".hero-particles, .hero-beams, .hero-haze").forEach((el) => el.remove());
   const air = HABITATS[habitat];
   if (!air) return;
   const photo = slide.querySelector(".hero-photo");
   if (air.beams) photo.after(sunbeams(air.beams, slide.clientWidth > slide.clientHeight ? 1.4 : 0.55));
   const kind = KINDS[air.specks];
+  const mist = air.beams?.color ?? kind?.haze;
+  if (mist) photo.after(haze(mist));
   if (!kind || still.matches) return;
 
   const canvas = document.createElement("canvas");
   canvas.className = "hero-particles";
   canvas.setAttribute("aria-hidden", "true");
-  (slide.querySelector(".hero-beams") ?? photo).after(canvas);
+  (slide.querySelector(".hero-beams") ?? slide.querySelector(".hero-haze") ?? photo).after(canvas);
   const ctx = canvas.getContext("2d");
 
   // 16 on a phone (the Pokémon hides a few), up to 22 across a wide screen.
   const count = Math.round(Math.min(22, Math.max(16, slide.clientWidth / 60)));
-  const specks = Array.from({ length: count }, () => ({
-    x: Math.random(), y: Math.random(),
-    stamp: speck(kind, Math.random() ** 2),
-    size: kind.size[0] + (kind.size[1] - kind.size[0]) * Math.random() ** 1.6, alpha: between(kind.alpha),
-    vx: between(kind.vx), vy: between(kind.vy),
-    sway: between(kind.sway), swaySecs: between([7, 13]),
-    spin: between(kind.spin) * (Math.random() < 0.5 ? -1 : 1), tumble: between([5, 12]),
-    pulse: between(kind.pulse), phase: Math.random() * Math.PI * 2,
-  }));
+  const specks = Array.from({ length: count }, (_, i) => {
+    const far = depth(i, kind);
+    return {
+      x: Math.random(), y: Math.random(),
+      stamp: speck(kind, far.blur, far.near),
+      size: far.size * (kind.size[0] + (kind.size[1] - kind.size[0]) * Math.random() ** 1.6),
+      alpha: far.fade * between(kind.alpha),
+      vx: far.speed * between(kind.vx), vy: far.speed * between(kind.vy),
+      sway: far.speed * between(kind.sway), swaySecs: between([7, 13]),
+      spin: between(kind.spin) * (Math.random() < 0.5 ? -1 : 1), tumble: between([5, 12]),
+      pulse: between(kind.pulse), phase: Math.random() * Math.PI * 2,
+    };
+  });
 
   let w = 0, h = 0, dpr = 1, time = 0, last = 0, frame = 0;
 

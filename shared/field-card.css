@@ -373,7 +373,8 @@
 .band .hero-slide.is-swapping:not(.is-swapping-forme) .band-word,
 .band .hero-slide.is-swapping-photo .hero-photo,
 .band .hero-slide.is-swapping-photo .hero-particles,
-.band .hero-slide.is-swapping-photo .hero-beams {
+.band .hero-slide.is-swapping-photo .hero-beams,
+.band .hero-slide.is-swapping-photo .hero-haze {
   opacity: 0 !important;
   transition: opacity 0.16s ease !important;
 }
