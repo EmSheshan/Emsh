@@ -81,10 +81,10 @@
   width: 1px;
 }
 .band-step .hero-link-rule {
-  width: 7rem;
+  min-width: 7rem;
 }
-.band-step:hover .hero-link-rule {
-  width: 8.5rem;
+.band-step--prev .hero-link-rule {
+  transform-origin: left;
 }
 .band-step--prev .hero-link-rule::after {
   right: auto;
@@ -99,11 +99,14 @@
   position: absolute;
   left: var(--split);
   right: calc(var(--frame) + var(--gutter));
-  bottom: calc(var(--name-bottom) + var(--name-size) * 0.86 + 18px);
+  bottom: calc(var(--name-bottom) + var(--name-size) * 0.86 + 12px);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
+  gap: 6px;
+}
+.band-title .form-tabs {
+  margin-top: 8px;
 }
 .band-meta {
   display: flex;
@@ -423,13 +426,14 @@
     "about  stats"
     "notes  stats"
     "family family";
-  gap: 34px clamp(28px, 4vw, 56px);
+  gap: 0 clamp(28px, 4vw, 64px);
   align-items: start;
 }
 .about { grid-area: about; }
 .stats { grid-area: stats; }
-.notes { grid-area: notes; }
-.family { grid-area: family; min-width: 0; }
+/* About and Field notes are one read; the Family is a separate thing. */
+.notes { grid-area: notes; margin-top: 30px; }
+.family { grid-area: family; min-width: 0; margin-top: 64px; }
 
 /* Section labels: tracked small caps over a hairline, not big titles. */
 .entry-label {
@@ -454,15 +458,22 @@
   margin-bottom: 0;
 }
 
-/* Field notes: a tight two-column list. */
+/* Field notes, in three groups: the measurements in one line, then the
+   abilities, then the signature move. A rule opens each group after the first. */
+.note-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 34px;
+}
+.note-group {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
 .notes-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 24px;
-}
-.note {
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
+  gap: 14px 28px;
 }
 .note h3 {
   position: static;
@@ -519,9 +530,6 @@
   background: var(--gold);
   transform: rotate(45deg) translateY(-2px);
 }
-.note--wide {
-  grid-column: 1 / -1;
-}
 .move-name {
   font-size: 1.08rem !important;
   font-weight: 600;
@@ -544,7 +552,7 @@
   align-items: baseline;
   justify-content: space-between;
   border-bottom: 1px solid var(--line);
-  margin-bottom: 4px;
+  margin-bottom: 12px;
 }
 .stats-head .entry-label {
   border: 0;
@@ -561,6 +569,7 @@
 .stats-total span {
   font-family: var(--serif);
   font-size: 2rem;
+  line-height: 0;               /* keeps the rule level with About's */
   letter-spacing: 0;
   color: var(--ink);
   margin-right: 6px;
@@ -570,8 +579,15 @@
   grid-template-columns: 6.2rem 2.6rem minmax(0, 1fr);
   align-items: center;
   gap: 12px;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 4px 0;
+}
+/* Paired as the games pair them: HP, the physical two, the special two, Speed. */
+.stat:nth-child(2),
+.stat:nth-child(4),
+.stat:nth-child(6) {
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
 }
 .stat-label {
   font-size: 0.8rem;
@@ -587,7 +603,7 @@
   font-variant-numeric: tabular-nums;
 }
 .stat-track {
-  height: 6px;
+  height: 8px;
   border-radius: 99px;
   background: var(--mist);
   overflow: hidden;
@@ -698,7 +714,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  width: 128px;
+  width: 148px;
   color: var(--ink);
   text-decoration: none;
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
@@ -865,7 +881,10 @@ a.fam-node:hover {
 @media (max-width: 900px) {
   .entry {
     grid-template-columns: minmax(0, 1fr);   /* nothing inside may widen the card */
-    grid-template-areas: "about" "stats" "notes" "family";
+    grid-template-areas: "about" "notes" "stats" "family";
+  }
+  .stats {
+    margin-top: 64px;
   }
 }
 
@@ -877,7 +896,7 @@ a.fam-node:hover {
     display: none;
   }
   .band-step .hero-link-rule {
-    width: 3.5rem;
+    min-width: 3.5rem;
   }
   .band-step-name {
     display: none;                 /* just the number on phones */
@@ -924,6 +943,10 @@ a.fam-node:hover {
   }
   .notes-grid {
     grid-template-columns: 1fr;
+  }
+  .note-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .stat {
     grid-template-columns: 5.5rem 2.4rem minmax(0, 1fr);

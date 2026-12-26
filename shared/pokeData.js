@@ -220,6 +220,31 @@ async function fetchDexOptional(url, opts) {
 }
 
 /**
+ * Split a list of Pokémon into runs of the same evolution family, so a page can
+ * set a family close together and leave more room around it. The list's order is
+ * kept: relatives listed far apart stay in separate runs.
+ * @param {Array<Object>} list
+ * @param {Object<string, Object>} dex - the entries the list came from, by id
+ * @returns {Array<Array<Object>>}
+ */
+export function groupFamilies(list, dex) {
+  const rootOf = (p) => {
+    let cur = dex[p.speciesId] ?? p;
+    for (let i = 0; i < 6 && dex[cur.prevo]; i++) cur = dex[cur.prevo];
+    return cur.speciesId;
+  };
+  const groups = [];
+  let last;
+  for (const p of list) {
+    const root = rootOf(p);
+    if (root === last) groups.at(-1).push(p);
+    else groups.push([p]);
+    last = root;
+  }
+  return groups;
+}
+
+/**
  * Load the dex files. Returns { pokedex, megadex, canondex }, each an object
  * keyed by id with dex numbers already assigned. Insertion order matches CSV
  * row order. canondex holds canon reference Pokémon used only in evolution
