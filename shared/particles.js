@@ -24,7 +24,7 @@ const HABITATS = {
 //   pulse  seconds for one slow brighten-and-dim
 const KINDS = {
   pollen: { color: "255, 240, 185", size: [2.4, 5], alpha: [0.4, 0.75], vx: [2, 7], vy: [-7, -2], sway: [8, 22], pulse: [6, 11] },
-  embers: { color: "255, 150, 70", size: [1.8, 3.8], alpha: [0.6, 0.95], vx: [-3, 5], vy: [-26, -12], sway: [5, 14], pulse: [2.5, 5], cools: true },
+  embers: { color: "255, 184, 104", size: [2.4, 4.8], alpha: [0.75, 1], vx: [-3, 5], vy: [-26, -12], sway: [5, 14], pulse: [2.5, 5], cools: true },
   dust: { color: "255, 222, 180", size: [1.8, 3.8], alpha: [0.35, 0.65], vx: [9, 22], vy: [-2, 2], sway: [3, 9], pulse: [5, 9] },
   snow: { color: "255, 255, 255", size: [2.2, 4.8], alpha: [0.5, 0.85], vx: [-4, 3], vy: [10, 20], sway: [8, 20], pulse: [9, 15] },
   motes: { color: "255, 226, 170", size: [1.8, 3.8], alpha: [0.35, 0.6], vx: [-3, 3], vy: [-3, 2], sway: [5, 14], pulse: [6, 12] },
@@ -81,7 +81,7 @@ export function setParticles(slide, habitat) {
       const x = wrap(s.x * w + s.vx * time + s.sway * Math.sin((time / s.swaySecs) * Math.PI * 2 + s.phase), w + EDGE * 2) - EDGE;
       const y = wrap(s.y * h + s.vy * time, h + EDGE * 2) - EDGE;
       let a = s.alpha * (0.65 + 0.35 * Math.sin((time / s.pulse) * Math.PI * 2 + s.phase));
-      if (kind.cools) a *= Math.min(1, Math.max(0, (y / h - 0.1) * 1.8));   // embers die out as they climb
+      if (kind.cools) a *= Math.min(1, Math.max(0, y / h) * 2.5);   // embers die out as they climb
       ctx.globalAlpha = a;
       ctx.drawImage(stamp, x - s.size, y - s.size, s.size * 2, s.size * 2);
     }
