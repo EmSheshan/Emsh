@@ -19,7 +19,7 @@ const HABITATS = {
   "bamboo": { specks: "pollen", beams: { from: [52, -70], aim: 180, color: "240, 255, 190", strength: 0.3 } },
   "forest": { specks: "pollen", beams: { from: [80, -70], aim: 193, color: "214, 255, 226", strength: 0.28 } },
   "jungle": { specks: "pollen", beams: { from: [45, -70], aim: 178, color: "244, 255, 226", strength: 0.26 } },
-  "dark-jungle": { specks: "lint", beams: { from: [78, -70], aim: 192, color: "170, 235, 235", strength: 0.2 } },
+  "dark-jungle": { specks: "grit", beams: { from: [78, -70], aim: 192, color: "170, 235, 235", strength: 0.2 } },
   "sunlit-sea": { specks: "plankton", beams: { from: [48, -70], aim: 180, color: "205, 246, 255", strength: 0.32 } },
   // fields and gardens
   "meadow": { specks: "pollen" },
@@ -53,13 +53,13 @@ const HABITATS = {
   "pink-peak": { specks: "snow" },
   "ice-cave": { specks: "frost" },
   // underground
-  "cave": { specks: "lint" },
-  "cavern": { specks: "lint" },
-  "crystal-cave": { specks: "lint" },
-  "green-cave": { specks: "lint" },
-  "sea-cave": { specks: "lint" },
-  "carved-tunnel": { specks: "lint" },
-  "cave-painting": { specks: "lint" },
+  "cave": { specks: "grit" },
+  "cavern": { specks: "grit" },
+  "crystal-cave": { specks: "grit" },
+  "green-cave": { specks: "grit" },
+  "sea-cave": { specks: "grit" },
+  "carved-tunnel": { specks: "grit" },
+  "cave-painting": { specks: "grit" },
   // under water
   "shallows": { specks: "plankton" },
   "jellyfish": { specks: "plankton" },
@@ -81,11 +81,11 @@ const HABITATS = {
 const KINDS = {
   pollen: { shape: "clump", color: "255, 240, 185", size: [2, 5], alpha: [0.3, 0.6], vx: [2, 7], vy: [-7, -2], sway: [8, 22], pulse: [6, 11], spin: [0.5, 2] },
   sparks: { shape: "sliver", haze: "150, 92, 84", color: "255, 138, 48", core: "255, 240, 196", size: [2.4, 4.8], alpha: [0.8, 1], vx: [-3, 5], vy: [-28, -13], sway: [5, 14], pulse: [1.4, 3.2], spin: [3, 11], cools: true },
-  dust: { shape: "grain", haze: "236, 196, 150", color: "255, 222, 180", size: [1.6, 4.5], alpha: [0.25, 0.5], vx: [9, 22], vy: [-2, 2], sway: [3, 9], pulse: [5, 9], spin: [1, 5] },
+  dust: { shape: "crumb", haze: "236, 196, 150", color: "255, 222, 180", size: [1.6, 4.5], alpha: [0.25, 0.5], vx: [9, 22], vy: [-2, 2], sway: [3, 9], pulse: [5, 9], spin: [1, 5] },
   snow: { shape: "snowflake", haze: "236, 244, 250", color: "255, 255, 255", size: [2.4, 6], alpha: [0.38, 0.68], vx: [-4, 3], vy: [10, 20], sway: [8, 20], pulse: [9, 15], spin: [1, 4] },
-  frost: { shape: "grain", haze: "150, 200, 236", color: "214, 238, 255", size: [1.4, 3.6], alpha: [0.28, 0.55], vx: [-2, 3], vy: [2, 6], sway: [5, 12], pulse: [3, 7], spin: [1, 4] },
-  lint: { shape: "fibre", haze: "200, 170, 128", color: "255, 226, 170", size: [2, 5.4], alpha: [0.25, 0.5], vx: [-3, 3], vy: [-3, 2], sway: [5, 14], pulse: [6, 12], spin: [0.5, 2] },
-  plankton: { shape: "grain", haze: "120, 200, 214", color: "214, 248, 255", size: [1.5, 4], alpha: [0.22, 0.45], vx: [-3, 3], vy: [-4, 3], sway: [6, 16], pulse: [6, 12], spin: [0.5, 2] },
+  frost: { shape: "chip", haze: "150, 200, 236", color: "214, 238, 255", size: [1.4, 3.6], alpha: [0.28, 0.55], vx: [-2, 3], vy: [2, 6], sway: [5, 12], pulse: [3, 7], spin: [1, 4] },
+  grit: { shape: "crumb", haze: "200, 170, 128", color: "255, 226, 170", size: [2, 5.4], alpha: [0.25, 0.5], vx: [-3, 3], vy: [-3, 2], sway: [5, 14], pulse: [6, 12], spin: [0.5, 2] },
+  plankton: { shape: "crumb", haze: "120, 200, 214", color: "214, 248, 255", size: [1.5, 4], alpha: [0.22, 0.45], vx: [-3, 3], vy: [-4, 3], sway: [6, 16], pulse: [6, 12], spin: [0.5, 2] },
   petals: { shape: "petal", color: "255, 214, 226", size: [2.8, 5.6], alpha: [0.4, 0.7], vx: [-9, -2], vy: [9, 17], sway: [10, 24], pulse: [9, 15], spin: [2, 6] },
   leaves: { shape: "leaf", color: "226, 142, 62", size: [3, 6], alpha: [0.4, 0.7], vx: [-6, 3], vy: [9, 18], sway: [12, 28], pulse: [9, 15], spin: [2, 6] },
   fireflies: { shape: "glow", haze: "120, 160, 110", color: "214, 255, 120", size: [3, 5.5], alpha: [0.45, 0.8], vx: [-4, 4], vy: [-4, 3], sway: [10, 26], pulse: [4, 9], spin: [0, 0], blinks: true },
@@ -100,13 +100,36 @@ const wrap = (v, size) => ((v % size) + size) % size;
 // Each draws one speck around 0,0, about 1 unit in radius. Every call comes
 // out different, so no two are quite alike.
 const SHAPES = {
-  // Torn-edged chip: corners at uneven angles and distances.
-  grain(g, squash = between([0.5, 0.95])) {
+  // A soft, lumpy crumb. Never much longer than it is wide: at this size a
+  // thin or curved shape stops reading as dust and turns into a line.
+  crumb(g, size = 1) {
+    const points = 7 + Math.floor(Math.random() * 3);
+    const squash = between([0.78, 1]);
+    const at = Array.from({ length: points }, (_, i) => {
+      const turn = ((i + between([-0.25, 0.25])) / points) * Math.PI * 2;
+      const far = size * between([0.55, 1]);
+      return [Math.cos(turn) * far, Math.sin(turn) * far * squash];
+    });
+    const middle = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    g.beginPath();
+    g.moveTo(...middle(at.at(-1), at[0]));
+    at.forEach((p, i) => g.quadraticCurveTo(...p, ...middle(p, at[(i + 1) % points])));
+    g.fill();
+    if (size === 1 && Math.random() < 0.6) {       // a smaller bit stuck to its side
+      const turn = Math.random() * Math.PI * 2;
+      g.save();
+      g.translate(Math.cos(turn) * 0.5, Math.sin(turn) * 0.5);
+      SHAPES.crumb(g, between([0.35, 0.55]));
+      g.restore();
+    }
+  },
+  // A chip of ice: straight edges, uneven corners.
+  chip(g, squash = between([0.78, 1])) {
     const corners = 5 + Math.floor(Math.random() * 3);
     g.beginPath();
     for (let i = 0; i < corners; i++) {
-      const turn = ((i + between([-0.32, 0.32])) / corners) * Math.PI * 2;
-      const far = between([0.5, 1]);
+      const turn = ((i + between([-0.28, 0.28])) / corners) * Math.PI * 2;
+      const far = between([0.62, 1]);
       g.lineTo(Math.cos(turn) * far, Math.sin(turn) * far * squash);
     }
     g.closePath();
@@ -114,43 +137,36 @@ const SHAPES = {
   },
   // A spark: a jagged splinter, longer than it is wide.
   sliver(g) {
-    SHAPES.grain(g, between([0.4, 0.75]));
+    SHAPES.chip(g, between([0.4, 0.75]));
   },
   // A few grains stuck together.
   clump(g) {
     const grains = 2 + Math.floor(Math.random() * 3);
     for (let i = 0; i < grains; i++) {
-      g.beginPath();
-      g.ellipse(between([-0.5, 0.5]), between([-0.45, 0.45]), between([0.25, 0.5]), between([0.2, 0.4]), between([0, Math.PI]), 0, Math.PI * 2);
-      g.fill();
+      const turn = ((i + between([-0.2, 0.2])) / grains) * Math.PI * 2;
+      g.save();
+      g.translate(Math.cos(turn) * 0.34, Math.sin(turn) * 0.34);
+      SHAPES.crumb(g, between([0.45, 0.7]));
+      g.restore();
     }
   },
-  // Broken, half-melted crystals: a lumpy middle with uneven arms.
+  // Half-melted crystals: a lumpy middle with short, uneven arms.
   snowflake(g) {
-    SHAPES.clump(g);
-    const arms = 4 + Math.floor(Math.random() * 3);
-    g.lineWidth = 0.17;
+    SHAPES.crumb(g, 0.95);
+    const arms = 5 + Math.floor(Math.random() * 2);
     for (let i = 0; i < arms; i++) {
-      const turn = ((i + between([-0.25, 0.25])) / arms) * Math.PI * 2;
-      const far = between([0.55, 1]);
+      const turn = ((i + between([-0.38, 0.38])) / arms) * Math.PI * 2;
+      const far = between([0.45, 0.95]);
+      g.lineWidth = between([0.2, 0.42]);
       g.beginPath();
       g.moveTo(0, 0);
       g.lineTo(Math.cos(turn) * far, Math.sin(turn) * far);
       g.stroke();
     }
   },
-  // Cave air: mostly chips of grit, with the odd short bent thread.
-  fibre(g) {
-    if (Math.random() < 0.6) return SHAPES.grain(g);
-    g.lineWidth = 0.22;
-    g.beginPath();
-    g.moveTo(-0.95, between([-0.4, 0.4]));
-    g.quadraticCurveTo(between([-0.3, 0.3]), between([-0.9, 0.9]), 0.95, between([-0.4, 0.4]));
-    g.stroke();
-  },
   // Cherry petal: a lopsided drop with a nick in its wide end.
   petal(g) {
-    const fat = between([0.45, 0.7]);
+    const fat = between([0.62, 0.85]);
     g.beginPath();
     g.moveTo(-0.95, 0);
     g.bezierCurveTo(-0.4, -fat, 0.6, -fat * between([0.9, 1.3]), 0.95, -0.25);
@@ -159,14 +175,19 @@ const SHAPES = {
     g.bezierCurveTo(0.5, fat, -0.4, fat * between([0.7, 1]), -0.95, 0);
     g.fill();
   },
-  // Small dry leaf: pointed at both ends, bent to one side.
+  // Small dry leaf: broad near the stalk, drawn out to a tip.
   leaf(g) {
-    const bend = between([-0.25, 0.25]);
+    const top = between([0.62, 0.85]), under = between([0.62, 0.85]);
     g.beginPath();
-    g.moveTo(-1, 0);
-    g.quadraticCurveTo(-0.1, bend - between([0.6, 0.95]), 0.95, between([-0.1, 0.1]));
-    g.quadraticCurveTo(0, bend + between([0.45, 0.8]), -1, 0);
+    g.moveTo(-0.75, 0);
+    g.bezierCurveTo(-0.6, -top, 0.25, -top, 0.95, between([-0.12, 0.12]));
+    g.bezierCurveTo(0.25, under, -0.6, under, -0.75, 0);
     g.fill();
+    g.lineWidth = 0.14;
+    g.beginPath();
+    g.moveTo(-0.75, 0);
+    g.lineTo(-1.05, between([-0.12, 0.12]));
+    g.stroke();
   },
   // A firefly is the one thing here that really is a round light.
   glow(g) {
@@ -299,7 +320,7 @@ export function setParticles(slide, habitat) {
       ctx.globalAlpha = a;
       ctx.setTransform(dpr, 0, 0, dpr, x * dpr, y * dpr);
       ctx.rotate(s.phase + (time / 60) * s.spin * Math.PI * 2);
-      ctx.scale(1, 0.75 + 0.25 * Math.cos((time / s.tumble) * Math.PI * 2 + s.phase));   // tips as it turns
+      ctx.scale(1, 0.88 + 0.12 * Math.cos((time / s.tumble) * Math.PI * 2 + s.phase));   // tips a little as it turns
       const r = s.size * (32 / 18);              // the stamp has room around it for the blur
       ctx.drawImage(s.stamp, -r, -r, r * 2, r * 2);
     }
