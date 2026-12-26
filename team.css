@@ -130,6 +130,9 @@
 }
 /* Andela's paper is the site's own, so its slots take a sage tint
    to read apart from the page and from Lacadia. */
+.slot[data-region="lacadia"] {      /* a touch of sand, so it isn't mistaken for an empty slot */
+  background-color: #faf0e7;
+}
 .slot[data-region="andela"] {
   background-color: #e3e8d2;
 }
@@ -465,10 +468,7 @@
   display: block;
   aspect-ratio: 1 / 1;
   border-radius: 12px 12px 12px 40px;
-  background:
-    linear-gradient(0deg, var(--veil), var(--veil)),
-    var(--pattern),
-    var(--paper);
+  background: var(--paper) var(--pattern);
   box-shadow: 0 0 0 1px var(--line);
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
 }

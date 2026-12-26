@@ -54,7 +54,7 @@
   /* Each region overrides these in its data/region.css; the rules below use
      them the same way everywhere, so only colour, type and pattern differ. */
   --fade: linear-gradient(90deg, var(--gold), var(--moss));   /* the band under section titles */
-  --pattern: none;           /* the region's pattern: faint, and never behind text */
+  --pattern: none;           /* the sheet's texture: barely darker than the paper */
   --display-weight: 400;     /* the region's display face: big words */
   --name-weight: 700;        /* ...and names, titles */
 
@@ -66,12 +66,6 @@
   --frame: clamp(8px, 1.1vw, 16px);   /* paper margin around the hero window */
   --window-radius: 20px;
   --gutter: clamp(20px, 4vw, 56px);
-}
-
-/* Laid over a pattern to keep it faint; worked out again for each region. */
-:root,
-[data-region] {
-  --veil: color-mix(in srgb, var(--paper) 35%, transparent);
 }
 
 /* ---------------------------------------------------------------- page */
@@ -143,12 +137,7 @@ body.field {
   margin: 0 auto;
   border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
   color: var(--cream);
-  /* The sheet; the photo is a window cut in it. The paper colour laid over the
-     pattern keeps it faint. */
-  background:
-    linear-gradient(0deg, var(--veil), var(--veil)),
-    var(--pattern),
-    var(--paper);
+  background: var(--paper) var(--pattern);          /* the sheet; the photo is a window cut in it */
 }
 
 /* The paper's edge casting a shadow into the recessed window -- strongest
@@ -505,43 +494,8 @@ body.field {
   grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
   gap: clamp(28px, 4vw, 64px);
   padding: clamp(36px, 5vw, 64px) var(--gutter) clamp(48px, 6vw, 88px);
-  background: var(--paper);
+  background: var(--paper) var(--pattern);
   border-radius: 0 0 var(--sheet-radius) var(--sheet-radius);
-}
-
-/* The pattern lives in the sheet's empty margins and fades out before the text. */
-.paper {
-  position: relative;
-  isolation: isolate;
-}
-.paper::before {
-  --edge: calc(var(--gutter) * 1.05);
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--pattern);
-  opacity: 0.7;
-  pointer-events: none;
-  --edges:
-    linear-gradient(90deg, #000 30%, transparent) left / var(--edge) 100% no-repeat,
-    linear-gradient(270deg, #000 30%, transparent) right / var(--edge) 100% no-repeat,
-    linear-gradient(180deg, #000 30%, transparent) top / 100% var(--edge) no-repeat,
-    linear-gradient(0deg, #000 30%, transparent) bottom / 100% var(--edge) no-repeat;
-  -webkit-mask: var(--edges);
-  mask: var(--edges);
-}
-/* The dex pages have open paper to the right of the title: it fills that too. */
-@media (min-width: 1100px) {
-  body.field:not(.field-card) .paper::before {
-    --edges:
-      radial-gradient(ellipse 440px 250px at 100% 0, #000 45%, transparent) no-repeat,
-      linear-gradient(90deg, #000 30%, transparent) left / var(--edge) 100% no-repeat,
-      linear-gradient(270deg, #000 30%, transparent) right / var(--edge) 100% no-repeat,
-      linear-gradient(180deg, #000 30%, transparent) top / 100% var(--edge) no-repeat,
-      linear-gradient(0deg, #000 30%, transparent) bottom / 100% var(--edge) no-repeat;
-  }
 }
 
 /* A–Z index: serif capitals, tracked caps names. */
