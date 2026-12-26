@@ -12,6 +12,7 @@
 
 import { loadDex } from "./pokeData.js";
 import { abilities, moves, region } from "./region.js";
+import { setParticles } from "./particles.js";
 
 const SHARED = "../shared/";
 const pad = (n) => String(n).padStart(3, "0");
@@ -58,6 +59,7 @@ const photoFor = (id) => {
   if (!file) return null;
   return file.startsWith("painted-") ? `data/backdrops/${file}` : `data/scenes/hero-${file}`;
 };
+const habitatOf = (id) => index[id]?.replace(/\.jpg$/, "");
 const tileFor = (id) => {
   const file = index[id];
   if (!file) return null;
@@ -284,6 +286,7 @@ async function showSlide(mon) {
   if (photo) slide.querySelector(".hero-photo").style.setProperty("--hero-photo", `url("${abs(photo)}")`);
   slide.querySelectorAll("img").forEach((i) => i.addEventListener("error", (e) => (e.target.style.visibility = "hidden")));
   stage.append(slide);
+  setParticles(slide, habitatOf(mon.id));
   fitName(slide.querySelector(".band-word"));
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const old = stage.querySelectorAll(".hero-slide.is-active");
@@ -429,7 +432,10 @@ function swapInPlace(mon, formeOnly = false) {
     const src = await srcReady;
     slide.querySelectorAll(".hero-mon").forEach((i) => (i.src = src));   // the art and its glow
     img.alt = baseName(mon);
-    if (photoChanges) photoEl.style.setProperty("--hero-photo", newPhoto);
+    if (photoChanges) {
+      photoEl.style.setProperty("--hero-photo", newPhoto);
+      setParticles(slide, habitatOf(mon.id));
+    }
     word.textContent = baseName(mon);
     slide.style.setProperty("--len", baseName(mon).length);
     fitName(word);
