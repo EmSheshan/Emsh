@@ -42,43 +42,50 @@
     </section>
 
     <main class="paper hub-paper" id="regions">
-      <header class="section-head">
-        <p class="eyebrow">Field guides</p>
-        <h2 class="section-title">The regions</h2>
-      </header>
+      <section class="hub-section">
+        <header class="section-head">
+          <p class="eyebrow">Field guides</p>
+          <h2 class="section-title">The regions</h2>
+        </header>
 
-      <!-- data-region names a folder with data/; hub.js adds the count, the
-           photo and a featured Pokémon. -->
-      <div class="regions">
-        <a class="region" href="lacadia/index.html" data-region="lacadia">
-          <span class="region-window"><span class="region-photo"></span><img class="region-art" alt="" /></span>
-          <span class="region-body">
-            <span class="region-name">Lacadia</span>
-            <span class="region-meta"><span class="region-count">&nbsp;</span><span class="region-go">Open the field guide</span></span>
+        <!-- data-region names a folder with data/; hub.js adds the count, the
+             photo and a featured Pokémon. -->
+        <div class="regions">
+          <a class="region" href="lacadia/index.html" data-region="lacadia">
+            <span class="region-window"><span class="region-photo"></span><img class="region-art" alt="" /></span>
+            <span class="region-body">
+              <span class="region-name">Lacadia</span>
+              <span class="region-from">Inspired by Canada</span>
+              <span class="region-meta"><span class="region-count">&nbsp;</span><span class="region-go">Open the field guide</span></span>
+            </span>
+          </a>
+          <a class="region" href="andela/index.html" data-region="andela">
+            <span class="region-window"><span class="region-photo"></span><img class="region-art" alt="" /></span>
+            <span class="region-body">
+              <span class="region-name">Andela</span>
+              <span class="region-from">Inspired by Chile</span>
+              <span class="region-meta"><span class="region-count">&nbsp;</span><span class="region-go">Open the field guide</span></span>
+            </span>
+          </a>
+        </div>
+
+      </section>
+
+      <section class="hub-section">
+        <header class="section-head">
+          <p class="eyebrow">Toys</p>
+          <h2 class="section-title">Make a team</h2>
+        </header>
+        <!-- hub.js stands three Pokémon from across the regions in the window. -->
+        <a class="toy" href="team.html">
+          <span class="toy-window"><span class="toy-mons"></span></span>
+          <span class="toy-body">
+            <span class="toy-name">Team maker</span>
+            <span class="toy-text">Pick six from Lacadia and Andela, shinies too. See where the team is weak, then save it as an image.</span>
+            <span class="region-go">Build a team</span>
           </span>
         </a>
-        <a class="region" href="andela/index.html" data-region="andela">
-          <span class="region-window"><span class="region-photo"></span><img class="region-art" alt="" /></span>
-          <span class="region-body">
-            <span class="region-name">Andela</span>
-            <span class="region-meta"><span class="region-count">&nbsp;</span><span class="region-go">Open the field guide</span></span>
-          </span>
-        </a>
-      </div>
-
-      <header class="section-head section-head--toys">
-        <p class="eyebrow">Toys</p>
-        <h2 class="section-title">Make a team</h2>
-      </header>
-      <!-- hub.js stands three Pokémon from across the regions in the window. -->
-      <a class="toy" href="team.html">
-        <span class="toy-window"><span class="toy-mons"></span></span>
-        <span class="toy-body">
-          <span class="toy-name">Team maker</span>
-          <span class="toy-text">Pick six from Lacadia and Andela, shinies too. See where the team is weak, then save it as an image.</span>
-          <span class="region-go">Build a team</span>
-        </span>
-      </a>
+      </section>
     </main>
 
     <footer class="footer">

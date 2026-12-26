@@ -4,39 +4,77 @@
  * <region>/data/region.css.
  */
 
-/* No A–Z column here: the sheet is one column. */
+/* The sheet is one column of sections, far apart. In each, the heading stands
+   beside its cards, in the column the region pages give to the A–Z index. */
 .hub-paper {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(72px, 9vw, 128px);
+}
+.hub-section {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 24px clamp(20px, 3vw, 40px);
+  align-items: start;
+}
+.hub-section .section-head {
+  margin: 0;
+}
+/* The regions lead; what follows them is set smaller. */
+.hub-section + .hub-section .section-title {
+  font-size: clamp(2rem, 3.2vw, 2.7rem);
+}
+@media (max-width: 1000px) {
+  .hub-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-/* Fixed-size tiles, not stretched to fill the row. */
+/* A pair, close together. */
 .regions {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 340px));
-  justify-content: start;
-  gap: clamp(20px, 3vw, 36px);
-  margin-top: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  max-width: 920px;
 }
 @media (max-width: 640px) {
   .regions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    gap: 10px;
   }
 }
 
 /* Each card is a swatch of its region: its own paper and pattern, colours and
    display type (from <region>/data/region.css, scoped to data-region). */
 .region {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: 16px;
   padding: 12px 12px 18px;
   border-radius: 28px;
-  background: var(--paper) var(--pattern, none);
+  background: var(--paper);
   box-shadow: 0 0 0 1px var(--line);
   color: var(--ink);
   text-decoration: none;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* The pattern frames the window and is gone by the time the name starts. */
+.region::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--pattern);
+  -webkit-mask: linear-gradient(#000 45%, transparent 76%);
+  mask: linear-gradient(#000 45%, transparent 76%);
+}
+@media (max-width: 640px) {
+  .region::before {                /* the name starts higher here */
+    -webkit-mask: linear-gradient(#000 25%, transparent 56%);
+    mask: linear-gradient(#000 25%, transparent 56%);
+  }
 }
 .region:hover,
 .region:focus-visible {
@@ -110,29 +148,39 @@
 .region-body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  flex: 1;
   padding: 0 4px;
 }
 .region-name {
   font-family: var(--serif);
   font-weight: var(--display-weight);
-  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  font-size: clamp(1.8rem, 3.4vw, 3rem);
   line-height: 1;
   letter-spacing: -0.01em;
   color: var(--ink);
 }
+/* Name and origin read as one line of thought; the count and the way in sit
+   apart at the foot. */
+.region-from {
+  margin-top: 5px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
 .region-meta {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 0.66rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: auto;
+  padding-top: 26px;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.26em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .region-go {
-  color: var(--moss);
+  color: color-mix(in oklab, var(--moss) 78%, black);
 }
 .region-go::after {
   content: "\2192";
@@ -161,9 +209,6 @@
 
 /* ---------------------------------------------------------------- toys */
 
-.section-head--toys {
-  margin-top: clamp(56px, 8vw, 96px);
-}
 /* The team maker: a wide card, three Pokémon standing together in a dark
    window, the text beside them. */
 .toy {
@@ -171,7 +216,7 @@
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(20px, 3vw, 40px);
-  max-width: 820px;
+  max-width: 920px;
   padding: 12px;
   border-radius: 28px;
   background: #fff;
@@ -225,7 +270,7 @@
 .toy-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   padding-right: 12px;
 }
 .toy-name {
@@ -254,9 +299,9 @@
   }
 }
 .toy .region-go {
-  margin-top: 4px;
-  font-size: 0.66rem;
+  margin-top: 20px;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.26em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
 }

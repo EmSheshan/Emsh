@@ -1,6 +1,6 @@
 // index.js — loads and displays Pokémon data on the main page
 
-import { loadDex } from "./pokeData.js";
+import { loadDex, groupFamilies } from "./pokeData.js";
 import { region, SHARED, ART_EXT } from "./region.js";
 
 // Region name (from data/region.js) drives the page title and heading.
@@ -66,7 +66,7 @@ async function loadPokemonData() {
 
   // Render the main grid first — its first tile is the LCP element, so
   // getting it into the DOM is the only critical-path work here.
-  displayPokemonData(pokemonList, "pokedex");
+  displayPokemonData(pokemonList, "pokedex", pokedex);
 
   // Everything below the fold (the megadex grid) and the surrounding UI
   // (type filters, search, buttons) is not needed for the first paint.
@@ -89,7 +89,7 @@ async function loadPokemonData() {
       document.getElementById("megadex")?.remove();
       document.getElementById("mega-heading")?.remove();
     }
-    if (megaList.length) displayPokemonData(megaList, "megadex");
+    if (megaList.length) displayPokemonData(megaList, "megadex", megadex);
 
     // Both grids are now in the DOM (their tiles reserve height up front via
     // the image aspect-ratio), so the page is its full height and a saved
@@ -112,9 +112,19 @@ async function loadPokemonData() {
     // Back to top button
     const backToTopBtn = document.getElementById("backToTop");
     if (backToTopBtn) {
+      // On phones it would sit on the Pokémon's names, so there it only shows
+      // for a moment after scrolling up.
+      const phone = matchMedia("(max-width: 640px)");
+      let lastY = window.scrollY;
+      let hide;
       window.addEventListener("scroll", () => {
-        backToTopBtn.classList.toggle("visible", window.scrollY > 400);
-      });
+        const y = window.scrollY;
+        const up = y < lastY;
+        lastY = y;
+        backToTopBtn.classList.toggle("visible", y > 400 && (up || !phone.matches));
+        clearTimeout(hide);
+        if (phone.matches) hide = setTimeout(() => backToTopBtn.classList.remove("visible"), 1800);
+      }, { passive: true });
       backToTopBtn.addEventListener("click", () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
@@ -219,6 +229,11 @@ function filterCards() {
     if (visible) visibleCount++;
   });
 
+  // A family with no match left takes no room.
+  document.querySelectorAll(".family-run").forEach((run) => {
+    run.hidden = !run.querySelector(".pokemon:not(.hidden)");
+  });
+
   updateResultCount(visibleCount);
 
   // Show no-results message if needed
@@ -253,17 +268,21 @@ function filterCards() {
 function updateResultCount(count) {
   const badge = document.getElementById("resultCount");
   if (!badge) return;
-  const total = document.querySelectorAll(".pokemon").length;
-  if (count === undefined) count = total;
-  badge.textContent = `${count} / ${total}`;
+  // Unfiltered: the regional dex's own count, the same number the home page
+  // gives (Megas and Xenos aren't part of it).
+  const inDex = document.querySelectorAll("#pokedex .pokemon").length;
+  const all = document.querySelectorAll(".pokemon").length;
+  badge.textContent =
+    count === undefined || count === all ? `${inDex} Pokémon` : `${count} found`;
 }
 
 /**
  * Displays Pokémon data in the specified container.
  * @param {Array} pokemonList - List of Pokémon objects to display.
  * @param {string} containerId - ID of the container element where cards will be displayed.
+ * @param {Object} dex - The dex the list came from, to tell which Pokémon are one family.
  */
-function displayPokemonData(pokemonList, containerId) {
+function displayPokemonData(pokemonList, containerId, dex) {
   const container = document.getElementById(containerId);
   container.innerHTML = "";
 
@@ -301,6 +320,15 @@ function displayPokemonData(pokemonList, containerId) {
   );
 
   const deferredCards = [];
+
+  // Each evolution family is one run of tiles, set close together.
+  const runOf = new Map();
+  for (const family of groupFamilies(pokemonList, dex)) {
+    const run = document.createElement("div");
+    run.className = "family-run";
+    container.append(run);
+    family.forEach((p) => runOf.set(p, run));
+  }
 
   pokemonList.forEach((pokemon, index) => {
     const displayTileName = pokemon.displayName || pokemon.name;
@@ -379,7 +407,7 @@ function displayPokemonData(pokemonList, containerId) {
             </div>
         `;
 
-    container.appendChild(pokemonCard);
+    runOf.get(pokemon).appendChild(pokemonCard);
     // The LCP tile is already visible (.slide-in above); the rest are
     // revealed below — immediately if on screen, on scroll otherwise.
     if (!isLcpTile) deferredCards.push(pokemonCard);

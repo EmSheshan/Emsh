@@ -7,7 +7,7 @@
 //   - "Save image" draws the team onto a canvas and downloads it as a PNG
 // Reads each region's data folder directly, like hub.js.
 
-import { parseCSV, buildDex } from "./shared/pokeData.js";
+import { parseCSV, buildDex, groupFamilies } from "./shared/pokeData.js";
 
 const REGIONS = [
   { key: "lacadia", name: "Lacadia" },
@@ -51,7 +51,7 @@ await Promise.all(REGIONS.map(async (r) => {
     const file = index[p.id];
     mons.set(`${r.key}.${p.id}`, {
       key: `${r.key}.${p.id}`, region: r, id: p.id, name: p.name, num: p.num, types: p.types,
-      speciesId: p.speciesId,
+      speciesId: p.speciesId, prevo: p.prevo,
       photo: file ? (file.startsWith("painted-") ? `${r.key}/data/backdrops/${file}` : `${r.key}/data/scenes/${file}`) : null,
     });
   }
@@ -91,7 +91,7 @@ function renderSlots() {
         <span class="slot-photo"${m.photo ? ` style="--photo:url('${m.photo}')"` : ""}></span>
         <img class="slot-art" alt="" src="${art(m, t.shiny)}">
       </a>
-      <span class="slot-meta">${m.region.name}${m.num != null ? ` · Nº ${pad(m.num)}` : ""}</span>
+      <span class="slot-meta">${m.region.name}${m.num != null ? ` · Nº&nbsp;${pad(m.num)}` : ""}</span>
       <span class="slot-name">${esc(m.name)}</span>
       <span class="slot-types">${m.types.map(typeChip).join("")}</span>
       <span class="slot-tools">
@@ -145,39 +145,54 @@ function sparkle(win) {
 const coverageEl = document.querySelector(".coverage-grid");
 
 function renderCoverage() {
-  coverageEl.innerHTML = TYPES.map((atk) => {
+  const groups = [["Watch out for", []], ["Even", []], ["Covered", []]];
+  for (const atk of TYPES) {
     const mults = team.map((t) => hit(atk, t.mon.types));
     const weak = mults.filter((m) => m > 1).length;
     const resist = mults.filter((m) => m < 1).length;
-    // A gap worth fixing: half the team weak to it and nothing to take it.
-    const flag = weak >= 3 && resist === 0 ? " is-gap" : weak === 0 && resist > 0 ? " is-safe" : "";
-    return `<div class="cov${flag}" style="--t: var(--type-${atk.toLowerCase()})">
+    // A gap worth fixing: someone is weak to it and nobody can take it.
+    const flag = weak > 0 && resist === 0 ? " is-gap" : weak === 0 && resist > 0 ? " is-safe" : "";
+    groups[weak > resist ? 0 : weak === resist ? 1 : 2][1].push(`<div class="cov${flag}" style="--t: var(--type-${atk.toLowerCase()})">
       ${typeIcon(atk)}<span class="cov-name">${atk}</span>
-      <span class="cov-n is-weak" title="${weak} weak">${weak ? `${weak} weak` : ""}</span>
-      <span class="cov-n is-resist" title="${resist} resist">${resist ? `${resist} resist` : ""}</span>
-    </div>`;
-  }).join("");
+      ${weak ? `<span class="cov-n is-weak">${weak} weak</span>` : ""}
+      ${resist ? `<span class="cov-n is-resist">${resist} resist</span>` : ""}
+    </div>`);
+  }
+  // Nobody picked yet: just the types, with nothing to sort them by.
+  coverageEl.innerHTML = groups.filter(([, cells]) => cells.length).map(([title, cells]) =>
+    `<div class="cov-group">${team.length ? `<h3>${title}</h3>` : ""}${cells.join("")}</div>`).join("");
 }
 
 // ---------------------------------------------------------------- picker
 
-const grid = document.querySelector(".picker-grid");
+const grid = document.querySelector(".picker-list");
 const search = document.querySelector(".search-input");
 let regionFilter = "";
 
-grid.innerHTML = [...mons.values()].map((m) => `
+const pickHTML = (m) => `
   <button type="button" class="pick" data-key="${m.key}" data-region="${m.region.key}"
     data-search="${esc(`${m.name} ${m.types.join(" ")}`.toLowerCase())}">
     <span class="pick-art"><img src="${art(m, false)}" alt="" loading="lazy"></span>
     <span class="pick-name">${esc(m.name)}</span>
-  </button>`).join("");
+  </button>`;
+grid.innerHTML = REGIONS.map((r) => {
+  const own = [...mons.values()].filter((m) => m.region === r);
+  const runs = groupFamilies(own, Object.fromEntries(own.map((m) => [m.id, m])));
+  return `<div class="picker-region" data-region="${r.key}"><h3>${r.name}</h3><div class="picker-grid">${
+    runs.map((run) => `<div class="pick-run">${run.map(pickHTML).join("")}</div>`).join("")}</div></div>`;
+}).join("");
+const picks = () => grid.querySelectorAll(".pick");
 // Art not drawn yet: leave it out of the picker.
 grid.querySelectorAll(".pick img").forEach((img) => { img.onerror = () => { img.closest(".pick").remove(); }; });
 
 function filter() {
   const q = search.value.trim().toLowerCase();
-  for (const b of grid.children) {
+  for (const b of picks()) {
     b.hidden = (regionFilter && b.dataset.region !== regionFilter) || (q && !b.dataset.search.includes(q));
+  }
+  // Families, then regions, with nothing left to show take no room.
+  for (const el of [...grid.querySelectorAll(".pick-run"), ...grid.children]) {
+    el.hidden = !el.querySelector(".pick:not([hidden])");
   }
 }
 search.addEventListener("input", filter);
@@ -191,7 +206,7 @@ document.querySelector(".picker [role=group]").addEventListener("click", (e) => 
 
 function markPicked() {
   const keys = new Set(team.map((t) => t.mon.key));
-  for (const b of grid.children) b.classList.toggle("is-picked", keys.has(b.dataset.key));
+  for (const b of picks()) b.classList.toggle("is-picked", keys.has(b.dataset.key));
 }
 
 grid.addEventListener("click", (e) => {
@@ -220,7 +235,7 @@ document.querySelector(".team-actions").addEventListener("click", async (e) => {
   const act = e.target.closest("[data-act]")?.dataset.act;
   if (act === "clear") { team = []; save(); renderSlots(); }
   if (act === "random") {
-    const pool = [...grid.querySelectorAll(".pick")].map((b) => mons.get(b.dataset.key)).filter((m) => !m.id.includes("mega"));
+    const pool = [...picks()].map((b) => mons.get(b.dataset.key)).filter((m) => !m.id.includes("mega"));
     team = pool.sort(() => Math.random() - 0.5).slice(0, SIZE).map((mon) => ({ mon, shiny: Math.random() < 0.08 }));
     save(); renderSlots();
   }
@@ -258,9 +273,9 @@ async function saveImage() {
   g.font = `700 60px ${v(root, "--head")}`;
   g.textBaseline = "alphabetic";
   g.fillText("My team", side, 96);
-  g.font = `600 13px ${v(root, "--sans")}`;
+  g.font = `600 15px ${v(root, "--sans")}`;
   g.fillStyle = v(root, "--gold");
-  g.letterSpacing = "4px";
+  g.letterSpacing = "2px";
   g.textAlign = "right";
   g.fillText("EMSH · FAN-MADE POKÉMON", W - side, 92);
   g.textAlign = "left";
@@ -297,8 +312,8 @@ async function saveImage() {
     if (t.shiny) star(g, wx + ww - 26, wy + 26, 11, v(st, "--gold"));
 
     g.fillStyle = v(st, "--muted");
-    g.font = `600 11px ${v(st, "--sans")}`;
-    g.letterSpacing = "2.5px";
+    g.font = `600 13px ${v(st, "--sans")}`;
+    g.letterSpacing = "1.2px";
     g.fillText(`${m.region.name}${m.num != null ? ` · Nº ${pad(m.num)}` : ""}${t.shiny ? " · Shiny" : ""}`.toUpperCase(), x + 18, y + 306);
     g.letterSpacing = "0px";
     g.fillStyle = v(st, "--ink");

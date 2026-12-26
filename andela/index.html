@@ -4,10 +4,6 @@
     <!-- Must be within the first 1024 bytes, so keep it first in <head>. -->
     <meta charset="UTF-8" />
 
-    <!-- Apply dark mode before first paint so a saved dark theme never flashes
-         light on load. Runs synchronously here (and on <body> below); the full
-         toggle wiring lives in darkMode.js. -->
-
     <!-- Fonts are self-hosted (see @font-face in styles.css + assets/fonts/),
          so there's no Google Fonts origin to preconnect to. Preload the primary
          latin files (DM Sans body, Syne headings) so they're ready before first
@@ -37,9 +33,8 @@
 
 
     <link
-      id="dynamic-favicon"
       rel="icon"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 100 100'><text y='.9em' font-size='90'>☀️</text></svg>'"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='22' y='22' width='56' height='56' fill='%23d8b95f' transform='rotate(45 50 50)'/></svg>"
     />
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -47,7 +42,7 @@
 
     <meta
       name="description"
-      content="A regional Pokédex of 29 original Pokémon from Andela — artwork, dex entries, base stats, abilities and evolution lines."
+      content="A regional Pokédex of 40 Pokémon from Andela, plus Mega Lokix, Xeno Tyranitar and Xeno Scizor. Inspired by Chile, with artwork, dex entries, base stats, abilities and evolution lines."
     />
     <link rel="canonical" href="https://emsheshan.github.io/Emsh/andela/" />
 
@@ -61,7 +56,7 @@
     <meta property="og:title" content="Andela Pokédex" />
     <meta
       property="og:description"
-      content="A regional Pokédex of 29 original Pokémon from Andela — artwork, dex entries, base stats, abilities and evolution lines."
+      content="A regional Pokédex of 40 Pokémon from Andela, plus Mega Lokix, Xeno Tyranitar and Xeno Scizor. Inspired by Chile, with artwork, dex entries, base stats, abilities and evolution lines."
     />
     <meta
       property="og:image"
@@ -74,16 +69,12 @@
     <meta name="twitter:title" content="Andela Pokédex" />
     <meta
       name="twitter:description"
-      content="A regional Pokédex of 29 original Pokémon from Andela — artwork, dex entries, base stats, abilities and evolution lines."
+      content="A regional Pokédex of 40 Pokémon from Andela, plus Mega Lokix, Xeno Tyranitar and Xeno Scizor. Inspired by Chile, with artwork, dex entries, base stats, abilities and evolution lines."
     />
     <meta
       name="twitter:image"
       content="https://emsheshan.github.io/Andela/sharablePokemonArt/dynastag-1-art.png"
     />
-
-    <!-- Both are ~500 bytes; preloading both unconditionally avoids a mismatch
-         with the site's manual (localStorage-based) dark mode toggle, which
-         prefers-color-scheme can't detect. -->
 
     <!-- LCP image: the first Pokédex tile (Synthecyte) is the largest element
          above the fold. The grid is rendered by a deferred module script, so
@@ -121,7 +112,7 @@
       <div class="hero-stage" aria-hidden="true"></div>
       <a class="hero-caption" href="#"><span class="hero-caption-num"></span><span class="hero-caption-name"></span><span class="hero-caption-env"></span></a>
       <div class="hero-title">
-        <p class="hero-sub">A field guide<br />to the Pokémon of</p>
+        <p class="hero-sub">A field guide <br />to the Pokémon of</p>
         <p class="hero-word" aria-hidden="true">Andela<span class="hero-spark"></span></p>
       </div>
       <a class="hero-scroll" href="#encyclopedia">Explore the region</a>
@@ -138,6 +129,7 @@
         <header class="section-head">
           <p class="eyebrow">Regional Pokédex</p>
           <h1 class="section-title">The Pokémon</h1>
+          <p class="section-note">Inspired by Chile</p>
         </header>
 
         <div class="search-filter-bar open">

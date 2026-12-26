@@ -8,10 +8,6 @@
 import { loadDex } from "./pokeData.js";
 import { region } from "./region.js";
 
-// This page has no light/dark toggle; drop the class the old site may have set.
-document.documentElement.classList.remove("dark-mode");
-document.addEventListener("DOMContentLoaded", () => document.body.classList.remove("dark-mode"));
-
 const pad = (n) => String(n).padStart(3, "0");
 // url()s inside CSS variables resolve against the stylesheet that uses them
 // (shared/), not this page -- so hand them absolute URLs.
@@ -178,5 +174,5 @@ for (const grid of ["pokedex", "megadex"].map((id) => document.getElementById(id
   grid.querySelectorAll("a.pokemon").forEach(decorate);
   new MutationObserver((muts) =>
     muts.forEach((m) => m.addedNodes.forEach((n) => n.matches?.("a.pokemon") && decorate(n))),
-  ).observe(grid, { childList: true });
+  ).observe(grid, { childList: true, subtree: true });   // tiles sit inside their family's run
 }

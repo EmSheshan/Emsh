@@ -40,9 +40,9 @@
 .band-back {
   margin-right: auto;
   margin-left: clamp(16px, 3vw, 40px);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--cream);
   text-decoration: none;
@@ -66,9 +66,9 @@
   display: inline-flex;
   flex-direction: column;
   gap: 0.55rem;
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.26em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--cream);
   text-decoration: none;
@@ -81,10 +81,10 @@
   width: 1px;
 }
 .band-step .hero-link-rule {
-  width: 7rem;
+  min-width: 7rem;
 }
-.band-step:hover .hero-link-rule {
-  width: 8.5rem;
+.band-step--prev .hero-link-rule {
+  transform-origin: left;
 }
 .band-step--prev .hero-link-rule::after {
   right: auto;
@@ -99,11 +99,14 @@
   position: absolute;
   left: var(--split);
   right: calc(var(--frame) + var(--gutter));
-  bottom: calc(var(--name-bottom) + var(--name-size) * 0.86 + 18px);
+  bottom: calc(var(--name-bottom) + var(--name-size) * 0.86 + 12px);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
+  gap: 6px;
+}
+.band-title .form-tabs {
+  margin-top: 8px;
 }
 .band-meta {
   display: flex;
@@ -112,9 +115,9 @@
   margin: 0;
 }
 .band-num {
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.15em;
   color: var(--cream);           /* the region's accent can be hard to read on a photo */
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
 }
@@ -170,7 +173,7 @@
   gap: 6px;
   padding: 4px 11px 4px 5px;
   border-radius: 99px;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--ink);
   background: color-mix(in oklab, var(--t) 70%, white);
@@ -198,8 +201,8 @@
   padding: 6px 14px;
   background: none;
   color: var(--cream);
-  font: 600 0.68rem var(--sans);
-  letter-spacing: 0.2em;
+  font: 600 0.8rem var(--sans);
+  letter-spacing: 0.10em;
   text-transform: uppercase;
   cursor: pointer;
   transition: color 0.25s ease;
@@ -247,15 +250,15 @@
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   color: var(--cream);
-  font: 600 0.66rem var(--sans);
-  letter-spacing: 0.24em;
+  font: 600 0.8rem var(--sans);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
 }
 .team-count {
   padding-inline: 12px;
   text-decoration: none;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
 }
 .team-count:hover,
@@ -423,13 +426,14 @@
     "about  stats"
     "notes  stats"
     "family family";
-  gap: 34px clamp(28px, 4vw, 56px);
+  gap: 0 clamp(28px, 4vw, 64px);
   align-items: start;
 }
 .about { grid-area: about; }
 .stats { grid-area: stats; }
-.notes { grid-area: notes; }
-.family { grid-area: family; min-width: 0; }
+/* About and Field notes are one read; the Family is a separate thing. */
+.notes { grid-area: notes; margin-top: 30px; }
+.family { grid-area: family; min-width: 0; margin-top: 64px; }
 
 /* Section labels: tracked small caps over a hairline, not big titles. */
 .entry-label {
@@ -437,9 +441,9 @@
   padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
   font-family: var(--sans);
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--ink);
 }
@@ -454,15 +458,22 @@
   margin-bottom: 0;
 }
 
-/* Field notes: a tight two-column list. */
+/* Field notes, in three groups: the measurements in one line, then the
+   abilities, then the signature move. A rule opens each group after the first. */
+.note-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 34px;
+}
+.note-group {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
 .notes-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 24px;
-}
-.note {
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
+  gap: 14px 28px;
 }
 .note h3 {
   position: static;
@@ -504,9 +515,9 @@
 }
 .note-tag {
   margin-left: 8px;
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.10em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -519,9 +530,6 @@
   background: var(--gold);
   transform: rotate(45deg) translateY(-2px);
 }
-.note--wide {
-  grid-column: 1 / -1;
-}
 .move-name {
   font-size: 1.08rem !important;
   font-weight: 600;
@@ -532,9 +540,9 @@
 }
 .move-stats {
   margin: 2px 0 4px !important;
-  font-size: 0.66rem !important;
+  font-size: 0.8rem !important;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -544,7 +552,7 @@
   align-items: baseline;
   justify-content: space-between;
   border-bottom: 1px solid var(--line);
-  margin-bottom: 4px;
+  margin-bottom: 12px;
 }
 .stats-head .entry-label {
   border: 0;
@@ -552,15 +560,16 @@
 }
 .stats-total {
   margin: 0;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.26em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .stats-total span {
   font-family: var(--serif);
   font-size: 2rem;
+  line-height: 0;               /* keeps the rule level with About's */
   letter-spacing: 0;
   color: var(--ink);
   margin-right: 6px;
@@ -570,13 +579,20 @@
   grid-template-columns: 6.2rem 2.6rem minmax(0, 1fr);
   align-items: center;
   gap: 12px;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 4px 0;
+}
+/* Paired as the games pair them: HP, the physical two, the special two, Speed. */
+.stat:nth-child(2),
+.stat:nth-child(4),
+.stat:nth-child(6) {
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
 }
 .stat-label {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.10em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -587,7 +603,7 @@
   font-variant-numeric: tabular-nums;
 }
 .stat-track {
-  height: 6px;
+  height: 8px;
   border-radius: 99px;
   background: var(--mist);
   overflow: hidden;
@@ -685,10 +701,10 @@
   left: 0;
   right: 0;
   bottom: calc(100% - 14px);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.25;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.09em;
   text-align: center;
   text-transform: uppercase;
   white-space: normal;
@@ -698,7 +714,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  width: 128px;
+  width: 148px;
   color: var(--ink);
   text-decoration: none;
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
@@ -756,9 +772,9 @@ a.fam-node:hover {
   gap: 2px;
 }
 .fam-num {
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -845,7 +861,7 @@ a.fam-node:hover {
 }
 @media (max-width: 640px) {
   .mini-nav {
-    font-size: 0.74rem;
+    font-size: 0.8rem;
   }
   .mini-name {
     display: none;                 /* just the numbers on phones */
@@ -865,7 +881,10 @@ a.fam-node:hover {
 @media (max-width: 900px) {
   .entry {
     grid-template-columns: minmax(0, 1fr);   /* nothing inside may widen the card */
-    grid-template-areas: "about" "stats" "notes" "family";
+    grid-template-areas: "about" "notes" "stats" "family";
+  }
+  .stats {
+    margin-top: 64px;
   }
 }
 
@@ -877,7 +896,7 @@ a.fam-node:hover {
     display: none;
   }
   .band-step .hero-link-rule {
-    width: 3.5rem;
+    min-width: 3.5rem;
   }
   .band-step-name {
     display: none;                 /* just the number on phones */
@@ -924,6 +943,10 @@ a.fam-node:hover {
   }
   .notes-grid {
     grid-template-columns: 1fr;
+  }
+  .note-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .stat {
     grid-template-columns: 5.5rem 2.4rem minmax(0, 1fr);
