@@ -57,7 +57,7 @@ const HABITATS = {
   "ice-cave": { specks: "frost" },
   // underground
   "cave": { specks: "grit" },
-  "murky-swamp": { specks: "spores" },
+  "murk": { specks: "spores" },
   "cavern": { specks: "grit" },
   "crystal-cave": { specks: "grit" },
   "green-cave": { specks: "grit" },
