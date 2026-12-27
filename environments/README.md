@@ -87,7 +87,7 @@ None: every line has a photo.
 | `ruined-house` | ruined house with snow | Filch |
 | `sea-cave` | sea cave arch | Krabuto, Krabutops |
 | `sea-lion-beach` |  | Sealor (A), Enseal (A), Brigantide (A) |
-| `shallows` | murky shallows with fish | Phalankton |
+| `murk` | murky swamp and cave water | Phalankton |
 | `shore-temple` | stone shore temple | Xerasige |
 | `snow` |  | Balite, Baleet, Balaast |
 | `snowy-shore` | snowy pebble shore | Cryocone, Cryoconda |
