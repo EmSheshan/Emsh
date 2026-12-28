@@ -51,7 +51,7 @@ await Promise.all(REGIONS.map(async (r) => {
     const file = index[p.id];
     mons.set(`${r.key}.${p.id}`, {
       key: `${r.key}.${p.id}`, region: r, id: p.id, name: p.name, num: p.num, types: p.types,
-      speciesId: p.speciesId, prevo: p.prevo,
+      speciesId: p.speciesId, prevo: p.prevo, group: p.group,
       photo: file ? (file.startsWith("painted-") ? `${r.key}/data/backdrops/${file}` : `${r.key}/data/scenes/${file}`) : null,
     });
   }

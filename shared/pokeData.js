@@ -37,6 +37,9 @@
 //   background    the photo shown behind it: environments/<background>.jpg.
 //                 Blank (or no such photo yet) means no photo, just the
 //                 region's plain colour.
+//   group         optional: the same word on neighbouring rows that belong
+//                 together without evolving into each other (a legendary trio),
+//                 so their tiles stand together like a family's
 //
 // Evolution trees may reference canon Pokémon (e.g. Amistaphore evolves from the
 // canon Shiinotic). Those live in data/canondex.csv — same columns, but they get
@@ -151,6 +154,7 @@ function parseRow(row) {
     // environments/forest.jpg). See tools/build-backdrops.mjs.
     environment: row.environment || null,   // habitat, as written in the field notes
     background: row.background || null,     // photo: environments/<background>.jpg
+    group: row.group || null,               // legendary trio or quartet it belongs to
   };
 }
 
@@ -220,8 +224,9 @@ async function fetchDexOptional(url, opts) {
 }
 
 /**
- * Split a list of Pokémon into runs of the same evolution family, so a page can
- * set a family close together and leave more room around it. The list's order is
+ * Split a list of Pokémon into runs of the same evolution family, or the same
+ * `group` (a legendary trio), so a page can set them close together and leave
+ * more room around them. The list's order is
  * kept: relatives listed far apart stay in separate runs.
  * @param {Array<Object>} list
  * @param {Object<string, Object>} dex - the entries the list came from, by id
@@ -231,7 +236,7 @@ export function groupFamilies(list, dex) {
   const rootOf = (p) => {
     let cur = dex[p.speciesId] ?? p;
     for (let i = 0; i < 6 && dex[cur.prevo]; i++) cur = dex[cur.prevo];
-    return cur.speciesId;
+    return cur.group ? `group:${cur.group}` : cur.speciesId;
   };
   const groups = [];
   let last;

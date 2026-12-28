@@ -752,11 +752,28 @@ body.field #megadex {
 .family-run:has(> .pokemon:not(.hidden) ~ .pokemon:not(.hidden) ~ .pokemon:not(.hidden)) {
   flex: 3 1 calc(3 * var(--tile) + 14px);
 }
+.family-run:has(> .pokemon:not(.hidden) ~ .pokemon:not(.hidden) ~ .pokemon:not(.hidden) ~ .pokemon:not(.hidden)) {
+  flex: 4 1 calc(4 * var(--tile) + 21px);
+}
 .family-run > .pokemon {
   flex: 1 1 var(--tile);
   width: auto;
   min-width: 0;
   max-width: 330px;       /* a lone search result doesn't stretch across the page */
+}
+/* No room for four in a row: two and two, not three and a leftover. */
+#pokedex,
+#megadex {
+  container-type: inline-size;
+}
+@container (max-width: 724px) {
+  .family-run:has(> .pokemon:not(.hidden) ~ .pokemon:not(.hidden) ~ .pokemon:not(.hidden) ~ .pokemon:not(.hidden)) {
+    --tile: calc(50% - 4px);
+    flex: 1 1 100%;
+  }
+  .family-run:has(> .pokemon:not(.hidden) ~ .pokemon:not(.hidden) ~ .pokemon:not(.hidden) ~ .pokemon:not(.hidden)) > .pokemon {
+    max-width: none;
+  }
 }
 
 body.field .pokemon {
@@ -988,7 +1005,8 @@ html[data-region] body.field .footer::before {
   /* Two to a row; the last of three takes a row of its own. */
   .family-run,
   .family-run:has(> .pokemon:not(.hidden) ~ .pokemon:not(.hidden)),
-  .family-run:has(> .pokemon:not(.hidden) ~ .pokemon:not(.hidden) ~ .pokemon:not(.hidden)) {
+  .family-run:has(> .pokemon:not(.hidden) ~ .pokemon:not(.hidden) ~ .pokemon:not(.hidden)),
+  .family-run:has(> .pokemon:not(.hidden) ~ .pokemon:not(.hidden) ~ .pokemon:not(.hidden) ~ .pokemon:not(.hidden)) {
     --tile: calc(50% - 4px);
     flex: 1 1 100%;
     gap: 14px 6px;

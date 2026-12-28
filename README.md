@@ -42,7 +42,9 @@ tools/                        art, backdrop and scene scripts
 3. Build its backgrounds: `npm install` once, then `node tools/build-backdrops.mjs <region>`
    and `python3 tools/build-scenes.py <region>`. They use the photo
    `environments/<background>.jpg`; with no photo the page shows its plain colour.
-4. Update the number in the description tags of `<region>/index.html` and
+4. Pokémon that belong together without evolving into each other (a legendary
+   trio) get the same word in the `group` column, on rows next to each other.
+5. Update the number in the description tags of `<region>/index.html` and
    `cardPage.html` (what people see when the link is shared). The counts on the
    pages themselves update on their own.
 
