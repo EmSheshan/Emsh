@@ -582,15 +582,7 @@
   grid-template-columns: 6.2rem 2.6rem minmax(0, 1fr);
   align-items: center;
   gap: 12px;
-  padding: 4px 0;
-}
-/* Paired as the games pair them: HP, the physical two, the special two, Speed. */
-.stat:nth-child(2),
-.stat:nth-child(4),
-.stat:nth-child(6) {
-  margin-top: 10px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
+  padding: 9px 0;                /* the same space between all six */
 }
 .stat-label {
   font-size: 0.8rem;
