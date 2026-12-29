@@ -17,6 +17,7 @@
   --font: "Syne", "DM Sans", sans-serif;
   --w: 700;
   --fs: 1;
+  --stripes: repeating-linear-gradient(115deg, transparent 0 26px, rgba(224, 165, 46, 0.34) 26px 27.5px);
 }
 
 /* ---------------------------------------------------------------- the shelf */
