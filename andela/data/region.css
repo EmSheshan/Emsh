@@ -37,6 +37,19 @@ html[data-region="andela"] body,
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='a' width='80' height='80' patternTransform='scale(2)' patternUnits='userSpaceOnUse'%3E%3Crect width='100%25' height='100%25' fill='%23f7f7f2'/%3E%3Cpath fill='none' stroke='%23eef0e8' stroke-linecap='square' d='M50 50H30v10H20m30-10v10h10V50h10V30H60V20H50v10H30V20H20v10H10v20h10v10m60 20H50V70h10V60h10v10h10M20 60v10h10v10M0 70h10V60h10M50 0v10h10v10h10V10h10M0 10h10v10h10V10h10V0M0 40V0h40m40 40H0v40h40V0h40v80H40'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='800%25' height='800%25' fill='url(%23a)'/%3E%3C/svg%3E");
   /* Andela's mark: one cross from that band. */
   --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1h1v1h1v1H4v1H3v1H2V4H1V3H0V2h1V1h1zM2 2v1h1V2z' fill-rule='evenodd'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+
+  /* The game-style pages (shared/game.css). */
+  --bg: #f5f3e4;  --soft: #e2e4cf;  --mid: #2f6a4b;  --deep: #1b3324;  --on: #f7f4e6;
+  --pop: #e0a52e;                  /* temple gold: rules, panels, markers */
+  --pop-ink: #2a2008;              /* text on it */
+  --num: #8a6110;                  /* gold dark enough to read on the page */
+  --total: #f0bd4c;                /* gold on the deep green */
+  --font: "Syne", "DM Sans", sans-serif;  --w: 700;  --fs: 1;
+  --stripes: repeating-linear-gradient(115deg, transparent 0 26px, rgba(224, 165, 46, 0.34) 26px 27.5px);
+  --pap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 80 80'%3E%3Cpath fill='none' stroke='%231b3324' stroke-opacity='0.0175' stroke-width='3' stroke-linecap='square' d='M50 50H30v10H20m30-10v10h10V50h10V30H60V20H50v10H30V20H20v10H10v20h10v10m60 20H50V70h10V60h10v10h10M20 60v10h10v10M0 70h10V60h10M50 0v10h10v10h10V10h10M0 10h10v10h10V10h10V0M0 40V0h40m40 40H0v40h40V0h40v80H40'/%3E%3C/svg%3E");     /* the page pattern, barely there */
+  --seal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='47'/%3E%3Cpath transform='rotate(0 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(15 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(30 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(45 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(60 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(75 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(90 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(105 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(120 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(135 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(150 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(165 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(180 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(195 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(210 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(225 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(240 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(255 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(270 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(285 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(300 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(315 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(330 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3Cpath transform='rotate(345 50 50)' d='M46.600 0h6.800v1.500h1.700v3H44.900v-3h1.700z'/%3E%3C/svg%3E");
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0Q11.500 8.500 20 10 11.500 11.500 10 20 8.500 11.500 0 10 8.500 8.500 10 0z'/%3E%3C/svg%3E");
+  --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1h1v1h1v1H4v1H3v1H2V4H1V3H0V2h1V1h1zM2 2v1h1V2z' fill-rule='evenodd'/%3E%3C/svg%3E");
 }
 
 /* Syne is wide even at 700: the region's name is set smaller so the
@@ -80,4 +93,24 @@ html[data-region="andela"] body,
   margin-inline: auto;
   overflow: hidden;
   background: var(--gold);
+}
+
+/* The stepped corners of Andela's panels, labels and pictures (--s: one step). */
+[data-region="andela"] .cut {
+  clip-path: polygon(0px calc(var(--s) * 3), calc(var(--s) * 1) calc(var(--s) * 3), calc(var(--s) * 1) calc(var(--s) * 2), calc(var(--s) * 2) calc(var(--s) * 2), calc(var(--s) * 2) calc(var(--s) * 1), calc(var(--s) * 3) calc(var(--s) * 1), calc(var(--s) * 3) 0px, calc(100% - var(--s) * 3) 0px, calc(100% - var(--s) * 3) calc(var(--s) * 1), calc(100% - var(--s) * 2) calc(var(--s) * 1), calc(100% - var(--s) * 2) calc(var(--s) * 2), calc(100% - var(--s) * 1) calc(var(--s) * 2), calc(100% - var(--s) * 1) calc(var(--s) * 3), 100% calc(var(--s) * 3), 100% calc(100% - var(--s) * 3), calc(100% - var(--s) * 1) calc(100% - var(--s) * 3), calc(100% - var(--s) * 1) calc(100% - var(--s) * 2), calc(100% - var(--s) * 2) calc(100% - var(--s) * 2), calc(100% - var(--s) * 2) calc(100% - var(--s) * 1), calc(100% - var(--s) * 3) calc(100% - var(--s) * 1), calc(100% - var(--s) * 3) 100%, calc(var(--s) * 3) 100%, calc(var(--s) * 3) calc(100% - var(--s) * 1), calc(var(--s) * 2) calc(100% - var(--s) * 1), calc(var(--s) * 2) calc(100% - var(--s) * 2), calc(var(--s) * 1) calc(100% - var(--s) * 2), calc(var(--s) * 1) calc(100% - var(--s) * 3), 0px calc(100% - var(--s) * 3));
+}
+
+/* The banner: the name in deep green against a pale sky. */
+[data-region="andela"] .banner {
+  --banner-ink: var(--deep);
+  --lean: -50deg;
+}
+[data-region="andela"] .type {
+  clip-path: polygon(0 0, 100% 0, 100% 62%, calc(100% - 6px) 62%, calc(100% - 6px) 82%, calc(100% - 12px) 82%, calc(100% - 12px) 100%, 0 100%);
+}
+[data-region="andela"] .scene {
+  background-image: url(../../environments/painted/banner-andela.webp);
+}
+[data-region="andela"] .scene--front {
+  background-image: url(../../environments/painted/banner-andela-front.webp);
 }

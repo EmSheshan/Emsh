@@ -1,0 +1,1299 @@
+/* game.css — the look of every dex: the pinstriped bar, the painted habitats,
+ * the Pokédex grid (<region>/index.html) and the Pokémon page (cardPage.html).
+ * Both regions share these rules; their colours, faces, patterns and corner
+ * shapes are tokens in <region>/data/region.css. A third region needs only
+ * its own region.css.
+ */
+
+:root {
+  color-scheme: light;
+  --type-normal: #cdc9c4;
+  --type-grass: #83c18b;
+  --type-fire: #ed8163;
+  --type-water: #7acde5;
+  --type-electric: #ede263;
+  --type-ice: #9bded5;
+  --type-fighting: #d59d9b;
+  --type-poison: #bc8dc4;
+  --type-ground: #ddbd8b;
+  --type-flying: #acc5ee;
+  --type-psychic: #f591ac;
+  --type-bug: #bcd15a;
+  --type-rock: #cd956b;
+  --type-ghost: #a4a9dd;
+  --type-dragon: #7ab1e5;
+  --type-dark: #a4a9ac;
+  --type-steel: #acc1bc;
+  --type-fairy: #f5b5ee;
+  --hp: #ee6257;
+  --atk: #f0944c;
+  --def: #f2c744;
+  --spa: #6ea6ee;
+  --spd: #72c777;
+  --spe: #f088ae;
+  --sans: "DM Sans", system-ui, sans-serif;
+  --bar: 60px;
+  --pad: clamp(16px, 2.6vw, 44px);
+  --s: 7px;                     /* one step of a cut corner */
+}
+@view-transition {
+  navigation: auto;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  font-size: clamp(16px, 1.04vw, 22px);   /* type grows with big screens */
+  overflow-x: clip;
+  scrollbar-color: var(--mid) var(--bg);
+}
+body {
+  margin: 0;
+  background: var(--pap) var(--bg);
+  color: var(--ink);
+  font: 400 1.0625rem/1.5 var(--sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p {
+  margin: 0;
+}
+h1, h2, h3, .name {
+  font-family: var(--font);
+  font-weight: var(--w);
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button, input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+a, button {
+  touch-action: manipulation;
+}
+img {
+  display: block;
+}
+[hidden], .hidden {
+  display: none !important;
+}
+:focus-visible {
+  outline: 3px solid var(--pop);
+  outline-offset: 3px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.skip-link {
+  position: absolute;
+  z-index: 60;
+  left: 12px;
+  top: -60px;
+  padding: 10px 16px;
+  background: var(--pop);
+  color: var(--pop-ink);
+}
+.skip-link:focus-visible {
+  top: 8px;
+}
+/* The region's sign: a stepped cross in Andela, a diamond in Lacadia. */
+.sign {
+  display: inline-block;
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+  background: var(--pop);
+  -webkit-mask: var(--sign) center / contain no-repeat;
+  mask: var(--sign) center / contain no-repeat;
+}
+
+/* ---------------------------------------------------------------- bar */
+
+.bar {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.6vw, 40px);
+  height: var(--bar);
+  padding: 0 var(--pad);
+  background: var(--stripes) var(--deep);
+  border-bottom: 4px solid var(--pop);
+  color: var(--on);
+  font-weight: 500;
+}
+/* Lacadia weaves its diamonds into the bar instead of pinstripes. */
+[data-region="lacadia"] .bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--pop);
+  opacity: 0.16;
+  -webkit-mask: var(--sign) 0 0 / 28px;
+  mask: var(--sign) 0 0 / 28px;
+}
+.bar .logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: 700 1.4rem/1 "Syne", sans-serif;
+}
+.bar nav {
+  display: flex;
+  gap: clamp(16px, 2.4vw, 36px);
+  margin-left: auto;
+}
+.bar nav a,
+.switch summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.bar nav a[aria-current] {
+  color: var(--total);
+}
+.bar nav a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--pop);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 7px;
+}
+.switch {
+  position: relative;
+}
+.switch summary {
+  cursor: pointer;
+  list-style: none;
+}
+.switch summary::-webkit-details-marker {
+  display: none;
+}
+.switch summary::after {
+  content: "";
+  margin-top: 5px;
+  border: 5px solid transparent;
+  border-top-color: var(--pop);
+}
+.switch div {
+  position: absolute;
+  left: -14px;
+  top: calc(var(--bar) - 9px);
+  display: grid;
+  min-width: 160px;
+  background: var(--deep);
+  border: solid var(--pop);
+  border-width: 0 3px 3px;
+}
+.switch div a {
+  padding: 11px 14px;
+}
+.switch div a:hover,
+.switch div a[aria-current] {
+  background: var(--pop);
+  color: var(--pop-ink);
+}
+
+/* ---------------------------------------------------------------- pieces */
+
+.type {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 18px 0 8px;
+  --s: 3px;
+  background: var(--c);
+  color: #211b14;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.type-icon {
+  width: 21px;
+  height: 21px;
+}
+.pill {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 15px;
+  border-radius: 19px;
+  background: var(--deep);
+  color: var(--on);
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1;
+  pointer-events: auto;
+}
+a.pill:hover,
+button.pill:hover {
+  background: var(--pop);
+  color: var(--pop-ink);
+}
+.star {
+  width: 17px;
+  height: 17px;
+  background: var(--pop);
+  -webkit-mask: var(--star) center / contain no-repeat;
+  mask: var(--star) center / contain no-repeat;
+}
+.pill:hover .star,
+.pill[aria-pressed="true"] .star {
+  background: currentColor;
+}
+.pill[aria-pressed="true"] {
+  background: var(--pop);
+  color: var(--pop-ink);
+}
+/* A Pokémon's circle: its two type colours, split. */
+.disc {
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+  background: linear-gradient(115deg, var(--c) 50%, var(--c2, var(--c)) 50.2%);
+}
+
+/* ---------------------------------------------------------------- habitat */
+
+/* The stage holds one slide per shown Pokémon: its painted habitat, the pale
+   shape behind it, the shadow it stands on, and its art. field-card.js adds a
+   slide and cross-fades it in. */
+.hero-stage,
+.hero-slide,
+.hero-photo {
+  position: absolute;
+  inset: 0;
+}
+.hero-stage {
+  overflow: hidden;
+  background: var(--soft);
+}
+.hero-slide {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.hero-slide.is-active {
+  opacity: 1;
+}
+.hero-photo {
+  background: var(--hero-photo, none) 50% 62% / cover no-repeat;
+  transition: opacity 0.25s ease;
+}
+.halo,
+.ground {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.halo {
+  top: 50%;
+  height: 88%;
+  aspect-ratio: 1;
+  background: var(--bg);
+  opacity: 0.66;
+  -webkit-mask: var(--seal) center / 100% 100% no-repeat;
+  mask: var(--seal) center / 100% 100% no-repeat;
+}
+.ground {
+  top: 92%;
+  width: 44%;
+  height: 7%;
+  border-radius: 50%;
+  background: rgba(22, 32, 18, 0.42);
+  filter: blur(6px);
+}
+.hero-mon {
+  position: absolute;
+  left: 7%;
+  top: 4%;
+  width: 86%;
+  height: 90%;
+  object-fit: contain;
+  object-position: center bottom;
+  opacity: 0;
+  scale: 0.94;
+  transition: opacity 0.25s ease, scale 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.hero-slide.is-active .hero-mon {
+  opacity: 1;
+  scale: 1;
+}
+.hero-slide.is-swapping .hero-mon,
+.hero-slide.is-swapping-photo .hero-photo,
+.hero-slide.is-swapping-photo :is(.hero-particles, .hero-beams, .hero-haze) {
+  opacity: 0 !important;
+  transition: opacity 0.16s ease !important;
+}
+.shiny-star {
+  position: absolute;
+  z-index: 5;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  background: #fff3b8;
+  -webkit-mask: var(--star) center / contain no-repeat;
+  mask: var(--star) center / contain no-repeat;
+  pointer-events: none;
+  animation: shiny-star 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.shiny-star:nth-of-type(odd) {
+  background: var(--pop);
+}
+@keyframes shiny-star {
+  0% { transform: scale(0) rotate(0deg); opacity: 0; }
+  35% { transform: scale(1.15) rotate(45deg); opacity: 1; }
+  100% { transform: scale(0.2) rotate(110deg); opacity: 0; }
+}
+
+/* Pollen, sparks, snow: a few faint specks over the photo, behind the Pokémon
+   and the text (particles.js). */
+.hero-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: particles-in 2s ease both;
+}
+@keyframes particles-in {
+  from { opacity: 0; }
+}
+/* Haze: two wide, very faint banks low in the picture, sliding slowly past
+   each other. Painted once; only their position animates. */
+.hero-haze {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: particles-in 2s ease both;
+}
+.hero-haze i {
+  position: absolute;
+  left: -40%;
+  width: 180%;
+  bottom: -12%;
+  height: 62%;
+  opacity: 0.17;
+  background:
+    radial-gradient(38% 46% at 30% 62%, rgb(var(--haze)), rgba(var(--haze), 0.45) 45%, rgba(var(--haze), 0) 100%),
+    radial-gradient(30% 34% at 72% 48%, rgba(var(--haze), 0.8), rgba(var(--haze), 0.3) 50%, rgba(var(--haze), 0) 100%);
+  animation: haze-drift 46s ease-in-out infinite alternate;
+}
+.hero-haze i + i {
+  bottom: 6%;
+  opacity: 0.11;
+  scale: -1 0.8;
+  animation-duration: 64s;
+  animation-direction: alternate-reverse;
+}
+@keyframes haze-drift {
+  from { transform: translateX(-16%); }
+  to { transform: translateX(16%); }
+}
+
+/* Sunbeams: soft wedges of light (drawn by particles.js), fading out on
+   their way down. Only opacity animates, so they are painted once. */
+.hero-beams,
+.hero-beams i {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hero-beams {
+  animation: particles-in 2s ease both;
+}
+.hero-beams i {
+  opacity: var(--glow);
+  -webkit-mask-image: linear-gradient(#000 0, rgba(0, 0, 0, 0.72) 30%, rgba(0, 0, 0, 0.3) 62%, transparent 92%);
+  mask-image: linear-gradient(#000 0, rgba(0, 0, 0, 0.72) 30%, rgba(0, 0, 0, 0.3) 62%, transparent 92%);
+  animation: beam-breathe 12s ease-in-out infinite alternate;
+}
+@keyframes beam-breathe {
+  from { opacity: calc(var(--glow) * 0.5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-haze,
+  .hero-haze i,
+  .hero-beams,
+  .hero-beams i {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Pokémon page */
+
+/* One designed spread: the habitat runs off the left edge, the stats off the
+   right, the field notes overlap the picture, and the family closes it. */
+.spread {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto auto 1fr auto;
+  column-gap: clamp(20px, 2.4vw, 44px);
+  padding: 0 var(--pad) 34px;
+}
+#cardContent {
+  display: contents;
+}
+#cardContent > * {
+  animation: arrive 0.3s ease both;
+}
+@keyframes arrive {
+  from { opacity: 0; }
+}
+.stage {
+  position: relative;
+  grid-area: 1 / 1 / 4 / 8;
+  min-height: clamp(400px, calc(100dvh - 272px), 860px);
+  margin-left: calc(var(--pad) * -1);
+  --s: 11px;
+}
+/* Flush with the bar and the page's edge: only its right corners are cut. */
+.stage .hero-stage {
+  left: -40px;
+  top: -40px;
+}
+.stage .hero-slide {
+  left: 40px;
+  top: 40px;
+}
+.stage .hero-photo {
+  left: -40px;
+  top: -40px;
+}
+.band-chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.pill--prev { left: var(--pad); top: 18px; }
+.pill--next { right: 44px; top: 18px; }
+.pill--shiny { right: 44px; bottom: 48px; }
+
+.who {
+  grid-column: 8 / 13;
+  padding-top: 20px;
+}
+.num {
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1.1;
+  color: var(--num);
+}
+.who h1 {
+  margin: 0 0 0 -0.03em;
+  overflow: visible;
+  font-size: clamp(2.8rem, 5.4vw, 6rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.kind {
+  font-style: italic;
+  font-size: 1.2rem;
+  line-height: 1.3;
+  color: var(--mid);
+}
+.who-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 11px;
+}
+.size {
+  margin-left: 8px;
+  color: var(--mid);
+}
+.form-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 6px;
+}
+.form-tabs button {
+  min-height: 40px;
+  font-weight: 700;
+  color: var(--mid);
+  border-bottom: 4px solid transparent;
+}
+.form-tabs button[aria-selected="true"] {
+  color: var(--ink);
+  border-color: var(--pop);
+}
+
+/* Base stats: a deep panel that runs off the page's right edge. */
+.stats {
+  position: relative;
+  z-index: 2;
+  grid-column: 8 / 13;
+  margin: 18px calc(var(--pad) * -1) 0 -44px;
+  padding: 14px var(--pad) 18px 44px;
+  color: var(--on);
+}
+.panel {
+  isolation: isolate;
+}
+.stats-bg {
+  position: absolute;
+  inset: 0 -40px 0 0;
+  z-index: -1;
+  --s: 8px;
+  background: var(--deep);
+}
+.stats-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.spread h2 {
+  font-size: calc(1.15rem * var(--fs));
+  line-height: 1.2;
+}
+.stats-total {
+  font-family: var(--font);
+  font-weight: var(--w);
+  font-size: calc(2.7rem * var(--fs));
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: var(--total);
+}
+.stat {
+  display: grid;
+  grid-template-columns: 4.7rem minmax(0, 1fr) 2.4rem;
+  align-items: center;
+  gap: 12px;
+  height: 1.68rem;
+}
+.stat b {
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.stat-track {
+  height: 13px;
+  background: rgba(255, 255, 255, 0.13);
+}
+.stat-fill {
+  display: block;
+  height: 100%;
+  width: var(--v);
+  transform-origin: left;
+  animation: grow 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes grow {
+  from { transform: scaleX(0); }
+}
+[data-region="lacadia"] :is(.stat-track, .stat-fill) {
+  border-radius: 7px;
+}
+
+/* Abilities and the signature move sit straight on the page. */
+.powers {
+  grid-column: 8 / 13;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 16px 0 6px;
+}
+.powers p,
+.notes p {
+  font-size: 1rem;
+  line-height: 1.42;
+}
+.powers h2 {
+  margin-bottom: 3px;
+}
+.powers p + p {
+  margin-top: 5px;
+}
+.powers b {
+  font-weight: 700;
+}
+.powers em {
+  font-style: normal;
+  color: var(--mid);
+}
+.orig {
+  width: 0.72em;
+  height: 0.72em;
+  margin-right: 6px;
+}
+.move-icons {
+  display: inline-flex;
+  gap: 4px;
+  margin: 0 2px 0 4px;
+  vertical-align: -4px;
+}
+.move-icons img {
+  width: 20px;
+  height: 20px;
+}
+
+/* Field notes: a gold plate laid over the foot of the picture. */
+.notes {
+  position: relative;
+  z-index: 3;
+  grid-area: 4 / 1 / 5 / 6;
+  align-self: start;
+  margin-top: -34px;
+  padding: 18px 26px 22px;
+  background: var(--pop);
+  color: var(--pop-ink);
+}
+.notes-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+.notes-head span {
+  font-weight: 700;
+  text-align: right;
+}
+.notes-head span::first-letter {
+  text-transform: uppercase;
+}
+.notes p + p {
+  margin-top: 7px;
+}
+
+/* The family: circles on one gold line. */
+.family {
+  grid-area: 4 / 6 / 5 / 13;
+  padding-top: 14px;
+}
+.fam-tree {
+  display: flex;
+  justify-content: safe center;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: 4px;
+}
+.fam-branch,
+.fam-step {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+}
+.fam-kids {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fam-node {
+  --d: clamp(96px, 9.4vw, 158px);
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  justify-items: center;
+  width: calc(var(--d) + 14px);
+  text-align: center;
+}
+.fam-art {
+  position: relative;
+  width: var(--d);
+  height: var(--d);
+}
+.fam-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.22s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.fam-node .disc {
+  inset: 9%;
+  opacity: 0.75;
+}
+.fam-node.is-current .disc {
+  opacity: 1;
+  box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--pop);
+}
+a.fam-node:hover img {
+  transform: translateY(-5px) scale(1.04);
+}
+.fam-name {
+  margin-top: 5px;
+  font-family: var(--font);
+  font-weight: var(--w);
+  font-size: calc(1rem * var(--fs));
+  line-height: 1.15;
+}
+/* Two ways to evolve: the line forks. */
+.fam-tree:has(.fam-kids > :nth-child(2)) .fam-node {
+  --d: clamp(74px, 6.6vw, 118px);
+}
+.fam-kids:has(> :nth-child(2)) {
+  position: relative;
+}
+.fam-kids:has(> :nth-child(2))::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: calc(25% - 17px);
+  bottom: calc(25% + 13px);
+  width: 4px;
+  background: var(--pop);
+}
+/* The line runs behind the circles, with the way to evolve written on it. */
+.fam-arrow {
+  position: relative;
+  flex: 1 1 auto;
+  width: clamp(70px, 8.4vw, 132px);
+  z-index: 2;
+  margin: 0 -14px;
+  padding: 0 20px;
+  translate: 0 -14px;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.15;
+}
+.fam-arrow::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  background: var(--pop);
+}
+.fam-method {
+  position: relative;
+  display: inline-block;
+  padding: 3px 9px;
+  background: var(--pop);
+  color: var(--pop-ink);
+  font-weight: 700;
+}
+.fam-note,
+.fam-formes {
+  align-self: center;
+  margin: 0 0 0 18px;
+  color: var(--mid);
+}
+.fam-formes {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: 1rem;
+}
+.fam-formes b {
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- dex page */
+
+/* A painted landscape. The region's name stands behind its skyline (the -front
+   picture is the same painting with the sky cut away) and two Pokémon stand in
+   the foreground with their shadows. */
+.banner {
+  position: relative;
+  height: clamp(300px, 34.4vw, 660px);
+  overflow: hidden;
+  isolation: isolate;
+}
+.scene {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 100%;
+  min-width: 100%;
+  aspect-ratio: 1920 / 660;
+  transform: translateX(-50%);
+  background: center / 100% 100% no-repeat;
+}
+.scene--front {
+  z-index: 2;
+}
+.banner h1 {
+  position: absolute;
+  z-index: 1;
+  left: 2.6%;
+  top: var(--banner-top, 9%);
+  font-size: calc(clamp(7rem, 10.6vw, 13rem) * var(--banner-fs, 1));
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  color: var(--banner-ink);
+}
+.banner-from {
+  position: absolute;
+  z-index: 3;
+  left: var(--pad);
+  bottom: 20px;
+  padding: 7px 20px 8px 14px;
+  --s: 3px;
+  background: var(--pop);
+  color: var(--pop-ink);
+  font-weight: 700;
+}
+.actor {
+  position: absolute;
+  z-index: 3;
+  bottom: var(--b);
+  left: var(--x);
+  height: var(--h);
+}
+.actor img {
+  position: relative;
+  height: 100%;
+  width: auto;
+}
+/* Its own shape, laid down on the ground away from the light. */
+.actor .shade {
+  position: absolute;
+  left: 0;
+  bottom: 1.5%;
+  filter: brightness(0) blur(5px);
+  opacity: var(--shade, 0.38);
+  transform-origin: 50% 100%;
+  transform: skewX(var(--lean, 52deg)) scaleY(0.3);
+}
+.actor::before {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -2.5%;
+  height: 8%;
+  border-radius: 50%;
+  background: rgba(20, 24, 12, 0.5);
+  filter: blur(6px);
+}
+
+.dex {
+  padding: 22px var(--pad) 56px;
+}
+.finder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.search-input {
+  width: min(100%, 290px);
+  height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-bottom: 4px solid var(--pop);
+  border-radius: 0;
+  background: var(--soft);
+}
+.search-input::placeholder {
+  color: var(--mid);
+  opacity: 1;
+}
+.count {
+  font-weight: 700;
+  color: var(--num);
+}
+.type-filter-container {
+  display: flex;
+  flex-wrap: wrap;
+}
+.type-filter-btn {
+  padding: 6px;
+  border-radius: 50%;
+}
+.type-filter-btn img {
+  width: 28px;
+  height: 28px;
+}
+.type-filter-btn.active {
+  background: var(--deep);
+}
+.type-filter-container:has(.active) .type-filter-btn:not(.active) img {
+  opacity: 0.45;
+}
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 64px 0 0;
+  font-size: calc(clamp(1.7rem, 3vw, 2.6rem) * var(--fs));
+  line-height: 1.1;
+}
+.section-title .sign {
+  width: 0.7em;
+  height: 0.7em;
+}
+.section-title::after {
+  content: "";
+  flex: 1;
+  height: 4px;
+  background: var(--pop);
+}
+
+/* No cards: a family is a cluster of circles standing close together, with
+   open page around it. */
+.dex-grid {
+  --gap: clamp(24px, 3vw, 54px);
+  --t: calc((100vw - var(--pad) * 2 - var(--gap) * 2 - 20px) / 7);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 34px var(--gap);
+  padding-top: 26px;
+}
+.family-run {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 26px 0;
+}
+.pokemon {
+  position: relative;
+  width: var(--t);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.35s ease var(--animation-delay, 0s), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) var(--animation-delay, 0s);
+}
+.pokemon.slide-in {
+  opacity: 1;
+  transform: none;
+}
+.pokemon-art {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+}
+.pokemon .disc {
+  transition: transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.pokemon-image {
+  position: absolute;
+  inset: 2%;
+  width: 96%;
+  height: 96%;
+  object-fit: contain;
+  transition: transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.pokemon-image.missing-art {
+  visibility: hidden;
+}
+.pokemon:hover .pokemon-image,
+.pokemon:focus-visible .pokemon-image {
+  transform: translateY(-5%) scale(1.05);
+}
+.pokemon:hover .disc {
+  transform: scale(1.06);
+}
+.dex-num {
+  flex: 1 0 100%;
+  line-height: 1.1;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--num);
+}
+.name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px 6px;
+  margin-top: 2px;
+}
+.name {
+  font-size: calc(1.05rem * var(--fs));
+  line-height: 1.15;
+}
+.types {
+  display: flex;
+  gap: 3px;
+}
+.type-image {
+  width: 20px;
+  height: 20px;
+}
+/* The box legendaries stand taller than everyone else. */
+.pokemon.is-legend {
+  width: calc(var(--t) * 1.55);
+}
+.pokemon.is-legend .name {
+  font-size: calc(1.4rem * var(--fs));
+}
+.no-results {
+  flex: 1 1 100%;
+  padding: 40px 0;
+  text-align: center;
+  color: var(--mid);
+}
+.no-results-mark {
+  display: none;
+}
+.no-results-title {
+  font-family: var(--font);
+  font-weight: var(--w);
+  font-size: 1.3rem;
+  color: var(--ink);
+}
+
+/* Every name, A to Z, folded away at the foot of the page. */
+.az {
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: 0 var(--pad) 34px;
+}
+.az summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-family: var(--font);
+  font-weight: var(--w);
+  font-size: calc(1.1rem * var(--fs));
+  cursor: pointer;
+  list-style: none;
+}
+.az summary::-webkit-details-marker {
+  display: none;
+}
+.az summary::after {
+  content: "";
+  margin-top: 6px;
+  border: 6px solid transparent;
+  border-top-color: var(--pop);
+}
+.az[open] summary::after {
+  margin-top: -6px;
+  rotate: 180deg;
+}
+.az-list {
+  columns: 170px;
+  column-gap: 28px;
+  padding-top: 8px;
+}
+.az-letter {
+  break-after: avoid;
+  margin-top: 14px;
+  font-family: var(--font);
+  font-weight: var(--w);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: var(--num);
+}
+.az-list a {
+  display: block;
+  padding: 4px 0;
+}
+.az-list a:hover,
+.az-list a[aria-current] {
+  color: var(--mid);
+  font-weight: 700;
+}
+.az-num {
+  margin-left: 0.5em;
+  color: var(--num);
+}
+
+.footer {
+  padding: 22px var(--pad) 28px;
+  background: var(--stripes) var(--deep);
+  border-top: 4px solid var(--pop);
+  color: var(--on);
+  font-size: 0.9rem;
+}
+.footer p {
+  max-width: 78ch;
+}
+
+.back-to-top {
+  position: fixed;
+  z-index: 25;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--pop);
+  color: var(--pop-ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.back-to-top svg {
+  width: 26px;
+}
+.back-to-top.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Previous and next follow along once the picture has scrolled away. */
+.mini-nav {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 0 var(--pad);
+  background: var(--deep);
+  border-bottom: 4px solid var(--pop);
+  color: var(--on);
+  white-space: nowrap;
+  transform: translateY(-110%);
+  visibility: hidden;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.25s;
+}
+.mini-nav.is-shown {
+  transform: none;
+  visibility: visible;
+}
+.mini-nav a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.mini-now {
+  font-family: var(--font);
+  font-weight: var(--w);
+}
+.mini-nav b {
+  color: var(--total);
+}
+.mini-step--prev::before { content: "\2190"; }
+.mini-step--next::after { content: "\2192"; }
+
+/* ---------------------------------------------------------------- short laptops */
+
+@media (min-width: 901px) and (max-height: 800px) {
+  .who { padding-top: 13px; }
+  .who h1 { font-size: clamp(2.6rem, 4.5vw, 4.4rem); }
+  .stat { height: 23px; }
+  .stats { margin-top: 13px; padding-block: 10px 12px; }
+  .stats-total { font-size: calc(2.3rem * var(--fs)); }
+  .powers { gap: 9px; padding-top: 11px; }
+  .powers p, .notes p { font-size: 0.97rem; line-height: 1.36; }
+  .stat-track { height: 11px; }
+}
+
+/* ---------------------------------------------------------------- upright phones and tablets */
+
+@media (max-width: 900px) and (orientation: portrait), (max-width: 640px) {
+  :root { --bar: 54px; }
+  .bar { gap: clamp(9px, 3.6vw, 24px); font-size: clamp(0.92rem, 4vw, 1.0625rem); }
+  .bar nav { gap: clamp(10px, 3.6vw, 24px); }
+  .bar .logo { font-size: 1.25rem; }
+  .spread { display: block; padding-bottom: 24px; }
+  .stage {
+    height: min(96vw, 58dvh);
+    min-height: 0;
+    margin-inline: calc(var(--pad) * -1);
+  }
+  .stage .hero-stage { right: -40px; }
+  .stage .hero-slide { right: 40px; }
+  .stage .hero-photo { right: -40px; }
+  .pill--prev { left: 12px; top: 12px; }
+  .pill--next { right: 12px; top: 12px; }
+  .pill--shiny { right: 12px; bottom: 14px; }
+  .who { padding-top: 16px; }
+  .who h1 { font-size: 15.5vw; }
+  .stats { margin: 20px calc(var(--pad) * -1) 0; padding-left: var(--pad); }
+  .stats-bg { inset: 0 -40px 0 -40px; }
+  .stat { height: 30px; }
+  .powers { padding: 22px 0 26px; gap: 20px; }
+  .notes { margin: 0 -4px; padding: 20px 22px 24px; }
+  .notes p { font-size: 1.0625rem; }
+  .family { padding-top: 26px; }
+  .fam-tree { margin-inline: calc(var(--pad) * -1); padding-inline: 8px; }
+  .fam-node { --d: clamp(84px, 24vw, 150px); width: calc(var(--d) + 4px); }
+  .fam-arrow { width: clamp(44px, 14.5vw, 100px); margin: 0 -9px; padding: 0 8px; font-size: 0.85rem; }
+  .fam-method { padding: 3px 5px; }
+  .fam-kids:has(> :nth-child(2)) .fam-arrow { width: 104px; }
+
+  .banner { height: min(98vw, 60dvh); }
+  .scene { left: 0; transform: translateX(var(--pan, -52%)); }
+  .banner h1 { left: 3%; top: 3%; font-size: calc(17.4vw * var(--banner-fs, 1)); }
+  .banner-from { bottom: 14px; }
+  .actor { left: var(--mx); height: var(--mh); bottom: var(--mb); }
+  .dex { padding-top: 16px; }
+  .search-input { flex: 1; }
+  .type-filter-container { display: grid; grid-template-columns: repeat(9, 1fr); width: 100%; justify-items: center; }
+  .type-filter-btn { padding: 5px; }
+  .dex-grid { --t: calc((100vw - var(--pad) * 2) / 3); gap: 28px 0; justify-content: center; }
+  .family-run { flex: 1 0 100%; justify-content: center; gap: 18px 0; }
+  .family-run:has(> :nth-child(2):last-child),
+  .family-run:has(> :nth-child(4):last-child) { --t: calc((100vw - var(--pad) * 2) / 2.3); }
+  .family-run:has(> :only-child:not(.is-legend)) { --t: 45vw; flex: 0 0 auto; }
+  .pokemon.is-legend { width: 74vw; }
+  .name { font-size: calc(0.94rem * var(--fs)); }
+  .dex-num { font-size: 0.875rem; }
+  .type-image { width: 18px; height: 18px; }
+}
+
+/* ---------------------------------------------------------------- phones on their side */
+
+/* The picture stays put on the left; everything about the Pokémon scrolls past
+   on its right. */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 641px) {
+  :root { --bar: 46px; }
+  .bar { border-bottom-width: 3px; }
+  .bar .logo { font-size: 1.2rem; }
+  .spread { grid-template-columns: 47% minmax(0, 1fr); grid-template-rows: none; column-gap: 22px; }
+  .stage {
+    position: sticky;
+    top: 0;
+    grid-area: 1 / 1 / 7 / 2;
+    align-self: start;
+    height: calc(100dvh - var(--bar));
+    min-height: 0;
+    --s: 8px;
+  }
+  #cardContent > * { grid-area: auto / 2; margin-top: 0; }
+  .pill--prev { left: var(--pad); top: 12px; }
+  .pill--next { right: 30px; top: 12px; }
+  .pill--shiny { right: 30px; bottom: 32px; }
+  .who { padding-top: 10px; }
+  .who h1 { font-size: 6.4vw; }
+  #cardContent > .stats { margin: 12px calc(var(--pad) * -1) 0 0; padding: 10px var(--pad) 12px 22px; }
+  .stat { height: 25px; }
+  .powers { padding-bottom: 18px; }
+  .notes { padding: 16px 20px 20px; }
+  .fam-node { --d: 88px; }
+  .fam-arrow { width: 74px; }
+  .banner { height: 74dvh; }
+  .banner h1 { font-size: calc(10.8vw * var(--banner-fs, 1)); top: 4%; }
+  .dex-grid { --t: 21vw; }
+  .mini-nav { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

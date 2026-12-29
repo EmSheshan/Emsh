@@ -608,3 +608,45 @@ body.field .picker .type-filter-btn.active {
     display: none;
   }
 }
+
+/* The bar, as on the dex pages (shared/game.css). */
+body.team-page {
+  padding: 0;
+}
+.team-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  padding: 0 clamp(16px, 2.6vw, 44px);
+  background: repeating-linear-gradient(115deg, transparent 0 26px, rgba(224, 165, 46, 0.34) 26px 27.5px) var(--forest);
+  border-bottom: 4px solid var(--gold);
+  color: var(--cream);
+  font-weight: 500;
+}
+.team-bar a {
+  color: inherit;
+  text-decoration: none;
+}
+.team-bar nav {
+  display: flex;
+  gap: clamp(16px, 2.4vw, 36px);
+}
+.team-bar .logo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font: 700 1.4rem/1 "Syne", sans-serif;
+}
+.team-bar .sign {
+  width: 0.55em;
+  height: 0.55em;
+  background: var(--gold);
+  rotate: 45deg;
+}
+.team-page .paper {
+  padding-top: 34px;
+}
+.team-page .footer {
+  color: var(--muted);
+}

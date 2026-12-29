@@ -1,14 +1,12 @@
-// field-card.js — the field-guide Pokémon page (<region>/cardPage.html;
-// styles in field-card.css on top of field.css).
+// field-card.js — the Pokémon page (<region>/cardPage.html; styles in game.css).
 //
-// Layout, after the reference field guide:
-//   band    the Pokémon in its own habitat photo, its name in the display
-//           serif, kind beside it; prev / next and back-to-dex in the nav
-//   paper   the A–Z index (built by field.js) beside: About, Field notes laid
-//           along a moss line, Base stats, Evolution
+//   stage     the Pokémon large in its painted habitat; previous, next and
+//             shiny in the picture's corners
+//   content   who it is, Base stats, abilities and signature move, field
+//             notes, the family, all laid out as one spread
 //
-// Moving between Pokémon (prev/next, evolution, index, arrow keys) re-renders
-// in place and cross-fades the band, like the homepage hero.
+// Moving between Pokémon (previous/next, evolutions, the index, arrow keys)
+// re-renders in place and cross-fades the habitat.
 
 import { loadDex } from "./pokeData.js";
 import { abilities, moves, region } from "./region.js";
@@ -52,66 +50,56 @@ const root = (p) => {
   return cur;
 };
 
-// Background for a Pokémon: crisp hero photo of its environment, or the blurred
-// backdrop when its environment has no photo yet.
-const photoFor = (id) => {
-  const file = index[id];
-  if (!file) return null;
-  return file.startsWith("painted-") ? `data/backdrops/${file}` : `data/scenes/hero-${file}`;
-};
+// Background for a Pokémon: the watercolour of its habitat (tools/paint-habitats.py).
 const habitatOf = (id) => index[id]?.replace(/\.jpg$/, "");
-const tileFor = (id) => {
-  const file = index[id];
-  if (!file) return null;
-  return file.startsWith("painted-") ? `data/backdrops/${file}` : `data/scenes/${file}`;
-};
+const photoFor = (id) => (index[id] ? `../environments/painted/${habitatOf(id)}.webp` : null);
 
-const typeIcon = (t) => `<img src="${SHARED}typeIcons/${t}.png" alt="" class="t-icon">`;
-const typeChip = (t) => `<span class="t-chip" style="--t: var(--type-${t.toLowerCase()})">${typeIcon(t)}${t}</span>`;
+const typeVar = (t) => `var(--type-${(t ?? "Normal").toLowerCase()})`;
+const typeColors = (p) => `--c: ${typeVar(p.types?.[0])}; --c2: ${typeVar(p.types?.[1] ?? p.types?.[0])}`;
+const typeChip = (t) => `<span class="type cut" style="--c: ${typeVar(t)}"><img src="${SHARED}typeIcons/${t}.png" alt="" class="type-icon">${t}</span>`;
 
 // ---------------------------------------------------------------- page parts
 
-function bandHTML(mon, list, formIndex) {
+/** What lies over the habitat: previous and next in its top corners, the place, shiny. */
+function bandHTML(mon) {
   const i = order.indexOf(mon.speciesId);
-  const navTo = (sid, dir) => {
-    if (!sid) return `<span class="band-step band-step--${dir} is-empty"></span>`;
-    const p = forms.get(sid)[0];
-    return `<a class="band-step band-step--${dir}" href="?pokemon=${sid}" data-go="${sid}">
-      <span class="band-step-label">${p.num != null ? `Nº ${pad(p.num)}<span class="band-step-name">  ${esc(baseName(p))}</span>` : esc(baseName(p))}</span>
-      <span class="hero-link-rule" aria-hidden="true"></span></a>`;
+  const step = (sid, dir, arrow) => {
+    if (!sid) return "";
+    const p = forms.get(sid)[0], n = p.num != null ? pad(p.num) : esc(baseName(p));
+    return `<a class="pill pill--${dir}" href="?pokemon=${sid}" data-go="${sid}" aria-label="${dir === "prev" ? "Previous" : "Next"}: ${esc(baseName(p))}">${dir === "prev" ? `${arrow} ${n}` : `${n} ${arrow}`}</a>`;
   };
-  const formTabs = list.length > 1
-    ? `<div class="form-tabs" role="tablist" aria-label="Forms"><span class="form-pill" aria-hidden="true"></span>${list.map((f, k) =>
-        `<button role="tab" aria-selected="${k === formIndex}" data-form="${k}">${esc(f.forme || f.name.split("-")[1] || "Base")}</button>`).join("")}</div>`
-    : "";
-  return `
-    <nav class="hero-nav band-nav">
-      <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>emsh</a>
-      <a class="band-back" href="index.html">${esc(region.title ?? `${region.name} Pokédex`)}</a>
-      <div class="band-steps">${navTo(order[i - 1], "prev")}${navTo(order[i + 1], "next")}</div>
-    </nav>
-    <div class="band-title">
-      <p class="band-meta">${mon.num != null ? `<span class="band-num">Nº ${pad(mon.num)}</span>` : ""}${mon.types.map(typeChip).join("")}</p>
-      ${mon.kind ? `<p class="band-kind">The ${esc(mon.kind)} Pokémon</p>` : ""}
-      <h1 class="visually-hidden">${esc(baseName(mon))}</h1>
-      ${formTabs}
-    </div>
-    <div class="band-tools">
-      <button class="shiny-toggle" type="button" aria-pressed="false"><span class="shiny-mark" aria-hidden="true"></span>Shiny</button>
-    </div>`;
+  return `${step(order[i - 1], "prev", "\u2190")}${step(order[i + 1], "next", "\u2192")}
+    <button class="pill pill--shiny" type="button" aria-pressed="false"><span class="star" aria-hidden="true"></span>Shiny</button>`;
 }
 
-function aboutHTML(mon) {
-  const d = mon.description?.length ? mon.description : ["No entry yet."];
+/** Number, name, kind, types, size, forms. */
+function whoHTML(mon, list, formIndex) {
+  const formTabs = list.length > 1
+    ? `<div class="form-tabs" role="tablist" aria-label="Forms">${list.map((f, k) =>
+        `<button role="tab" aria-selected="${k === formIndex}" data-form="${k}">${esc(f.forme || f.name.split("-")[1] || "Base")}</button>`).join("")}</div>`
+    : "";
+  const size = [mon.heightm != null ? `${mon.heightm} m` : "", mon.weightkg != null ? `${mon.weightkg} kg` : ""].filter(Boolean).join(", ");
   return `
-    <section class="about">
-      <h2 class="entry-label">About</h2>
-      <div class="about-text">${d.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+    <section class="who">
+      ${mon.num != null ? `<p class="num">Nº ${pad(mon.num)}</p>` : ""}
+      <h1>${esc(baseName(mon))}</h1>
+      ${mon.kind ? `<p class="kind">The ${esc(mon.kind)} Pokémon</p>` : ""}
+      <div class="who-row">${mon.types.map(typeChip).join("")}${size ? `<span class="size">${size}</span>` : ""}</div>
+      ${formTabs}
     </section>`;
 }
 
 function notesHTML(mon) {
-  const ab = [["0", ""], ["1", ""], ["H", "Hidden"]]
+  const d = mon.description?.length ? mon.description : ["No entry yet."];
+  return `
+    <section class="notes cut">
+      <div class="notes-head"><h2>Field notes</h2>${mon.environment && mon.environment !== "???" ? `<span>${esc(mon.environment)}</span>` : ""}</div>
+      ${d.map((p) => `<p>${esc(p)}</p>`).join("")}
+    </section>`;
+}
+
+function powersHTML(mon) {
+  const ab = [["0", ""], ["1", ""], ["H", "hidden"]]
     .map(([k, note]) => [mon.abilities?.[k], note]).filter(([a]) => a);
   const isOriginal = (a) => {
     const tag = abilities[a]?.tag;
@@ -119,36 +107,19 @@ function notesHTML(mon) {
   };
   const abDesc = (a) => (typeof abilities[a] === "object" ? abilities[a].description : abilities[a]) || "";
   const mv = mon.signatureMove && moves[mon.signatureMove];
-  const env = mon.environment;
-
-  const note = (label, body, cls = "") => `<div class="note ${cls}"><h3>${label}</h3>${body}</div>`;
-  const facts = [
-    note("Type", `<p class="note-chips">${mon.types.map(typeChip).join("")}</p>`),
-    mon.heightm != null ? note("Height", `<p class="note-figure">${mon.heightm} m</p>`) : "",
-    mon.weightkg != null ? note("Weight", `<p class="note-figure">${mon.weightkg} kg</p>`) : "",
-    env ? note("Habitat", `<p class="note-figure note-figure--word">${esc(env)}</p>`) : "",
-  ].join("");
-  const abilityNotes = ab.map(([a, n]) => note(
-      `${isOriginal(a) ? '<span class="orig" title="${esc(region.name)} original"></span>' : ""}${esc(a)}${n ? `<span class="note-tag">${n}</span>` : ""}`,
-      `<p>${esc(abDesc(a))}</p>`, isOriginal(a) ? "note--original" : "")).join("");
-  const move = mv ? note(
-      `Signature move`,
-      `<p class="move-name">${esc(mon.signatureMove)} ${mv.type ? typeIcon(mv.type) : ""}${mv.category ? `<img src="${SHARED}moveIcons/${mv.category}.png" alt="${mv.category}" class="t-icon">` : ""}</p>
-       <p class="move-stats">${[mv.power ? `Power ${mv.power}` : "", mv.accuracy ? `Accuracy ${mv.accuracy === true ? "—" : mv.accuracy}` : "", mv.pp ? `${mv.pp} PP` : ""].filter(Boolean).join(" · ")}</p>
-       <p>${esc(mv.description || "")}</p>`) : "";
-
+  const abs_ = ab.map(([a, n]) => `<p>${isOriginal(a) ? `<span class="sign orig" title="${esc(region.name)} original"></span>` : ""}<b>${esc(a)}</b>${n ? ` <em>(${n})</em>` : ""} ${esc(abDesc(a))}</p>`).join("");
+  const facts = mv ? [mv.power ? `power ${mv.power}` : "", mv.accuracy && mv.accuracy !== true ? `accuracy ${mv.accuracy}` : "", mv.pp ? `${mv.pp} PP` : ""].filter(Boolean).join(", ") : "";
+  const icon = (src, alt) => `<img src="${SHARED}${src}" alt="${alt}" title="${alt}">`;
   return `
-    <section class="notes">
-      <h2 class="entry-label">Field notes</h2>
-      <div class="note-facts">${facts}</div>
-      ${abilityNotes ? `<div class="note-group notes-grid">${abilityNotes}</div>` : ""}
-      ${move ? `<div class="note-group">${move}</div>` : ""}
+    <section class="powers">
+      ${abs_ ? `<div><h2>${ab.length > 1 ? "Abilities" : "Ability"}</h2>${abs_}</div>` : ""}
+      ${mv ? `<div><h2>Signature move</h2><p><b>${esc(mon.signatureMove)}</b><span class="move-icons">${mv.type ? icon(`typeIcons/${mv.type}.png`, mv.type) : ""}${mv.category ? icon(`moveIcons/${mv.category}.png`, mv.category) : ""}</span>${facts ? ` <em>(${facts})</em>` : ""} ${esc(mv.description || "")}</p></div>` : ""}
     </section>`;
 }
 
 // The games' shiny sparkle: stars pop at random spots over the Pokémon.
 function sparkle(slide) {
-  const art = slide?.querySelector(".hero-mon:not(.hero-glow)");
+  const art = slide?.querySelector(".hero-mon");
   if (!art) return;
   const a = art.getBoundingClientRect(), s = slide.getBoundingClientRect();
   const rand = (lo, hi) => lo + Math.random() * (hi - lo);
@@ -166,13 +137,12 @@ function statsHTML(mon) {
   const rows = [["hp", "HP"], ["atk", "Attack"], ["def", "Defense"], ["spa", "Sp. Atk"], ["spd", "Sp. Def"], ["spe", "Speed"]];
   const bst = rows.reduce((t, [k]) => t + (mon.baseStats[k] ?? 0), 0);
   return `
-    <section class="stats">
-      <div class="stats-head"><h2 class="entry-label">Base stats</h2><p class="stats-total"><span>${bst}</span> total</p></div>
-      <div class="stats-rows">${rows.map(([k, label]) => {
+    <section class="stats panel"><span class="stats-bg cut" aria-hidden="true"></span>
+      <div class="stats-head"><h2>Base stats</h2><p class="stats-total" aria-label="Total ${bst}">${bst}</p></div>
+      ${rows.map(([k, label]) => {
         const v = mon.baseStats[k] ?? 0;
-        return `<div class="stat"><span class="stat-label">${label}</span><span class="stat-num">${v}</span>
-          <span class="stat-track"><span class="stat-fill stat-fill--${k}" style="--w: ${Math.min(100, (v / 180) * 100)}%"></span></span></div>`;
-      }).join("")}</div>
+        return `<div class="stat"><span>${label}</span><span class="stat-track"><span class="stat-fill" style="--v: ${Math.min(100, (v / 180) * 100)}%; background: var(--${k})"></span></span><b>${v}</b></div>`;
+      }).join("")}
     </section>`;
 }
 
@@ -180,15 +150,13 @@ function nodeHTML(p, current, viewing = null) {
   const isCurrent = p.id === current || p.speciesId === current;
   // On the current node, show the forme you're looking at (e.g. Yakoyza-Ink).
   const shown = isCurrent && viewing ? viewing : p;
-  const tile = tileFor(shown.id);
   const inner = `
-    <span class="fam-art" ${tile ? `style="--scene: url('${abs(tile)}')"` : ""}><img src="${art(shown.id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
-    <span class="fam-label">${p.num != null ? `<span class="fam-num">Nº ${pad(p.num)}</span>` : p.isExternal ? `<span class="fam-num">Canon</span>` : ""}
-      <span class="fam-name">${esc(baseName(p))}</span></span>`;
+    <span class="fam-art"><span class="disc"></span><img src="${art(shown.id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
+    <span class="fam-name">${esc(baseName(p))}</span>`;
   const cls = `fam-node${isCurrent ? " is-current" : ""}${p.isExternal ? " is-canon" : ""}`;
   return p.isExternal || isCurrent
-    ? `<span class="${cls}"${isCurrent ? ' aria-current="page"' : ""}>${inner}</span>`
-    : `<a class="${cls}" href="?pokemon=${p.speciesId}" data-go="${p.speciesId}">${inner}</a>`;
+    ? `<span class="${cls}" style="${typeColors(shown)}"${isCurrent ? ' aria-current="page"' : ""}>${inner}</span>`
+    : `<a class="${cls}" style="${typeColors(shown)}" href="?pokemon=${p.speciesId}" data-go="${p.speciesId}">${inner}</a>`;
 }
 
 /** How `p` evolves; formes can each have their own way (Yakoyza's four inks). */
@@ -208,7 +176,7 @@ function familyHTML(p, current, viewing) {
   if (!kids.length) return `<div class="fam-branch">${nodeHTML(p, current, viewing)}</div>`;
   return `<div class="fam-branch">${nodeHTML(p, current, viewing)}
     <div class="fam-kids">${kids.map((k) => `
-      <div class="fam-step"><span class="fam-arrow">${methodFor(k, viewing) ? `<span class="fam-method">${esc(methodFor(k, viewing))}</span>` : ""}</span>${familyHTML(k, current, viewing)}</div>`).join("")}
+      <div class="fam-step"><span class="fam-arrow">${methodFor(k, viewing) ? `<span class="fam-method">${esc(methodFor(k, viewing)).replace(/ (?=\d)/g, "\u00a0")}</span>` : ""}</span>${familyHTML(k, current, viewing)}</div>`).join("")}
     </div></div>`;
 }
 
@@ -219,12 +187,12 @@ function evoHTML(mon) {
   const top = root(base);
   if (mon.isMega) {
     if (top.id === mon.id) return "";
-    return `<section class="family"><h2 class="entry-label">Base form</h2>
+    return `<section class="family"><h2 class="visually-hidden">Base form</h2>
       <div class="fam-tree">${nodeHTML(top, mon.speciesId)}<p class="fam-note">${esc(baseName(mon))} transforms from ${esc(baseName(top))}.</p></div></section>`;
   }
   const solo = !children(top).length;
   const formes = formeMethodsHTML(top, mon);
-  return `<section class="family"><h2 class="entry-label">Family</h2>
+  return `<section class="family"><h2 class="visually-hidden">Evolution</h2>
     <div class="fam-tree">${familyHTML(top, mon.speciesId, mon)}${solo ? '<p class="fam-note">Does not evolve.</p>' : ""}</div>${formes ? `<ul class="fam-formes">${formes}</ul>` : ""}</section>`;
 }
 
@@ -260,7 +228,7 @@ function fitName(el) {
   el.style.fontSize = "";
   const fit = () => {
     el.style.fontSize = "";
-    const room = el.clientWidth * 0.97;    // a little breathing room at the edge
+    const room = el.clientWidth;
     let size = parseFloat(getComputedStyle(el).fontSize);
     for (let i = 0; i < 12 && el.scrollWidth > room && size > 28; i++) {
       size *= Math.max(0.6, (room / el.scrollWidth) * 0.99);
@@ -270,22 +238,7 @@ function fitName(el) {
   fit();
   document.fonts?.ready.then(fit);   // re-check once the serif has loaded
 }
-addEventListener("resize", () => document.querySelectorAll(".band-word").forEach(fitName));
-
-/** Long names in the family strip (marker included) shrink to their tile instead of wrapping. */
-function fitFamNames(root) {
-  const fit = () => root.querySelectorAll(".fam-name").forEach((el) => {
-    el.style.fontSize = "";
-    const room = el.parentElement.clientWidth;
-    let size = parseFloat(getComputedStyle(el).fontSize);
-    for (let i = 0; i < 8 && el.scrollWidth > room && size > 10; i++) {
-      size *= Math.max(0.7, room / el.scrollWidth);
-      el.style.fontSize = `${size}px`;
-    }
-  });
-  fit();
-  document.fonts?.ready.then(fit);
-}
+addEventListener("resize", () => fitName(content.querySelector("h1")));
 
 async function showSlide(mon) {
   const stage = band.querySelector(".hero-stage");
@@ -293,36 +246,17 @@ async function showSlide(mon) {
   const [src] = await Promise.all([heroArt(mon.id), photo ? load(photo) : null]);
   const slide = document.createElement("div");
   slide.className = "hero-slide";
-  slide.style.setProperty("--len", baseName(mon).length);
-  // Photo, then the big name, then the Pokémon standing in front of its name.
-  slide.innerHTML = `<div class="hero-photo"></div><p class="band-word" aria-hidden="true">${esc(baseName(mon))}</p><img class="hero-mon" alt="" src="${src}"><img class="hero-mon hero-glow" alt="" src="${src}">`;
+  // The habitat, the pale shape behind the Pokémon, the ground it stands on, its art.
+  slide.innerHTML = `<div class="hero-photo"></div><i class="halo"></i><i class="ground"></i><img class="hero-mon" alt="" src="${src}">`;
   if (photo) slide.querySelector(".hero-photo").style.setProperty("--hero-photo", `url("${abs(photo)}")`);
   slide.querySelectorAll("img").forEach((i) => i.addEventListener("error", (e) => (e.target.style.visibility = "hidden")));
   stage.append(slide);
   setParticles(slide, habitatOf(mon.id));
-  fitName(slide.querySelector(".band-word"));
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const old = stage.querySelectorAll(".hero-slide.is-active");
     slide.classList.add("is-active");
     old.forEach((o) => { o.classList.remove("is-active"); setTimeout(() => o.remove(), 900); });
   }));
-}
-
-/** Puts the form pill behind the selected tab, sliding from `from` if given. */
-function placePill(from) {
-  const pill = band.querySelector(".form-pill");
-  const sel = band.querySelector('.form-tabs [aria-selected="true"]');
-  if (!pill || !sel) return;
-  const set = (x, w) => { pill.style.setProperty("--x", x); pill.style.setProperty("--w", w); };
-  const to = () => set(`${sel.offsetLeft}px`, `${sel.offsetWidth}px`);
-  if (from?.x) {
-    pill.style.transition = "none";
-    set(from.x, from.w);
-    pill.getBoundingClientRect();          // commit the old spot before sliding
-    pill.style.transition = "";
-  }
-  to();
-  document.fonts?.ready.then(() => { if (!from?.x) { pill.style.transition = "none"; to(); pill.getBoundingClientRect(); pill.style.transition = ""; } });
 }
 
 async function render(sid, formIndex = 0, { scroll = false } = {}) {
@@ -337,39 +271,31 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
   state = { ...state, id: sid, form: formIndex };
 
   document.title = `${mon.num != null ? `Nº ${pad(mon.num)} · ` : ""}${baseName(mon)} — ${region.title ?? `${region.name} Pokédex`}`;
-  band.style.setProperty("--len", baseName(mon).length);   // sizes the big name
   document.documentElement.style.setProperty("--t1", `var(--type-${(mon.types[0] ?? "Normal").toLowerCase()})`);
 
-  // Where the form pill was, so it can slide from there to the new form.
-  const oldPill = formeOnly && band.querySelector(".form-pill");
-  const pillFrom = oldPill && { x: oldPill.style.getPropertyValue("--x"), w: oldPill.style.getPropertyValue("--w") };
-  band.querySelector(".band-chrome").innerHTML = bandHTML(mon, list, formIndex);
-  placePill(pillFrom);
+  band.querySelector(".band-chrome").innerHTML = bandHTML(mon);
   stickyNav(mon);
-  // One compact entry: About + Field notes beside Base stats, Family below.
-  content.innerHTML = `<div class="entry">${aboutHTML(mon)}${notesHTML(mon)}${statsHTML(mon)}${evoHTML(mon)}</div>`;
-  fitFamNames(content);
-  requestAnimationFrame(() => content.classList.add("is-in"));
+  content.innerHTML = whoHTML(mon, list, formIndex) + statsHTML(mon) + powersHTML(mon) + notesHTML(mon) + evoHTML(mon);
+  fitName(content.querySelector("h1"));
   markIndex(sid);
 
-  const shinyBtn = band.querySelector(".shiny-toggle");
+  const shinyBtn = band.querySelector(".pill--shiny");
   shinyBtn.setAttribute("aria-pressed", String(state.shiny));
   shinyBtn.addEventListener("click", async () => {
     state.shiny = !state.shiny;
     saveShiny(state.shiny);
     shinyBtn.setAttribute("aria-pressed", String(state.shiny));
     const src = await heroArt(mon.id);
-    // The art and its glow behind it.
     band.querySelectorAll(".hero-slide.is-active .hero-mon").forEach((i) => (i.src = src));
     if (state.shiny) sparkle(band.querySelector(".hero-slide.is-active"));
   });
-  band.querySelectorAll("[data-form]").forEach((b) =>
+  content.querySelectorAll("[data-form]").forEach((b) =>
     b.addEventListener("click", () => render(sid, Number(b.dataset.form))));
 
   if (scroll) window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   // Same forme family or same photo: keep the background still and just fade
   // the Pokémon (and name). A new photo cross-fades in with its slide.
-  if ((formeOnly || samePhoto(mon)) && swapInPlace(mon, formeOnly)) return;
+  if ((formeOnly || samePhoto(mon)) && swapInPlace(mon)) return;
   await showSlide(mon);
 }
 
@@ -383,7 +309,7 @@ function samePhoto(mon) {
     || (!photo && !el.style.getPropertyValue("--hero-photo"));
 }
 
-function swapInPlace(mon, formeOnly = false) {
+function swapInPlace(mon) {
   const slide = band.querySelector(".hero-slide.is-active");
   if (!slide) return false;
   // A soft fade: the art (and photo, if this forme lives elsewhere) fade out,
@@ -395,11 +321,7 @@ function swapInPlace(mon, formeOnly = false) {
   const photoChanges = photoEl.style.getPropertyValue("--hero-photo") !== newPhoto;
   const srcReady = heroArt(mon.id);     // starts loading during the fade-out
   slide.classList.add("is-swapping");
-  // Same species, other forme: the name doesn't change, so it stays still.
-  slide.classList.toggle("is-swapping-forme", formeOnly);
   if (photoChanges) slide.classList.add("is-swapping-photo");
-  const word = slide.querySelector(".band-word");
-  if (formeOnly) word.textContent = baseName(mon);   // same text; no fade
   setTimeout(async () => {
     const src = await srcReady;
     slide.querySelectorAll(".hero-mon").forEach((i) => (i.src = src));   // the art and its glow
@@ -408,10 +330,7 @@ function swapInPlace(mon, formeOnly = false) {
       photoEl.style.setProperty("--hero-photo", newPhoto);
       setParticles(slide, habitatOf(mon.id));
     }
-    word.textContent = baseName(mon);
-    slide.style.setProperty("--len", baseName(mon).length);
-    fitName(word);
-    requestAnimationFrame(() => slide.classList.remove("is-swapping", "is-swapping-photo", "is-swapping-forme"));
+    requestAnimationFrame(() => slide.classList.remove("is-swapping", "is-swapping-photo"));
   }, 170);
   return true;
 }

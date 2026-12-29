@@ -1,7 +1,8 @@
 // index.js — loads and displays Pokémon data on the main page
 
 import { loadDex, groupFamilies } from "./pokeData.js";
-import { region, SHARED, ART_EXT } from "./region.js";
+import { region, SHARED } from "./region.js";
+import { fillTile } from "./tile.js";
 
 // Region name (from data/region.js) drives the page title and heading.
 document.title = `${region.name} Pokédex`;
@@ -43,7 +44,6 @@ function restoreScrollIfReturning() {
   }
 }
 
-const IMAGE_PATH = "data/pokemonArt/";
 const TYPE_ICON_PATH = `${SHARED}typeIcons/`;
 
 /**
@@ -57,12 +57,6 @@ async function loadPokemonData() {
   // card's "Change Form" button, so they don't get their own tile here.
   const pokemonList = Object.values(pokedex).filter((p) => !p.isForme);
   const megaList = Object.values(megadex);
-
-  for (const pokemon of [...pokemonList, ...megaList]) {
-    pokemon.displayName = pokemon.name.includes("-")
-      ? pokemon.name.split("-")[0]
-      : pokemon.name;
-  }
 
   // Render the main grid first — its first tile is the LCP element, so
   // getting it into the DOM is the only critical-path work here.
@@ -193,7 +187,7 @@ function buildTypeFilters(allPokemon) {
       btn.dataset.type = type;
       btn.style.setProperty("--t", `var(--type-${type.toLowerCase()})`);
       btn.setAttribute("aria-pressed", "false");
-      btn.innerHTML = `<img src="${TYPE_ICON_PATH}${type}.png" alt="${type}"> ${type}`;
+      btn.innerHTML = `<img src="${TYPE_ICON_PATH}${type}.png" alt="${type}" title="${type}">`;
       btn.addEventListener("click", () => {
         const isActive = btn.classList.toggle("active");
         btn.setAttribute("aria-pressed", String(isActive));
@@ -331,39 +325,12 @@ function displayPokemonData(pokemonList, containerId, dex) {
   }
 
   pokemonList.forEach((pokemon, index) => {
-    const displayTileName = pokemon.displayName || pokemon.name;
-
     // The first tile of the main Pokédex grid is the LCP element. It must
     // load eagerly at high priority (and be preloaded from index.html) so
     // it paints as fast as possible; everything below the fold stays lazy.
     const isLcpTile = containerId === "pokedex" && index === 0;
 
-    const type1 = pokemon.types[0] ?? "Normal";   // data not filled in yet
-    const type2 = pokemon.types[1];
-
-    const baseId =
-      pokemon.id || pokemon.name.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-    const regularImage = `${IMAGE_PATH}${baseId}${ART_EXT}`;
-    const type1Image = `${TYPE_ICON_PATH}${type1}.png`;
-    const type2Image = type2 ? `${TYPE_ICON_PATH}${type2}.png` : null;
-
-    const pokemonCard = document.createElement("a");
-    pokemonCard.href = `cardPage.html?pokemon=${pokemon.speciesId}`;
-    pokemonCard.classList.add("pokemon");
-
-    pokemonCard.dataset.name = pokemon.name.toLowerCase();
-    pokemonCard.dataset.types = pokemon.types.join(",");
-    pokemonCard.style.setProperty(
-      "--card-type-color",
-      `var(--type-${type1.toLowerCase()})`,
-    );
-    // Second stop for the tile's top bar. Mono-types repeat type1, so their
-    // bar stays a flat band exactly as before — only dual-types blend.
-    pokemonCard.style.setProperty(
-      "--card-type-color-2",
-      `var(--type-${(type2 || type1).toLowerCase()})`,
-    );
+    const pokemonCard = fillTile(document.createElement("a"), pokemon, { eager: isLcpTile });
 
     if (isLcpTile) {
       // The LCP tile must be visible on the very first frame. The default
@@ -384,28 +351,6 @@ function displayPokemonData(pokemonList, containerId, dex) {
         { once: true },
       );
     }
-
-    const dexNum =
-      pokemon.num != null
-        ? `<span class="dex-num">Nº ${String(pokemon.num).padStart(3, "0")}</span>`
-        : "";
-
-    pokemonCard.innerHTML = `
-            <div class="pokemon-art">
-                ${dexNum}
-                <img src="${regularImage}"
-                    alt="${pokemon.name}"
-                    class="pokemon-image"
-                    ${isLcpTile ? 'fetchpriority="high"' : 'loading="lazy"'}>
-            </div>
-            <div class="name-row">
-                <div class="name">${displayTileName}</div>
-                <div class="types">
-                    ${pokemon.types.length ? `<img src="${type1Image}" alt="${type1}" class="type-image" loading="lazy">` : ""}
-                    ${type2Image ? `<img src="${type2Image}" alt="${type2}" class="type-image" loading="lazy">` : ""}
-                </div>
-            </div>
-        `;
 
     runOf.get(pokemon).appendChild(pokemonCard);
     // The LCP tile is already visible (.slide-in above); the rest are

@@ -39,18 +39,17 @@
 }
 
 :root {
-  /* emsh's own look (the hub, the team maker): quiet graphite and warm white,
-     the gold diamond as its one accent. Regions bring their own colour. */
-  --forest: #202126;
-  --moss: #4a4c55;
-  --gold: #d8b95f;
-  --mist: #e9e8e4;
-  --paper: #f6f5f2;
-  --cream: #f4f1ea;          /* hero type, a touch warmer than paper */
-  --ink: #1c1d21;
-  --muted: #66676e;
-  --line: rgba(28, 29, 33, 0.12);
-  --night: #141417;          /* page behind the sheet */
+  /* emsh's own pages (the team maker) share the dex pages' green, cream and gold. */
+  --forest: #1b3324;
+  --moss: #2f6a4b;
+  --gold: #e0a52e;
+  --mist: #e2e4cf;
+  --paper: #f5f3e4;
+  --cream: #f7f4e6;
+  --ink: #1f281b;
+  --muted: #4c6150;
+  --line: rgba(27, 51, 36, 0.16);
+  --night: #f5f3e4;          /* page behind the sheet */
   /* Each region overrides these in its data/region.css; the rules below use
      them the same way everywhere, so only colour, type and pattern differ. */
   --fade: linear-gradient(90deg, var(--gold), var(--moss));   /* the band under section titles */
@@ -59,7 +58,7 @@
   --name-weight: 700;        /* ...and names, titles */
 
   --serif: "Playfair Display", Georgia, serif;
-  --head: "DM Sans", system-ui, sans-serif;
+  --head: "Syne", "DM Sans", sans-serif;
   --sans: "DM Sans", system-ui, sans-serif;
 
   --sheet-radius: 28px;
@@ -184,7 +183,7 @@ body.field {
 }
 .hero-photo {
   inset: -12px;                      /* a little bleed for the zoom */
-  /* The soft focus is baked into the photo (tools/build-scenes.py): a CSS blur
+  /* The soft focus is baked into the photo : a CSS blur
      here would be redrawn on every frame of the fade and zoom. */
   transform: scale(1.04);
   transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
