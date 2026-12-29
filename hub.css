@@ -326,6 +326,24 @@ html[data-closing] body > * {
   border-radius: calc(var(--bh)*.02);
   outline: calc(var(--bh)*.009) solid #e9c06a;
 }
+/* Its screen is off until it opens: dark glass, then a bright line that spreads
+   into the picture (hub.js). */
+.pick[data-region=lacadia] .pg {
+  background: radial-gradient(120% 90% at 30% 12%, #17475a, #08212c 60%);
+}
+.crt,
+.flash {
+  position: absolute;
+  inset: 0;
+}
+.crt {
+  overflow: hidden;
+  background: var(--bg);
+  clip-path: inset(50%);
+}
+.flash {
+  background: #e9fffb;
+}
 .pick[data-region=lacadia] .cv i {
   border-radius: calc(var(--bh)*.045);
 }

@@ -78,8 +78,10 @@ fitPages();
 // ---------------------------------------------------------------- opening, closing, turning
 
 /* Opens a book into its dex; with `from`, plays the same thing backwards from that page. */
-const TOTAL=2050;let running=false;
+let running=false;
 function turn(r,from){
+  // The Pokédex's screen switches on once its lid is open, so its page grows later.
+  const screen=r=='lacadia',Z=screen?1640:1300,TOTAL=Z+750;
   running=true;const k=document.querySelector(`.pick[data-r="${r}"]`),q=s=>k.querySelector(s),book=q('.book'),cv=q('.cv'),pg=q('.pg'),S=q('.slot').getBoundingClientRect(),W=innerWidth,H=innerHeight,small=W<700;
   const rest=from?'translate3d(0,0,0) rotateX(0deg) rotateY(24deg) scale3d(1,1,1)':getComputedStyle(book).transform,T='translateZ(calc(var(--T)/2 + 1px)) ',shut=from?T+'rotateY(0deg)':getComputedStyle(cv).transform;
   const s=Math.min(H*.88/S.height,W*(small?.84:.45)/S.width),dx=W/2-S.left-S.width/2+(small?0:S.width*s/2),dy=H/2-S.top-S.height/2,end=`translate3d(${dx}px,${dy}px,0) rotateX(0deg) rotateY(0deg) scale3d(${s},${s},${s})`;
@@ -90,12 +92,16 @@ function turn(r,from){
   const go=(el,f,delay,duration,easing='linear')=>el.animate(f,{delay,duration,endDelay:TOTAL-delay-duration,easing,fill:'both'});
   const list=[
     go(book,[{transform:rest},{transform:end}],0,1050,'cubic-bezier(.45,0,.15,1)'),
-    go(cv,[{transform:shut},{transform:T+'rotateY(-179deg)'}],430,950,'cubic-bezier(.5,0,.25,1)'),
+    go(cv,[{transform:shut},{transform:T+'rotateY(-179deg)'}],screen?300:430,screen?850:950,'cubic-bezier(.5,0,.25,1)'),
     go(tint,[{opacity:0},{opacity:1}],0,800),
-    go(veil,[{opacity:0},{opacity:1}],from?1260:1300,from?100:60),
-    go(veil,[{transform:`translate(${P.left}px,${P.top}px) scale(${z})`,clipPath:`inset(0 0 ${vh-ph}px 0)`},{transform:'none',clipPath:`inset(0 0 ${vh-H}px 0)`}],1360,690,'cubic-bezier(.6,0,.2,1)')];
+    go(veil,[{opacity:0},{opacity:1}],from?Z-40:Z,from?100:60),
+    go(veil,[{transform:`translate(${P.left}px,${P.top}px) scale(${z})`,clipPath:`inset(0 0 ${vh-ph}px 0)`},{transform:'none',clipPath:`inset(0 0 ${vh-H}px 0)`}],Z+60,690,'cubic-bezier(.6,0,.2,1)')];
+  if(screen)list.push(
+    // a line, then the whole picture; and the white of it, which dips, blinks once more and clears
+    go(q('.crt'),[{clipPath:'inset(49.6% 50% 49.6% 50%)'},{clipPath:'inset(49.6% 3% 49.6% 3%)',offset:.34},{clipPath:'inset(49.6% 0% 49.6% 0%)',offset:.48,easing:'cubic-bezier(.3,0,.1,1)'},{clipPath:'inset(0% 0% 0% 0%)'}],1010,330),
+    go(q('.flash'),[{opacity:1},{opacity:1,offset:.45},{opacity:.12,offset:.66},{opacity:.6,offset:.76},{opacity:0}],1010,600));
   document.querySelectorAll('.pick').forEach(o=>o!=k&&list.push(go(o,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(6%)'}],0,450)));
-  if(from&&from.y)list.push(go(inner,[{transform:'none'},{transform:`translateY(${-from.y}px)`}],1360,690,'cubic-bezier(.6,0,.2,1)'));
+  if(from&&from.y)list.push(go(inner,[{transform:'none'},{transform:`translateY(${-from.y}px)`}],Z+60,690,'cubic-bezier(.6,0,.2,1)'));
   if(from)list.forEach(a=>{a.pause();a.currentTime=TOTAL;a.playbackRate=-1;a.play()});
   return Promise.all(list.map(a=>a.finished)).catch(()=>{}).then(()=>{running=false;if(from){veil.remove();list.forEach(a=>a.cancel());settle();document.querySelector('.home')?.classList.remove('busy');k.classList.remove('act')}});
 }
