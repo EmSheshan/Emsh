@@ -23,7 +23,7 @@ const HABITATS = {
   "sunlit-sea": { specks: "plankton", beams: { from: [48, -70], aim: 180, color: "205, 246, 255", strength: 0.32 } },
   // fields and gardens
   "meadow": { specks: "pollen" },
-  "mountains": { specks: "pollen" },
+  "cloudy-peaks": { specks: "pollen" },
   "farm": { specks: "pollen" },
   "wheat-field": { specks: "pollen" },
   "desert-rain": { specks: "pollen" },
