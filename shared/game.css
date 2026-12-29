@@ -348,6 +348,7 @@ button.pill:hover {
   inset: 0;
 }
 .hero-stage {
+  --mon-h: 90%;
   overflow: hidden;
   background: var(--soft);
 }
@@ -357,6 +358,16 @@ button.pill:hover {
 }
 .hero-photo {
   background: none;
+  scale: 1.03;
+  translate: calc(var(--px, 0) * -16px) calc(var(--py, 0) * -10px);
+  transition: translate 0.5s ease-out;
+}
+/* The painting itself (wash.js); the photo underneath is only for browsers without WebGL. */
+.hero-wash {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   scale: 1.03;
   translate: calc(var(--px, 0) * -16px) calc(var(--py, 0) * -10px);
   transition: translate 0.5s ease-out;
@@ -382,7 +393,8 @@ button.pill:hover {
   opacity: 0.62;
 }
 .ground {
-  top: 92%;
+  top: calc(var(--mon-h) + 2%);
+  transition: top 0.3s ease-out;
   width: 48%;
   height: 9.5%;
   border-radius: 50%;
@@ -393,7 +405,7 @@ button.pill:hover {
   left: 7%;
   top: 4%;
   width: 86%;
-  height: 90%;
+  height: var(--mon-h);
   object-fit: contain;
   object-position: center bottom;
   opacity: 1;
@@ -416,6 +428,36 @@ button.pill:hover {
   mask: var(--star) center / contain no-repeat;
   pointer-events: none;
   animation: shiny-star 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* Shiny: light in the Pokémon's own shape, over it for a moment. */
+.shiny-light {
+  position: absolute;
+  z-index: 4;
+  left: 7%;
+  top: 4%;
+  width: 86%;
+  height: var(--mon-h);
+  pointer-events: none;
+  translate: calc(var(--px, 0) * 14px) calc(var(--py, 0) * 6px);
+  -webkit-mask: var(--art) center bottom / contain no-repeat;
+  mask: var(--art) center bottom / contain no-repeat;
+}
+.shiny-flare {
+  background: #fffdf0;
+  animation: shiny-flare 0.62s ease-out both;
+}
+@keyframes shiny-flare {
+  0% { opacity: 0; }
+  16%, 30% { opacity: 0.96; }
+  100% { opacity: 0; }
+}
+.shiny-sheen {
+  background: linear-gradient(112deg, transparent 41%, rgba(255, 246, 205, 0.55) 45%, #fff 49% 51%, rgba(255, 246, 205, 0.55) 55%, transparent 59%) 0 0 / 320% 100% no-repeat;
+  animation: shiny-sheen 0.85s 0.3s cubic-bezier(0.45, 0, 0.3, 1) both;
+}
+@keyframes shiny-sheen {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
 }
 .shiny-star:nth-of-type(odd) {
   background: var(--pop);
@@ -579,31 +621,62 @@ button.pill:hover {
   gap: 8px;
   margin-top: 11px;
 }
+/* Height and weight: two columns of one width at the end of the number's line, so
+   neither ever moves, whatever the numbers or the name. */
+.who-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
 .size {
-  margin-left: 8px;
+  display: grid;
+  grid-template-columns: 7rem 7rem;
+  margin: 0;
+  line-height: 1;
+}
+.size div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.size dt {
+  font-size: 0.875rem;
   color: var(--mid);
 }
-/* Forms stand in the number's line, at the far end, so a Pokémon with forms
-   keeps its stats where everyone else's are. */
+.size dd {
+  margin: 0;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* The forms, on the picture right under the Pokémon, which stands a little higher for them. */
+.stage:has(.form-tabs) .hero-stage {
+  --mon-h: 78%;
+}
 .form-tabs {
   position: absolute;
-  right: 0;
-  top: 8px;
+  left: 50%;
+  bottom: 48px;
+  transform: translateX(-50%);
   display: flex;
-  gap: 18px;
-}
-@media (min-width: 641px) and (orientation: landscape), (min-width: 901px) {
-  .form-tabs .plate { display: none; }
+  gap: 4px;
+  padding: 5px;
+  --plate: var(--deep);
+  --s: 4px;
+  filter: var(--lift);
+  pointer-events: auto;
 }
 .form-tabs button {
   min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--tab-round, 0);
   font-weight: 700;
-  color: var(--mid);
-  border-bottom: 4px solid transparent;
+  white-space: nowrap;
+  color: var(--on);
 }
 .form-tabs button[aria-selected="true"] {
-  color: var(--ink);
-  border-color: var(--pop);
+  background: var(--pop);
+  color: var(--pop-ink);
 }
 
 /* Base stats: a deep panel that runs off the page's right edge. */
@@ -848,7 +921,6 @@ button.pill:hover {
   height: 100%;
   object-fit: contain;
   transform-origin: 50% 85%;
-  transition: transform 0.28s cubic-bezier(0.2, 1.6, 0.4, 1);
 }
 .fam-node .disc {
   inset: 9%;
@@ -858,14 +930,13 @@ button.pill:hover {
   opacity: 1;
   box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--pop);
 }
-a.fam-node:hover img {
-  transform: scale(1.16);
+a.fam-node:is(:hover, :focus-visible) .fam-name,
+.pokemon:is(:hover, :focus-visible) .name {
+  text-decoration: underline 3px var(--pop);
+  text-underline-offset: 5px;
 }
 .fam-node.is-current .fam-art img {
   transform: scale(1.1);
-}
-a.fam-node:active img {
-  transform: scale(1.24);
 }
 .fam-name {
   margin-top: 5px;
@@ -941,9 +1012,44 @@ a.fam-node:active img {
 
 /* ---------------------------------------------------------------- dex page */
 
+/* The picture of a dex page that grows out of its book and stays until the page
+   itself is ready behind it (hub.js). */
+.veil {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  z-index: 20;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  transform-origin: 0 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.veil > div {
+  background: var(--pap);
+}
+
+/* Opened from the home page: nothing shows until the whole first screen is ready,
+   then all of it does, without moving (arrive() in index.js). */
+html[data-arriving] {
+  background: var(--bg);
+}
+html[data-arriving] body {
+  opacity: 0;
+  animation: arrive-late 0s 2.5s forwards;   /* should the script never finish */
+}
+html[data-arriving] *,
+html[data-arriving] *::after {
+  transition: none !important;
+}
+@keyframes arrive-late {
+  to { opacity: 1; }
+}
+
 /* A painted landscape. The region's name stands behind its skyline (the -front
-   picture is the same painting with the sky cut away) and the region's two
-   box legends face each other across it. */
+   picture is the same painting with the sky cut away). */
 .banner {
   position: relative;
   height: clamp(250px, 26.5vw, 520px);
@@ -989,64 +1095,33 @@ a.fam-node:active img {
   white-space: nowrap;
   color: var(--banner-ink);
 }
-.banner-from {
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  bottom: 18px;
-  transform: translateX(-50%);
-  padding: 7px 18px 8px;
-  white-space: nowrap;
-  --s: 3px;
-  background: var(--pop);
-  color: var(--pop-ink);
-  font-weight: 700;
-}
-.actor {
-  position: absolute;
-  z-index: 3;
-  bottom: var(--b);
-  left: var(--x);
-  height: var(--h);
-}
-.actor img {
-  position: relative;
-  height: 100%;
-  width: auto;
-}
-.actor img:last-child {
-  transform-origin: 50% 100%;
-}
-@media (hover: hover) {
-  .actor:hover img:last-child {
-    animation: banner-hop 0.6s ease-out;
-  }
-}
-@keyframes banner-hop {
-  18% { transform: scale(1.03, 0.96); }
-  48% { transform: translateY(-5%) scale(0.985, 1.025); }
-  80% { transform: scale(1.025, 0.97); }
-}
-/* Its own shape, laid down on the ground away from the light. */
-.actor .shade {
-  position: absolute;
-  left: 0;
-  bottom: 1.5%;
-  filter: brightness(0) blur(5px);
-  opacity: var(--shade, 0.38);
-  transform-origin: 50% 100%;
-  transform: skewX(var(--lean, 52deg)) scaleY(0.3);
-}
-.actor::before {
+/* Dusk gathering round each legend, so their light has something to shine against. */
+.scene:not(.scene--front)::after {
   content: "";
   position: absolute;
-  left: 14%;
-  right: 14%;
-  bottom: -2.5%;
-  height: 8%;
-  border-radius: 50%;
-  background: rgba(20, 24, 12, 0.5);
-  filter: blur(6px);
+  inset: 0;
+  mix-blend-mode: multiply;
+  background:
+    radial-gradient(ellipse 34% 95% at var(--dusk-l, 13%) 34%, var(--dusk) 25%, transparent),
+    radial-gradient(ellipse 34% 95% at var(--dusk-r, 87%) 34%, var(--dusk) 25%, transparent);
+}
+/* The region's two box legends, not standing there but felt: huge shapes of light
+   in the sky, screened over it, dissolving where the land begins. */
+.spirit {
+  position: absolute;
+  z-index: 0;
+  left: var(--x);
+  top: var(--y);
+  height: var(--h);
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+  mix-blend-mode: var(--spirit-blend, screen);
+  opacity: var(--spirit, 0.6);
+  filter: var(--spirit-light, none);
+  -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
 }
 
 .dex {
@@ -1146,6 +1221,7 @@ a.fam-node:active img {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;   /* a family next to a box legend stands level with its middle */
   gap: 38px var(--gap);
   padding-top: 32px;
 }
@@ -1171,26 +1247,15 @@ a.fam-node:active img {
   display: block;
   aspect-ratio: 1;
 }
-.pokemon .disc {
-  transition: transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
-}
 .pokemon-image {
   position: absolute;
   inset: 2%;
   width: 96%;
   height: 96%;
   object-fit: contain;
-  transition: transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 .pokemon-image.missing-art {
   visibility: hidden;
-}
-.pokemon:hover .pokemon-image,
-.pokemon:focus-visible .pokemon-image {
-  transform: translateY(-5%) scale(1.05);
-}
-.pokemon:hover .disc {
-  transform: scale(1.06);
 }
 .dex-num {
   line-height: 1.1;
@@ -1431,12 +1496,9 @@ a.mini-step { min-width: 44px; }
   .pill--shiny { right: 12px; bottom: 14px; }
   .who { padding-top: 16px; }
   .who h1 { font-size: 15.5vw; }
-  /* One line for the types, always: the size moves up beside the number. */
-  .size { position: absolute; right: 0; top: 16px; line-height: 1.75; }
-  /* Forms sit on the picture, across from Shiny. */
-  .form-tabs { left: calc(12px - var(--pad)); right: auto; top: -52px; z-index: 5; gap: 0; padding: 0 6px; --plate: var(--deep); --s: 3px; filter: var(--lift); }
-  .form-tabs button { min-height: 38px; padding: 0 9px; border-bottom-width: 3px; font-weight: 500; color: var(--on); }
-  .form-tabs button[aria-selected="true"] { color: var(--total); border-color: var(--total); }
+  .size { grid-template-columns: 6.4rem 6.4rem; font-size: 0.9375rem; }
+  .form-tabs { left: 12px; bottom: 14px; transform: none; padding: 3px; gap: 0; --s: 3px; }
+  .form-tabs button { min-height: 38px; padding: 0 10px; }
   .stats { margin: 20px calc(var(--pad) * -1) 0; padding-left: var(--pad); }
   .stats-bg { inset: 0 -40px 0 -40px; }
   .stat { height: 30px; }
@@ -1453,8 +1515,8 @@ a.mini-step { min-width: 44px; }
   .banner { height: min(84vw, 52dvh); --sink: 0; --deepen: 100%; }
   .scene { left: 0; transform: translateX(var(--pan, -52%)); }
   .banner h1 { top: 3%; font-size: calc(17.4vw * var(--banner-fs, 1)); }
-  .banner-from { bottom: 10px; padding: 5px 14px 6px; font-size: 0.95rem; }
-  .actor { left: var(--mx); height: var(--mh); bottom: var(--mb); }
+  /* Too little sky here: they rise over the land instead, under the name. */
+  .spirit { height: 82%; left: var(--mx); top: 20%; z-index: 3; opacity: calc(var(--spirit) * 0.75); }
   .finder { flex-wrap: wrap; padding-block: 12px; }
   .finder { column-gap: 12px; }
   .search-input { width: 53%; }
@@ -1499,6 +1561,8 @@ a.mini-step { min-width: 44px; }
   .pill--prev { left: var(--pad); top: 12px; }
   .pill--next { right: 30px; top: 12px; }
   .pill--shiny { right: 30px; bottom: 32px; }
+  .form-tabs { left: 14px; bottom: 32px; transform: none; padding: 3px; gap: 0; }
+  .form-tabs button { min-height: 36px; padding: 0 9px; }
   .who { padding-top: 10px; }
   .who h1 { font-size: 6.4vw; }
   #cardContent > .stats { margin: 12px calc(var(--pad) * -1) 0 0; padding: 10px var(--pad) 12px 22px; }
@@ -1513,6 +1577,7 @@ a.mini-step { min-width: 44px; }
   .count { order: 0; }
   .banner h1 { font-size: calc(9.3vw * var(--banner-fs, 1)); top: var(--banner-top, 4%); }
   .dex-grid { --t: 21vw; }
+  .family-run:has(> .is-legend:nth-child(3)) { --t: 19.5vw; }   /* all three box legends side by side */
   .mini-nav { display: none; }
 }
 

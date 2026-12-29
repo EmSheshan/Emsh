@@ -24,6 +24,8 @@
       crossorigin
     />
 
+    <!-- Opened from the home page: see arrive() in shared/index.js. -->
+    <script>try{if(sessionStorage.getItem("emsh:opening")){sessionStorage.removeItem("emsh:opening");document.documentElement.dataset.arriving=""}}catch{}</script>
     <link rel="stylesheet" href="../shared/fonts.css" />
     <!-- The editorial field-guide look (shared/field.css), in this region's
          colours (data/region.css). -->
@@ -117,11 +119,10 @@
          the second with its sky cut away (tools/paint-banners.py). -->
     <section class="banner" aria-label="Andela">
       <i class="scene"></i>
+      <img class="spirit" src="data/pokemonArt/khamathos.webp" alt="" style="--x: -1%; --y: -4%; --h: 106%; --mx: -20%">
+      <img class="spirit" src="data/pokemonArt/dwemaldos.webp" alt="" style="--x: 74%; --y: -3%; --h: 112%; --mx: 44%">
       <h1>Andela</h1>
       <i class="scene scene--front"></i>
-      <span class="actor" style="--x: 0.5%; --h: 90%; --b: 4%; --mx: -3%; --mh: 56%; --mb: 15%"><img class="shade" src="data/pokemonArt/khamathos.webp" alt=""><img src="data/pokemonArt/khamathos.webp" alt=""></span>
-      <span class="actor" style="--x: 76%; --h: 96%; --b: 3%; --mx: 47%; --mh: 62%; --mb: 15%"><img class="shade" src="data/pokemonArt/dwemaldos.webp" alt=""><img src="data/pokemonArt/dwemaldos.webp" alt=""></span>
-      <p class="banner-from cut">Inspired by Chile</p>
     </section>
 
     <main class="dex">

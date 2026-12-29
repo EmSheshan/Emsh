@@ -19,7 +19,7 @@ export function fillTile(card, p, { data = "data/", shared = "../shared/", page 
   card.innerHTML = `
     <span class="pokemon-art">
       <span class="disc"></span>
-      <img src="${data}pokemonArt/${p.id}.webp" alt="" class="pokemon-image" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>
+      <img src="${data}pokemonArt/small/${p.id}.webp" alt="" class="pokemon-image" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>
     </span>
     <span class="name-row">
       ${p.num != null ? `<span class="dex-num">Nº ${String(p.num).padStart(3, "0")}</span>` : ""}

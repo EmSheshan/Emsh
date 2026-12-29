@@ -157,45 +157,62 @@ html[data-closing] body > * {
   transform-origin: 0 100%;
   transform: skewX(-52deg) scaleY(.34);
 }
+/* The parts are flat pieces, each placed by its own matrix (solid() in hub.js) and
+   painted in page order. Nesting them in one 3D scene (preserve-3d) would make the
+   browser cut them along each other's planes, which leaves every edge jagged. */
 .book {
   position: absolute;
   inset: 0;
-  transform-style: preserve-3d;
-  transform: rotateY(24deg);
+  perspective: 2400px;
+  opacity: 0;
+  transition: opacity .3s;
 }
-.book>* {
-  position: absolute;
-  inset: 0;
-  display: block;
+.book.solid {
+  opacity: 1;
 }
-.cv canvas,.sp canvas {
+.book > * {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
   width: 100%;
   height: 100%;
+  transform-origin: 0 0;
+  background-size: 100% 100%;
+  will-change: transform;
 }
-.eg {
-  background: linear-gradient(90deg,transparent,transparent),repeating-linear-gradient(90deg,rgba(90,50,0,.34) 0 1px,transparent 1px 3px),linear-gradient(180deg,#8d5b17,#d9a441 22%,#a56f1f 40%,#f0cc74 58%,#fff3c4 64%,#d29a38 72%,#8d5b17) 0 var(--gl,50%)/100% 300%;
+/* Nothing to see: these carry the pose of the body, the lid and the clasp. */
+.book > .drive {
+  visibility: hidden;
+  transform-origin: 50% 50%;
+  will-change: auto;
+}
+/* 2px larger than the face all round (PAD in hub.js): gild.js draws the outline
+   itself, softened. */
+.book canvas {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+}
+/* Clear space outside a plain piece lets its edge blend too. */
+.book > :is(.bk, .ly, .in, .plate, .under, .rim) {
+  outline: 2px solid transparent;
+}
+.lit .book > :is(.cv, .sp, .top) {
+  background: none !important;
 }
 .eg.r {
-  inset: 1.3% auto 1.3% auto!important;
-  right: 1.8%!important;
-  width: calc(var(--T) - 4px);
-  transform-origin: 100% 50%;
-  transform: translateZ(calc(var(--T)/2 - 2px)) rotateY(-90deg);
+  width: calc(var(--T) - 6px);
+  height: 97.4%;
+  background: repeating-linear-gradient(90deg,rgba(90,50,0,.34) 0 1px,transparent 1px 3px),linear-gradient(180deg,#8d5b17,#d9a441 22%,#a56f1f 40%,#f0cc74 58%,#fff3c4 64%,#d29a38 72%,#8d5b17) 0 var(--gl,50%)/100% 300%;
 }
-.eg.t {
-  inset: 1.3% 1.8% auto .8%!important;
-  height: calc(var(--T) - 4px);
-  transform-origin: 50% 0;
-  transform: translateZ(calc(var(--T)/2 - 2px)) rotateX(-90deg);
+.eg.t,
+.eg.b {
+  width: 97.4%;
+  height: calc(var(--T) - 6px);
   background: repeating-linear-gradient(0deg,rgba(90,50,0,.34) 0 1px,transparent 1px 3px),linear-gradient(90deg,#8d5b17,#d9a441 22%,#a56f1f 40%,#f0cc74 58%,#fff3c4 64%,#d29a38 72%,#8d5b17) var(--gl,50%) 0/300% 100%;
 }
 .eg.b {
-  inset: auto 1.8% 1.3% 0!important;
-  height: calc(var(--T) - 4px);
-  transform-origin: 50% 100%;
-  transform: translateZ(calc(var(--T)/2 - 2px)) rotateX(90deg);
   background: #a56f1f;
 }
 .pick {
@@ -203,24 +220,19 @@ html[data-closing] body > * {
 }
 .bk {
   background: color-mix(in srgb,var(--deep) 72%,#000);
-  transform: translateZ(calc(var(--T)/-2));
   border-radius: 0 6px 6px 0;
 }
-.sp {
-  right: auto!important;
+.book > .sp {
   width: var(--T);
-  left: calc(var(--T)*-1)!important;
-  transform-origin: 100% 50%;
-  transform: translateZ(calc(var(--T)/2)) rotateY(-90deg);
-  background-size: 100% 100%;
 }
-.pg {
-  inset: 1.3% 1.8% 1.3% .8%!important;
+/* Twice its size, and drawn at half scale, so it is still sharp when the book comes near. */
+.book > .pg {
+  width: 194.8%;
+  height: 194.8%;
   overflow: hidden;
   background: var(--bg);
-  transform: translateZ(calc(var(--T)/2 - 1px));
 }
-.mini,.veil>div {
+.mini {
   background: var(--pap);
 }
 .mini {
@@ -233,25 +245,15 @@ html[data-closing] body > * {
   text-align: left;
 }
 .cv {
-  transform-style: preserve-3d;
-  transform-origin: 0 50%;
-  transform: translateZ(calc(var(--T)/2 + 1px)) rotateY(0deg);
-}
-.cv i {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  background-size: 100% 100%;
   border-radius: 2px 7px 7px 2px;
-  overflow: hidden;
 }
-.cv .in {
-  transform: rotateY(180deg);
+.in {
+  box-sizing: border-box;
   background: var(--end);
   border: calc(var(--bh)*.012) solid var(--deep);
   border-radius: 7px 2px 2px 7px;
 }
-.cv .in::before {
+.in::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -292,39 +294,24 @@ html[data-closing] body > * {
 .row {
   position: relative;
 }
-.veil {
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 100vw;
-  z-index: 20;
-  overflow: hidden;
-  background: var(--bg);
-  color: var(--ink);
-  transform-origin: 0 0;
-  pointer-events: none;
-  will-change: transform;
-}
 
 /* ---------------------------------------------------------------- the Pokédex: a rounded slab built from thin slices */
 
-[data-region=lacadia] :is(.bk,.ly) {
+.ly {
   border-radius: calc(var(--bh)*.045);
   background: #8f1c1a;
 }
-.ly {
-  transform: translateZ(calc(var(--T)*(var(--l)/11 - .5) - 3px));
-}
 .ly:nth-of-type(n+6):nth-of-type(-n+8) {
-  background: #e9c06a!important;
+  background: #e9c06a;
 }
-.ly:last-of-type {
+.ly:nth-of-type(12) {
   background: #b32721;
 }
 .pick[data-region=lacadia] .pg {
-  inset: 4.200% 5% 4.200% 5%!important;
-  border-radius: calc(var(--bh)*.02);
-  outline: calc(var(--bh)*.009) solid #e9c06a;
+  width: 180%;
+  height: 183.2%;
+  border-radius: calc(var(--bh)*.04);
+  outline: calc(var(--bh)*.018) solid #e9c06a;
 }
 /* Its screen is off until it opens: dark glass, then a bright line that spreads
    into the picture (hub.js). */
@@ -344,15 +331,40 @@ html[data-closing] body > * {
 .flash {
   background: #e9fffb;
 }
-.pick[data-region=lacadia] .cv i {
+.pick[data-region=lacadia] :is(.cv, .in) {
   border-radius: calc(var(--bh)*.045);
 }
-.pick[data-region=lacadia] .cv .in {
+.pick[data-region=lacadia] .in {
   border: 0;
   background: url(shared/book/panel.svg) center/100% 100%;
 }
-.pick[data-region=lacadia] .cv .in::before {
+.pick[data-region=lacadia] .in::before {
   display: none;
+}
+/* Its clasp: a plate on the side of the body, and a flap hinged to the plate that
+   folds over the lid onto a magnet. */
+.book > :is(.plate, .under, .rim, .top) {
+  width: calc(var(--bh)*.088);
+  height: 16.67%;
+  border-radius: calc(var(--bh)*.026) 0 0 calc(var(--bh)*.026);
+}
+.book > .plate {
+  width: calc(var(--T)*.8);
+  border-radius: 0 calc(var(--bh)*.02) calc(var(--bh)*.02) 0;
+  background: linear-gradient(90deg, #fff0c4, #edcb8c 12%, #b98a3d 30%, #e3bd74 60%, #a87a30);
+}
+.rim {
+  background: #c1924a;
+}
+.top {
+  background: #17a199;
+}
+/* The side that meets the lid, with the other half of the magnet. */
+.book > .under {
+  border-radius: 0 calc(var(--bh)*.026) calc(var(--bh)*.026) 0;
+  background:
+    radial-gradient(circle at 50% 50%, #f4f6f7 0 8%, #b9c0c5 calc(var(--bh)*.019), #6d767c calc(var(--bh)*.021), #edcb8c calc(var(--bh)*.0225) calc(var(--bh)*.027), transparent calc(var(--bh)*.0285)),
+    linear-gradient(80deg, #b98a3d, #f0d190 55%, #c99b4e);
 }
 
 /* ---------------------------------------------------------------- team maker */
@@ -381,10 +393,6 @@ html[data-closing] body > * {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transition: transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
-}
-.toy:hover .toy-mon img {
-  transform: translateY(-5%);
 }
 .toy-name {
   display: block;
@@ -436,10 +444,5 @@ html[data-closing] body > * {
   .toy {
     grid-template-columns: 1fr;
     gap: 14px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .toy-mon img {
-    transition: none;
   }
 }

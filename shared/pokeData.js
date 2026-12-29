@@ -39,7 +39,7 @@
 //                 Blank (or no such photo yet) means no photo, just the
 //                 region's plain colour.
 //   group         optional: the same word on neighbouring rows that belong
-//                 together without evolving into each other (a legendary trio),
+//                 together without evolving into each other (a legendary trio, the box legends),
 //                 so their tiles stand together like a family's
 //
 // Evolution trees may reference canon Pokémon (e.g. Amistaphore evolves from the
@@ -226,7 +226,7 @@ async function fetchDexOptional(url, opts) {
 
 /**
  * Split a list of Pokémon into runs of the same evolution family, or the same
- * `group` (a legendary trio), so a page can set them close together and leave
+ * `group` (a legendary trio, the box legends), so a page can set them close together and leave
  * more room around them. The list's order is
  * kept: relatives listed far apart stay in separate runs.
  * @param {Array<Object>} list

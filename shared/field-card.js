@@ -6,11 +6,12 @@
 //             notes, the family, all laid out as one spread
 //
 // Moving between Pokémon (previous/next, evolutions, the index, arrow keys)
-// re-renders in place and cross-fades the habitat.
+// re-renders in place, and the next habitat washes in over the last (wash.js).
 
 import { loadDex } from "./pokeData.js";
 import { abilities, moves, region } from "./region.js";
 import { setParticles } from "./particles.js";
+import { washes } from "./wash.js";
 
 const SHARED = "../shared/";
 const pad = (n) => String(n).padStart(3, "0");
@@ -61,8 +62,12 @@ const typeChip = (t) => `<span class="type cut" style="--c: ${typeVar(t)}"><img 
 
 // ---------------------------------------------------------------- page parts
 
-/** What lies over the habitat: previous and next in its top corners, the place, shiny. */
-function bandHTML(mon) {
+/** What lies over the habitat: previous and next in its top corners, shiny, and its forms under the Pokémon. */
+function bandHTML(mon, list, formIndex) {
+  const formTabs = list.length > 1
+    ? `<div class="form-tabs" role="tablist" aria-label="Forms"><span class="plate cut" aria-hidden="true"></span>${list.map((f, k) =>
+        `<button role="tab" aria-selected="${k === formIndex}" data-form="${k}">${esc(f.forme || f.name.split("-")[1] || "Base")}</button>`).join("")}</div>`
+    : "";
   const i = order.indexOf(mon.speciesId);
   const step = (sid, dir) => {
     if (!sid) return "";
@@ -70,23 +75,19 @@ function bandHTML(mon) {
     return `<a class="pill cut pill--${dir}" href="?pokemon=${sid}" data-go="${sid}" aria-label="${dir === "prev" ? "Previous" : "Next"}: ${esc(baseName(p))}">${n}</a>`;
   };
   return `${step(order[i - 1], "prev")}${step(order[i + 1], "next")}
-    <button class="pill cut pill--shiny" type="button" aria-pressed="false"><span class="star" aria-hidden="true"></span>Shiny</button>`;
+    <button class="pill cut pill--shiny" type="button" aria-pressed="false"><span class="star" aria-hidden="true"></span>Shiny</button>
+    ${formTabs}`;
 }
 
-/** Number, name, kind, types, size, forms. */
-function whoHTML(mon, list, formIndex) {
-  const formTabs = list.length > 1
-    ? `<div class="form-tabs" role="tablist" aria-label="Forms"><span class="plate cut" aria-hidden="true"></span>${list.map((f, k) =>
-        `<button role="tab" aria-selected="${k === formIndex}" data-form="${k}">${esc(f.forme || f.name.split("-")[1] || "Base")}</button>`).join("")}</div>`
-    : "";
-  const size = [mon.heightm != null ? `${mon.heightm} m` : "", mon.weightkg != null ? `${mon.weightkg} kg` : ""].filter(Boolean).join(", ");
+/** Number, name, kind, types; height and weight, each in its own fixed place. */
+function whoHTML(mon) {
+  const fact = (label, v) => `<div><dt>${label}</dt><dd>${v}</dd></div>`;
   return `
     <section class="who">
-      <p class="num">${mon.num != null ? `Nº ${pad(mon.num)}` : "&nbsp;"}</p>
+      <div class="who-top"><p class="num">${mon.num != null ? `Nº ${pad(mon.num)}` : "&nbsp;"}</p>${mon.heightm != null || mon.weightkg != null ? `<dl class="size">${fact("Height", mon.heightm != null ? `${mon.heightm} m` : "–")}${fact("Weight", mon.weightkg != null ? `${mon.weightkg} kg` : "–")}</dl>` : ""}</div>
       <h1><span>${esc(baseName(mon))}</span></h1>
       <p class="kind">${mon.kind ? `The ${esc(mon.kind)} Pokémon` : "&nbsp;"}</p>
-      <div class="who-row">${mon.types.map(typeChip).join("")}${size ? `<span class="size">${size}</span>` : ""}</div>
-      ${formTabs}
+      <div class="who-row">${mon.types.map(typeChip).join("")}</div>
     </section>`;
 }
 
@@ -121,10 +122,19 @@ function powersHTML(mon) {
     </section>`;
 }
 
-// The games' shiny sparkle: stars pop at random spots over the Pokémon.
+// The games' shiny moment: the Pokémon flares white, a band of light crosses it,
+// and stars pop at random spots over it.
 function sparkle() {
   const slide = band.querySelector(".hero-front"), art = topMon();
-  if (!art) return;
+  if (!art || still()) return;
+  // Light in the Pokémon's own shape, laid exactly over it.
+  for (const kind of ["flare", "sheen"]) {
+    const light = document.createElement("i");
+    light.className = `shiny-light shiny-${kind}`;
+    light.style.setProperty("--art", `url("${art.src}")`);
+    light.addEventListener("animationend", () => light.remove());
+    slide.append(light);
+  }
   const a = art.getBoundingClientRect(), s = slide.getBoundingClientRect();
   const rand = (lo, hi) => lo + Math.random() * (hi - lo);
   for (let i = 0; i < 9; i++) {
@@ -155,7 +165,7 @@ function nodeHTML(p, current, viewing = null) {
   // On the current node, show the forme you're looking at (e.g. Yakoyza-Ink).
   const shown = isCurrent && viewing ? viewing : p;
   const inner = `
-    <span class="fam-art"><span class="disc"></span><img src="${art(shown.id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
+    <span class="fam-art"><span class="disc"></span><img src="${art(shown.id).replace("pokemonArt/", "pokemonArt/small/")}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
     <span class="fam-name">${esc(baseName(p))}</span>`;
   const cls = `fam-node${isCurrent ? " is-current" : ""}${p.isExternal ? " is-canon" : ""}`;
   return p.isExternal || isCurrent
@@ -284,6 +294,7 @@ addEventListener("resize", () => fitName(content.querySelector("h1")));
 /* Pages can be turned faster than pictures load. Every change to the stage is a
    numbered job, and a job that is no longer the newest stops where it is, so a
    late picture never lands on another Pokémon's page. */
+const paint = washes(band.querySelector(".hero-stage"));
 let job = 0, lastTurn = 0, late = 0, airing = 0, sharpening = 0;
 const activeSlide = () => band.querySelector(".hero-slide.is-active");
 const topMon = () => [...band.querySelectorAll(".hero-mon")].at(-1);
@@ -310,12 +321,13 @@ const melt = (img, last) => {
 const unstack = (el) => requestAnimationFrame(() => requestAnimationFrame(() => el !== topMon() && el.remove()));
 
 /** Puts a Pokémon on the stage. The last one stays until the next is ready to be
-    drawn, so the stage is never empty. Turned one at a time, the habitats melt
-    together and the Pokémon steps up; turned quickly, everything simply swaps.
+    drawn, so the stage is never empty. The next habitat washes in over the last
+    and the Pokémon steps up, however fast the pages are turned.
     The light copy of the art stands in whenever the sharp one isn't ready yet. */
 async function place(mon, recolor = false) {
   const mine = ++job;
-  const quick = still() || performance.now() - lastTurn < 500;
+  // Turned quickly, the light copy of the art will do; the animations stay the same.
+  const quick = performance.now() - lastTurn < 500;
   lastTurn = performance.now();
   // On a slow connection the last Pokémon does not linger under a new name.
   clearTimeout(late);
@@ -329,24 +341,24 @@ async function place(mon, recolor = false) {
   if (mine !== job) return false;
   clearTimeout(late);
 
-  // The habitat, with its own light, melts from one to the next.
+  // The habitat washes in; the light and air that belong to it fade across.
   if (activeSlide()?.dataset.photo !== String(photo)) {
     const stage = front.parentElement, old = [...stage.querySelectorAll(".hero-slide")];
-    // Turned back mid-fade: that photo is still on the stage, so it is shown at once.
-    const there = view?.isConnected;
     const slide = document.createElement("div");
     slide.className = "hero-slide is-active";
     slide.dataset.photo = photo;
     slide.innerHTML = `<div class="hero-photo"></div>`;
-    if (view) slide.firstChild.append(view);
+    if (paint) paint.show(view, still() ? 0 : 1200);
+    else if (view) slide.firstChild.append(view);
     front.before(slide);
     setParticles(slide, habitatOf(mon.id), "light");
-    old.forEach((o) => { o.classList.remove("is-active"); settle(o); });
-    old.slice(0, -1).forEach((o) => o.remove());
-    const last = old.at(-1);
-    if (last && !there && !quick) slide.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480, easing: "ease-out" })
-      .finished.then(() => last.remove(), () => last.remove());
-    else last?.remove();
+    if (!still()) slide.animate([{ opacity: 0 }, { opacity: 1 }], { duration: paint ? 900 : 480, easing: "ease-out" });
+    old.forEach((o) => {
+      if (!o.classList.contains("is-active")) return o.remove();   // two at most, however fast the pages turn
+      o.classList.remove("is-active");
+      const gone = () => o.remove();
+      o.animate([{ opacity: getComputedStyle(o).opacity }, { opacity: paint ? 0 : 1 }], { duration: still() ? 0 : 480, easing: "ease-out" }).finished.then(gone, gone);
+    });
     // The specks drift in once the pages stop turning.
     clearTimeout(airing);
     airing = setTimeout(() => slide.isConnected && setParticles(slide, habitatOf(mon.id), "specks"), 380);
@@ -360,10 +372,10 @@ async function place(mon, recolor = false) {
   front.classList.remove("is-waiting");
   front.append(mark);
   const last = old.at(-1);
-  const same = recolor && last && !there && !quick;
+  const same = recolor && last && !there && !still();
   old.forEach((m) => same && m === last || m.remove());
   if (same) { settle(last); melt(mark, last); }
-  else if (last && !quick) stepUp(mark);
+  else if (!still()) stepUp(mark);
   front.dataset.species = mon.speciesId;
   clearTimeout(sharpening);
   if (!mark.src.includes("/full/")) sharpening = setTimeout(async () => {
@@ -373,7 +385,7 @@ async function place(mon, recolor = false) {
     settle(big);
     mark.after(big);
     unstack(mark);
-  }, 300);
+  }, 460);
   return true;
 }
 
@@ -390,9 +402,9 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
   document.title = `${mon.num != null ? `Nº ${pad(mon.num)} · ` : ""}${baseName(mon)} — ${region.title ?? `${region.name} Pokédex`}`;
   document.documentElement.style.setProperty("--t1", `var(--type-${(mon.types[0] ?? "Normal").toLowerCase()})`);
 
-  patch(band.querySelector(".band-chrome"), bandHTML(mon));
+  patch(band.querySelector(".band-chrome"), bandHTML(mon, list, formIndex));
   stickyNav(mon);
-  patch(content, whoHTML(mon, list, formIndex) + statsHTML(mon) + powersHTML(mon) + notesHTML(mon) + evoHTML(mon));
+  patch(content, whoHTML(mon) + statsHTML(mon) + powersHTML(mon) + notesHTML(mon) + evoHTML(mon));
   fitName(content.querySelector("h1"));
   markIndex(sid);
 
@@ -405,7 +417,7 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
     // Same Pokémon, other colors: one melts into the other, then the stars.
     if (await place(mon, true) && state.shiny) sparkle();
   };
-  content.querySelectorAll("[data-form]").forEach((b) =>
+  band.querySelectorAll("[data-form]").forEach((b) =>
     (b.onclick = () => render(sid, Number(b.dataset.form))));
 
   if (scroll) window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -428,23 +440,9 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
   }
 }
 
-// The Pokémon hops when it is pointed at or tapped, and the picture has a
-// little depth: the habitat and the Pokémon slide apart as the pointer moves.
+// The picture has a little depth: the habitat and the Pokémon slide apart as the
+// pointer moves.
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-let hopped = 0;
-function hop(img) {
-  if (still() || performance.now() - hopped < 900) return;
-  hopped = performance.now();
-  img.animate([
-    { transform: "none" },
-    { transform: "scale(1.03, 0.96)", offset: 0.18 },
-    { transform: "translateY(-4.5%) scale(0.985, 1.025)", offset: 0.48, easing: "ease-in" },
-    { transform: "scale(1.025, 0.97)", offset: 0.8 },
-    { transform: "none" },
-  ], { duration: 560, easing: "ease-out" });
-}
-for (const type of ["pointerover", "pointerdown"])
-  band.addEventListener(type, (e) => e.target.classList.contains("hero-mon") && hop(e.target));
 band.addEventListener("pointermove", (e) => {
   if (e.pointerType !== "mouse" || still()) return;
   const b = band.getBoundingClientRect();
