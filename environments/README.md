@@ -25,7 +25,7 @@ Pokémon in a family (canondex.csv) use their line's background too.
 
 None: every line has a photo.
 
-### Done (75)
+### Done (76)
 
 | file | | Pokémon |
 |---|---|---|
@@ -75,6 +75,7 @@ None: every line has a photo.
 | `meadow` |  | Chumbi (A) |
 | `misty-forest` | misty forest at night | Paracabra, Saskrypt, Devile, Azamoth |
 | `moonlit-trees` | full moon behind trees | Mega Lokix (A) |
+| `mountains` | green valley under snowy peaks | Volantail (A), Volempest (A) |
 | `mossy-pond` | mossy woodland pond | Ribbeat, Ventribbit |
 | `statue-gallery` | vaulted gallery of white statues | Ceraphinx |
 | `palms` |  | Tropius (A) |
@@ -107,4 +108,4 @@ None: every line has a photo.
 
 ### Spare photos (not used by any line)
 
-`antique` · `autumn-forest` · `beach` · `circus` · `cliff-face` · `darkness` · `deep-sea` · `heaven` · `ice` · `lotus-pond` · `mountains` · `museum` · `onion` · `red-mountains` · `river-ruins` · `river-buffalo` · `underground-station`
+`antique` · `autumn-forest` · `beach` · `circus` · `cliff-face` · `darkness` · `deep-sea` · `heaven` · `ice` · `lotus-pond` · `museum` · `onion` · `red-mountains` · `river-ruins` · `river-buffalo` · `underground-station`
