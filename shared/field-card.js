@@ -76,7 +76,7 @@ function bandHTML(mon) {
 /** Number, name, kind, types, size, forms. */
 function whoHTML(mon, list, formIndex) {
   const formTabs = list.length > 1
-    ? `<div class="form-tabs cut" role="tablist" aria-label="Forms">${list.map((f, k) =>
+    ? `<div class="form-tabs" role="tablist" aria-label="Forms"><span class="plate cut" aria-hidden="true"></span>${list.map((f, k) =>
         `<button role="tab" aria-selected="${k === formIndex}" data-form="${k}">${esc(f.forme || f.name.split("-")[1] || "Base")}</button>`).join("")}</div>`
     : "";
   const size = [mon.heightm != null ? `${mon.heightm} m` : "", mon.weightkg != null ? `${mon.weightkg} kg` : ""].filter(Boolean).join(", ");
@@ -93,7 +93,7 @@ function whoHTML(mon, list, formIndex) {
 function notesHTML(mon) {
   const d = mon.description?.length ? mon.description : ["No entry yet."];
   return `
-    <section class="notes cut">
+    <section class="notes"><span class="plate cut" aria-hidden="true"></span>
       <div class="notes-head"><h2>Field notes</h2>${mon.environment && mon.environment !== "???" ? `<span>${esc(mon.environment)}</span>` : ""}</div>
       ${d.map((p) => `<p>${esc(p)}</p>`).join("")}
     </section>`;
@@ -114,7 +114,7 @@ function powersHTML(mon) {
   return `
     <section class="powers">
       ${abs_ ? `<h2>${ab.length > 1 ? "Abilities" : "Ability"}</h2><div class="abilities">${abs_}</div>` : ""}
-      ${mv ? `<div class="move cut" style="--c: ${typeVar(mv.type ?? "Normal")}"><div class="move-head"><h2>Signature move</h2>
+      ${mv ? `<div class="move" style="--c: ${typeVar(mv.type ?? "Normal")}"><span class="plate cut" aria-hidden="true"></span><div class="move-head"><h2>Signature move</h2>
         ${facts.length ? `<dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}</div>
         <h3>${esc(mon.signatureMove)}<span class="move-icons">${mv.type ? icon(`typeIcons/${mv.type}.png`, mv.type) : ""}${mv.category ? icon(`moveIcons/${mv.category}.png`, mv.category) : ""}</span></h3>
         <p>${esc(mv.description || "")}</p></div>` : ""}
@@ -122,8 +122,8 @@ function powersHTML(mon) {
 }
 
 // The games' shiny sparkle: stars pop at random spots over the Pokémon.
-function sparkle(slide) {
-  const art = slide && artOf(slide);
+function sparkle() {
+  const slide = band.querySelector(".hero-front"), art = topMon();
   if (!art) return;
   const a = art.getBoundingClientRect(), s = slide.getBoundingClientRect();
   const rand = (lo, hi) => lo + Math.random() * (hi - lo);
@@ -286,38 +286,42 @@ addEventListener("resize", () => fitName(content.querySelector("h1")));
    late picture never lands on another Pokémon's page. */
 let job = 0, lastTurn = 0, late = 0, airing = 0, sharpening = 0;
 const activeSlide = () => band.querySelector(".hero-slide.is-active");
-const artOf = (slide) => [...slide.querySelectorAll(".hero-mon")].at(-1);
+const topMon = () => [...band.querySelectorAll(".hero-mon")].at(-1);
+/** The front of the stage: the soft light, the shadow on the ground, and the Pokémon. */
+function frontOf(stage) {
+  if (!stage.querySelector(".hero-front"))
+    stage.insertAdjacentHTML("beforeend", `<div class="hero-front"><i class="halo"></i><i class="ground"></i></div>`);
+  return stage.querySelector(".hero-front");
+}
 const settle = (el) => el.getAnimations().forEach((a) => a.cancel());
 
-const EASE = "cubic-bezier(0.2, 1.3, 0.4, 1)";
-/** How a picture of a Pokémon comes in. */
-function enter(img, how) {
-  if (still()) return;
-  const fade = { rise: 240, quick: 130, melt: 300 }[how];
-  if (fade) img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: fade, easing: "ease-out" });
-  if (how === "rise" || how === "lift") img.animate([{ scale: 0.93 }, { scale: 1 }], { duration: 460, easing: EASE });
-}
-/** How the last one goes. Pictures are used again, so no fade may stay on one after it leaves. */
-function leave(img, time, covered) {
-  const out = img.animate(covered ? [{ opacity: 1 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: still() ? 0 : time, fill: "forwards" });
-  out.finished.then(() => { img.remove(); out.cancel(); }, () => {});
-}
+/** The next Pokémon steps up: it takes the last one's place at once, already
+    half there, so the two are never seen together and the stage is never empty. */
+const stepUp = (img) => {
+  img.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+  img.animate([{ scale: 0.93 }, { scale: 1 }], { duration: 420, easing: "cubic-bezier(0.2, 1.3, 0.4, 1)" });
+};
+/** The same Pokémon in other colors melts in over the last one, which it covers exactly. */
+const melt = (img, last) => {
+  const done = () => last !== topMon() && last.remove();
+  img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: "ease-out" }).finished.then(done, done);
+};
 /** Takes a covered picture away, once the one over it has surely been painted. */
-const unstack = (el) => requestAnimationFrame(() => requestAnimationFrame(() => el !== artOf(el.closest(".hero-slide") ?? document.body) && el.remove()));
+const unstack = (el) => requestAnimationFrame(() => requestAnimationFrame(() => el !== topMon() && el.remove()));
 
 /** Puts a Pokémon on the stage. The last one stays until the next is ready to be
-    drawn, then they cross-fade, so the stage is never empty: the new Pokémon
-    rises a little as it comes in, the habitats melt together. When pages are
-    turned quickly the same fades are short, so they never pile up. The light copy
-    of the art stands in whenever the sharp one isn't ready yet. */
+    drawn, so the stage is never empty. Turned one at a time, the habitats melt
+    together and the Pokémon steps up; turned quickly, everything simply swaps.
+    The light copy of the art stands in whenever the sharp one isn't ready yet. */
 async function place(mon, recolor = false) {
   const mine = ++job;
-  const quick = performance.now() - lastTurn < 320;
+  const quick = still() || performance.now() - lastTurn < 500;
   lastTurn = performance.now();
   // On a slow connection the last Pokémon does not linger under a new name.
   clearTimeout(late);
-  if (activeSlide()?.dataset.species !== mon.speciesId)
-    late = setTimeout(() => activeSlide()?.classList.add("is-waiting"), 900);
+  const front = frontOf(band.querySelector(".hero-stage"));
+  if (front.dataset.species !== mon.speciesId)
+    late = setTimeout(() => front.classList.add("is-waiting"), 900);
   const photo = photoFor(mon.id);
   const light = heroArt(mon.id, art);
   const sharp = quick ? null : heroArt(mon.id, bigArt).then((p) => p ?? light);
@@ -325,47 +329,42 @@ async function place(mon, recolor = false) {
   if (mine !== job) return false;
   clearTimeout(late);
 
-  const mark = pic ?? new Image();
-  // Turned back mid-fade: the picture is still on the stage, so it stays instead of fading in again.
-  const there = mark.isConnected, here = there || view?.isConnected;
-  settle(mark);
-  mark.className = "hero-mon";
-  let slide = activeSlide();
-  if (slide && slide.dataset.photo === String(photo)) {
-    const old = [...slide.querySelectorAll(".hero-mon")].filter((m) => m !== mark);
-    slide.classList.remove("is-waiting");
-    slide.append(mark);
-    old.slice(0, -1).forEach((m) => m.remove());
-    const last = old.at(-1);
-    if (last && !there) enter(mark, recolor ? "melt" : quick ? "quick" : "rise");
-    // The same Pokémon in other colors covers the last one exactly; another one doesn't.
-    if (last && there) last.remove();
-    else if (last) leave(last, recolor ? 300 : quick ? 130 : 260, recolor);
-  } else {
-    const stage = band.querySelector(".hero-stage");
-    const old = [...stage.querySelectorAll(".hero-slide")];
-    // The habitat, the soft light behind the Pokémon, the ground it stands on, its art.
-    slide = document.createElement("div");
+  // The habitat, with its own light, melts from one to the next.
+  if (activeSlide()?.dataset.photo !== String(photo)) {
+    const stage = front.parentElement, old = [...stage.querySelectorAll(".hero-slide")];
+    // Turned back mid-fade: that photo is still on the stage, so it is shown at once.
+    const there = view?.isConnected;
+    const slide = document.createElement("div");
     slide.className = "hero-slide is-active";
     slide.dataset.photo = photo;
-    slide.innerHTML = `<div class="hero-photo"></div><i class="halo"></i><i class="ground"></i>`;
+    slide.innerHTML = `<div class="hero-photo"></div>`;
     if (view) slide.firstChild.append(view);
-    slide.append(mark);
-    stage.append(slide);
+    front.before(slide);
+    setParticles(slide, habitatOf(mon.id), "light");
     old.forEach((o) => { o.classList.remove("is-active"); settle(o); });
     old.slice(0, -1).forEach((o) => o.remove());
     const last = old.at(-1);
-    if (last && here) last.remove();
-    else if (last) {
-      const fade = slide.animate([{ opacity: 0 }, { opacity: 1 }], { duration: still() ? 0 : quick ? 130 : 480, easing: "ease-out" });
-      fade.finished.then(() => last.remove(), () => last.remove());
-      if (!quick) enter(mark, "lift");
-    }
-    // The air drifts in once the pages stop turning.
+    if (last && !there && !quick) slide.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480, easing: "ease-out" })
+      .finished.then(() => last.remove(), () => last.remove());
+    else last?.remove();
+    // The specks drift in once the pages stop turning.
     clearTimeout(airing);
-    airing = setTimeout(() => slide.isConnected && setParticles(slide, habitatOf(mon.id)), 380);
+    airing = setTimeout(() => slide.isConnected && setParticles(slide, habitatOf(mon.id), "specks"), 380);
   }
-  slide.dataset.species = mon.speciesId;
+
+  // The Pokémon, in front. The light behind it and its shadow belong to the stage and never move.
+  const mark = pic ?? new Image(), there = mark.isConnected;
+  settle(mark);
+  mark.className = "hero-mon";
+  const old = [...front.querySelectorAll(".hero-mon")].filter((m) => m !== mark);
+  front.classList.remove("is-waiting");
+  front.append(mark);
+  const last = old.at(-1);
+  const same = recolor && last && !there && !quick;
+  old.forEach((m) => same && m === last || m.remove());
+  if (same) { settle(last); melt(mark, last); }
+  else if (last && !quick) stepUp(mark);
+  front.dataset.species = mon.speciesId;
   clearTimeout(sharpening);
   if (!mark.src.includes("/full/")) sharpening = setTimeout(async () => {
     const big = await heroArt(mon.id, bigArt);
@@ -404,7 +403,7 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
     saveShiny(state.shiny);
     shinyBtn.setAttribute("aria-pressed", String(state.shiny));
     // Same Pokémon, other colors: one melts into the other, then the stars.
-    if (await place(mon, true) && state.shiny) sparkle(activeSlide());
+    if (await place(mon, true) && state.shiny) sparkle();
   };
   content.querySelectorAll("[data-form]").forEach((b) =>
     (b.onclick = () => render(sid, Number(b.dataset.form))));

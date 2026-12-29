@@ -2,8 +2,8 @@
 // colours. Used by the dex pages (index.js) and by the home page (hub.js),
 // where the first page of each book is that region's dex.
 
-// The box legendaries: set larger than everyone else.
-const LEGENDS = new Set(["khamathos", "dwemaldos", "aurago", "albythos", "xerasige", "jeneosis"]);
+// The box legendaries, and Megalocyte: set larger than everyone else.
+const LEGENDS = new Set(["khamathos", "dwemaldos", "megalocyte", "albythos", "xerasige", "jeneosis"]);
 const typeVar = (t) => `var(--type-${t.toLowerCase()})`;
 
 /** Fills `card` (an <a>) for `p`. `data` is the region's data folder, `shared` the shared one. */

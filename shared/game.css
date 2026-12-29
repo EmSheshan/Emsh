@@ -223,6 +223,41 @@ img {
 
 /* ---------------------------------------------------------------- pieces */
 
+/* Things that lie on the page float a hair above it: a tight, faint shadow and a
+   wide, fainter one, tinted with the region's deep color. Cut corners would trim
+   a shadow off, so those pieces draw their shape as a .plate behind them. */
+:root {
+  --shade-1: color-mix(in srgb, var(--deep) 12%, transparent);
+  --shade-2: color-mix(in srgb, var(--deep) 16%, transparent);
+  --float: 0 1px 2px var(--shade-1), 0 8px 20px -4px var(--shade-2);
+  --lift: drop-shadow(0 1px 1px var(--shade-1)) drop-shadow(0 6px 9px var(--shade-2));
+}
+.plate {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--plate);
+}
+.notes,
+.move,
+.stats,
+.band-chrome,
+.fam-arrow {
+  filter: var(--lift);
+}
+.notes,
+.move,
+.form-tabs {
+  isolation: isolate;
+}
+.bar,
+.finder,
+.mini-nav.is-shown,
+.back-to-top,
+.switch div {
+  box-shadow: var(--float);
+}
+
 .type {
   display: inline-flex;
   align-items: center;
@@ -297,14 +332,17 @@ button.pill:hover {
   inset: 13%;
   border-radius: 50%;
   background: linear-gradient(115deg, var(--c) 50%, var(--c2, var(--c)) 50.2%);
+  box-shadow: var(--float);
 }
 
 /* ---------------------------------------------------------------- habitat */
 
-/* The stage holds one slide per shown Pokémon: its painted habitat, the soft
-   light behind it, the shadow it stands on, and its art (place() in field-card.js). */
+/* The stage: painted habitats at the back (one slide each, cross-fading), and in
+   front of them one soft light, one shadow and the Pokémon (place() in
+   field-card.js). */
 .hero-stage,
 .hero-slide,
+.hero-front,
 .hero-photo {
   position: absolute;
   inset: 0;
@@ -345,11 +383,10 @@ button.pill:hover {
 }
 .ground {
   top: 92%;
-  width: 44%;
-  height: 7%;
+  width: 48%;
+  height: 9.5%;
   border-radius: 50%;
-  background: rgba(22, 32, 18, 0.42);
-  filter: blur(6px);
+  background: radial-gradient(closest-side, rgba(22, 32, 18, 0.44) 45%, rgba(22, 32, 18, 0.2) 75%, transparent);
 }
 .hero-mon {
   position: absolute;
@@ -365,7 +402,7 @@ button.pill:hover {
   transition: opacity 0.2s ease, translate 0.4s ease-out;
 }
 /* The next Pokémon is slow to load. */
-.hero-slide.is-waiting .hero-mon {
+.hero-front.is-waiting .hero-mon {
   opacity: 0;
 }
 .shiny-star {
@@ -409,7 +446,6 @@ button.pill:hover {
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  animation: particles-in 2s ease both;
 }
 .hero-haze i {
   position: absolute;
@@ -443,9 +479,6 @@ button.pill:hover {
   inset: 0;
   pointer-events: none;
 }
-.hero-beams {
-  animation: particles-in 2s ease both;
-}
 .hero-beams i {
   opacity: var(--glow);
   -webkit-mask-image: linear-gradient(#000 0, rgba(0, 0, 0, 0.72) 30%, rgba(0, 0, 0, 0.3) 62%, transparent 92%);
@@ -456,9 +489,7 @@ button.pill:hover {
   from { opacity: calc(var(--glow) * 0.5); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-haze,
   .hero-haze i,
-  .hero-beams,
   .hero-beams i {
     animation: none;
   }
@@ -492,7 +523,7 @@ button.pill:hover {
   left: -40px;
   top: -40px;
 }
-.stage .hero-slide {
+.stage :is(.hero-slide, .hero-front) {
   left: 40px;
   top: 40px;
 }
@@ -562,7 +593,7 @@ button.pill:hover {
   gap: 18px;
 }
 @media (min-width: 641px) and (orientation: landscape), (min-width: 901px) {
-  .form-tabs.form-tabs { clip-path: none; }
+  .form-tabs .plate { display: none; }
 }
 .form-tabs button {
   min-height: 40px;
@@ -691,7 +722,8 @@ button.pill:hover {
   --s: 5px;
   margin-top: 18px;
   padding: 13px 20px 15px;
-  background: var(--c);
+  position: relative;
+  --plate: var(--c);
   color: #211b14;
 }
 .move-head {
@@ -749,7 +781,7 @@ button.pill:hover {
   align-self: start;
   margin-top: calc(var(--stage-h) - 34px);
   padding: 18px 26px 22px;
-  background: var(--pop);
+  --plate: var(--pop);
   color: var(--pop-ink);
 }
 .notes-head {
@@ -1192,7 +1224,7 @@ a.fam-node:active img {
   width: 20px;
   height: 20px;
 }
-/* The box legendaries stand taller than everyone else. */
+/* The box legendaries and Megalocyte stand taller than everyone else. */
 .pokemon.is-legend {
   width: calc(var(--t) * 1.55);
 }
@@ -1392,7 +1424,7 @@ a.mini-step { min-width: 44px; }
     margin-inline: calc(var(--pad) * -1);
   }
   .stage .hero-stage { right: -40px; }
-  .stage .hero-slide { right: 40px; }
+  .stage :is(.hero-slide, .hero-front) { right: 40px; }
   .stage .hero-photo { right: -40px; }
   .pill--prev { left: 12px; top: 12px; }
   .pill--next { right: 12px; top: 12px; }
@@ -1402,7 +1434,7 @@ a.mini-step { min-width: 44px; }
   /* One line for the types, always: the size moves up beside the number. */
   .size { position: absolute; right: 0; top: 16px; line-height: 1.75; }
   /* Forms sit on the picture, across from Shiny. */
-  .form-tabs { left: calc(12px - var(--pad)); right: auto; top: -52px; z-index: 5; gap: 0; padding: 0 6px; background: var(--deep); --s: 3px; }
+  .form-tabs { left: calc(12px - var(--pad)); right: auto; top: -52px; z-index: 5; gap: 0; padding: 0 6px; --plate: var(--deep); --s: 3px; filter: var(--lift); }
   .form-tabs button { min-height: 38px; padding: 0 9px; border-bottom-width: 3px; font-weight: 500; color: var(--on); }
   .form-tabs button[aria-selected="true"] { color: var(--total); border-color: var(--total); }
   .stats { margin: 20px calc(var(--pad) * -1) 0; padding-left: var(--pad); }
