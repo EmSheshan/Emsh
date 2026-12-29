@@ -212,6 +212,7 @@ function picture(src) {
   if (!p) {
     const img = new Image();
     img.alt = "";
+    img.decoding = "sync";   // drawn in the same frame it is put on the page, never a frame late
     img.src = src;
     p = img.decode().then(() => img, () => (shelf.delete(src), null));
   }
@@ -288,43 +289,58 @@ const activeSlide = () => band.querySelector(".hero-slide.is-active");
 const artOf = (slide) => [...slide.querySelectorAll(".hero-mon")].at(-1);
 const settle = (el) => el.getAnimations().forEach((a) => a.cancel());
 
+const EASE = "cubic-bezier(0.2, 1.3, 0.4, 1)";
+/** How a picture of a Pokémon comes in. */
+function enter(img, how) {
+  if (still()) return;
+  const fade = { rise: 240, quick: 130, melt: 300 }[how];
+  if (fade) img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: fade, easing: "ease-out" });
+  if (how === "rise" || how === "lift") img.animate([{ scale: 0.93 }, { scale: 1 }], { duration: 460, easing: EASE });
+}
+/** How the last one goes. Pictures are used again, so no fade may stay on one after it leaves. */
+function leave(img, time, covered) {
+  const out = img.animate(covered ? [{ opacity: 1 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: still() ? 0 : time, fill: "forwards" });
+  out.finished.then(() => { img.remove(); out.cancel(); }, () => {});
+}
+/** Takes a covered picture away, once the one over it has surely been painted. */
+const unstack = (el) => requestAnimationFrame(() => requestAnimationFrame(() => el !== artOf(el.closest(".hero-slide") ?? document.body) && el.remove()));
+
 /** Puts a Pokémon on the stage. The last one stays until the next is ready to be
-    drawn, then they melt together, so the stage is never empty. When pages are
-    turned quickly they simply swap: fades would pile up into a flicker. The light
-    copy of the art stands in whenever the sharp one isn't ready yet. */
-async function place(mon) {
+    drawn, then they cross-fade, so the stage is never empty: the new Pokémon
+    rises a little as it comes in, the habitats melt together. When pages are
+    turned quickly the same fades are short, so they never pile up. The light copy
+    of the art stands in whenever the sharp one isn't ready yet. */
+async function place(mon, recolor = false) {
   const mine = ++job;
-  const quick = still() || performance.now() - lastTurn < 500;
+  const quick = performance.now() - lastTurn < 320;
   lastTurn = performance.now();
   // On a slow connection the last Pokémon does not linger under a new name.
-  late ||= setTimeout(() => activeSlide()?.classList.add("is-waiting"), 450);
+  clearTimeout(late);
+  if (activeSlide()?.dataset.species !== mon.speciesId)
+    late = setTimeout(() => activeSlide()?.classList.add("is-waiting"), 900);
   const photo = photoFor(mon.id);
   const light = heroArt(mon.id, art);
   const sharp = quick ? null : heroArt(mon.id, bigArt).then((p) => p ?? light);
   const [pic, view] = await Promise.all([sharp ? Promise.race([sharp, light]) : light, photo && picture(photo)]);
   if (mine !== job) return false;
   clearTimeout(late);
-  late = 0;
 
   const mark = pic ?? new Image();
+  // Turned back mid-fade: the picture is still on the stage, so it stays instead of fading in again.
+  const there = mark.isConnected, here = there || view?.isConnected;
   settle(mark);
   mark.className = "hero-mon";
   let slide = activeSlide();
   if (slide && slide.dataset.photo === String(photo)) {
     const old = [...slide.querySelectorAll(".hero-mon")].filter((m) => m !== mark);
-    const waited = slide.classList.contains("is-waiting");
     slide.classList.remove("is-waiting");
     slide.append(mark);
     old.slice(0, -1).forEach((m) => m.remove());
     const last = old.at(-1);
-    if (last) {
-      if (quick || waited) last.remove();
-      else {
-        mark.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
-        last.animate([{ opacity: 1 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }], { duration: 240, fill: "forwards" })
-          .finished.then(() => last.remove(), () => {});
-      }
-    }
+    if (last && !there) enter(mark, recolor ? "melt" : quick ? "quick" : "rise");
+    // The same Pokémon in other colors covers the last one exactly; another one doesn't.
+    if (last && there) last.remove();
+    else if (last) leave(last, recolor ? 300 : quick ? 130 : 260, recolor);
   } else {
     const stage = band.querySelector(".hero-stage");
     const old = [...stage.querySelectorAll(".hero-slide")];
@@ -339,21 +355,25 @@ async function place(mon) {
     old.forEach((o) => { o.classList.remove("is-active"); settle(o); });
     old.slice(0, -1).forEach((o) => o.remove());
     const last = old.at(-1);
-    if (last && !quick)
-      slide.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: "ease-out" }).finished.then(() => last.remove(), () => last.remove());
-    else last?.remove();
+    if (last && here) last.remove();
+    else if (last) {
+      const fade = slide.animate([{ opacity: 0 }, { opacity: 1 }], { duration: still() ? 0 : quick ? 130 : 480, easing: "ease-out" });
+      fade.finished.then(() => last.remove(), () => last.remove());
+      if (!quick) enter(mark, "lift");
+    }
     // The air drifts in once the pages stop turning.
     clearTimeout(airing);
     airing = setTimeout(() => slide.isConnected && setParticles(slide, habitatOf(mon.id)), 380);
   }
-  slide.dataset.mon = mon.id;
+  slide.dataset.species = mon.speciesId;
   clearTimeout(sharpening);
   if (!mark.src.includes("/full/")) sharpening = setTimeout(async () => {
     const big = await heroArt(mon.id, bigArt);
-    if (!big || mine !== job || !mark.isConnected) return;
+    if (!big || big === mark || mine !== job || !mark.isConnected) return;
     big.className = "hero-mon";
     settle(big);
-    mark.replaceWith(big);
+    mark.after(big);
+    unstack(mark);
   }, 300);
   return true;
 }
@@ -383,17 +403,17 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
     state.shiny = !state.shiny;
     saveShiny(state.shiny);
     shinyBtn.setAttribute("aria-pressed", String(state.shiny));
-    if (await place(mon) && state.shiny) {
-      const slide = activeSlide();
-      slide && artOf(slide).animate([{ filter: "brightness(1)" }, { filter: "brightness(1.9)", offset: 0.25 }, { filter: "brightness(1)" }], still() ? 0 : 700);
-      sparkle(slide);
-    }
+    // Same Pokémon, other colors: one melts into the other, then the stars.
+    if (await place(mon, true) && state.shiny) sparkle(activeSlide());
   };
   content.querySelectorAll("[data-form]").forEach((b) =>
     (b.onclick = () => render(sid, Number(b.dataset.form))));
 
   if (scroll) window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   if (await place(mon)) {
+    // The other coloring, ready for the Shiny button.
+    const turn = job;
+    setTimeout(() => turn === job && [art, bigArt].forEach((file) => picture(file(mon.id, !state.shiny))), 400);
     // Have the next pages ready, further ahead in the direction of travel.
     const at = order.indexOf(sid), way = at < cameFrom ? -1 : 1;
     cameFrom = at;
