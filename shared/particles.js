@@ -77,24 +77,25 @@ const HABITATS = {
 //   sway   how far it wanders from side to side, in px
 //   pulse  seconds for one slow brighten-and-dim
 //   spin   turns per minute, either way
-//   core   a second, hotter colour in the middle; these stay in sharp focus
+//   core   a second, brighter colour in the middle; these stay in sharp focus
+//   soft   blurred all through, with no hard edge at any distance
 //   cools  fades out as it climbs
 //   blinks goes dark between pulses
 //   haze   colour of the mist, smoke or blown dust low in the picture (a
 //          habitat with sunbeams takes their colour); clear air has none
 const KINDS = {
   pollen: { shape: "clump", color: "255, 240, 185", size: [2, 5], alpha: [0.3, 0.6], vx: [2, 7], vy: [-7, -2], sway: [8, 22], pulse: [6, 11], spin: [0.5, 2] },
-  sparks: { shape: "sliver", haze: "150, 92, 84", color: "255, 138, 48", core: "255, 240, 196", size: [2.4, 4.8], alpha: [0.8, 1], vx: [-3, 5], vy: [-28, -13], sway: [5, 14], pulse: [1.4, 3.2], spin: [3, 11], cools: true },
-  dust: { shape: "crumb", haze: "236, 196, 150", color: "255, 222, 180", size: [1.6, 4.5], alpha: [0.25, 0.5], vx: [9, 22], vy: [-2, 2], sway: [3, 9], pulse: [5, 9], spin: [1, 5] },
+  sparks: { shape: "sliver", haze: "150, 92, 84", color: "255, 98, 18", core: "255, 176, 72", size: [2.1, 3.6], alpha: [0.85, 1], vx: [-8, 14], vy: [-92, -46], sway: [6, 18], pulse: [0.7, 1.8], spin: [8, 26], cools: true },
+  dust: { shape: "crumb", soft: true, haze: "236, 196, 150", color: "255, 222, 180", size: [2.2, 5.6], alpha: [0.32, 0.62], vx: [9, 22], vy: [-2, 2], sway: [3, 9], pulse: [5, 9], spin: [1, 5] },
   snow: { shape: "snowflake", haze: "236, 244, 250", color: "255, 255, 255", size: [2.4, 6], alpha: [0.38, 0.68], vx: [-4, 3], vy: [10, 20], sway: [8, 20], pulse: [9, 15], spin: [1, 4] },
   frost: { shape: "chip", haze: "150, 200, 236", color: "214, 238, 255", size: [1.4, 3.6], alpha: [0.28, 0.55], vx: [-2, 3], vy: [2, 6], sway: [5, 12], pulse: [3, 7], spin: [1, 4] },
-  grit: { shape: "crumb", haze: "200, 170, 128", color: "255, 226, 170", size: [2, 5.4], alpha: [0.25, 0.5], vx: [-3, 3], vy: [-3, 2], sway: [5, 14], pulse: [6, 12], spin: [0.5, 2] },
+  grit: { shape: "crumb", soft: true, haze: "200, 170, 128", color: "255, 226, 170", size: [2.2, 5.6], alpha: [0.32, 0.62], vx: [-3, 3], vy: [-3, 2], sway: [5, 14], pulse: [6, 12], spin: [0.5, 2] },
   plankton: { shape: "crumb", haze: "120, 200, 214", color: "214, 248, 255", size: [1.5, 4], alpha: [0.22, 0.45], vx: [-3, 3], vy: [-4, 3], sway: [6, 16], pulse: [6, 12], spin: [0.5, 2] },
   spores: { shape: "clump", haze: "134, 156, 104", color: "214, 228, 168", size: [1.8, 4.8], alpha: [0.28, 0.55], vx: [-3, 4], vy: [-6, -1], sway: [8, 20], pulse: [7, 13], spin: [0.5, 2] },
   fireflies: { shape: "glow", haze: "120, 160, 110", color: "214, 255, 120", size: [3, 5.5], alpha: [0.45, 0.8], vx: [-4, 4], vy: [-4, 3], sway: [10, 26], pulse: [4, 9], spin: [0, 0], blinks: true },
 };
 
-const FRAME_MS = 1000 / 30;          // slow specks don't need more, and it saves battery
+const FRAME_MS = 1000 / 30;          // slow specks don't need more, and it saves battery (sparks get every frame)
 const EDGE = 34;                     // they wrap around just outside the picture
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const between = ([lo, hi]) => lo + Math.random() * (hi - lo);
@@ -176,7 +177,7 @@ const SHAPES = {
 };
 
 /** Draws one speck, once; `blur` (0 to 1) puts it out of focus. */
-function speck({ shape, color, core }, blur, near) {
+function speck({ shape, color, core, soft }, blur, near) {
   const c = document.createElement("canvas");
   c.width = c.height = 64;
   const g = c.getContext("2d");
@@ -185,12 +186,20 @@ function speck({ shape, color, core }, blur, near) {
   g.lineCap = "round";
   g.fillStyle = g.strokeStyle = `rgb(${color})`;
   g.shadowColor = `rgba(${color}, 0.9)`;
-  if (core) {                                  // crisp, white-hot in the middle
+  if (core) {                                  // crisp, brighter in the middle
     g.shadowBlur = 3;
     SHAPES[shape](g);
     g.shadowBlur = 0;
     g.scale(0.7, 0.7);
     g.fillStyle = `rgb(${core})`;
+    SHAPES[shape](g);
+    return c;
+  }
+  if (soft) {                                  // only its blur: the shape itself is drawn off the canvas
+    g.setTransform(10, 0, 0, 10, 32 - 200, 32);
+    g.shadowOffsetX = 200;
+    g.shadowColor = `rgb(${color})`;
+    g.shadowBlur = 9 + blur * 6;
     SHAPES[shape](g);
     return c;
   }
@@ -299,7 +308,7 @@ export function setParticles(slide, habitat) {
       ctx.setTransform(dpr, 0, 0, dpr, x * dpr, y * dpr);
       ctx.rotate(s.phase + (time / 60) * s.spin * Math.PI * 2);
       ctx.scale(1, 0.88 + 0.12 * Math.cos((time / s.tumble) * Math.PI * 2 + s.phase));   // tips a little as it turns
-      const r = s.size * (32 / 18);              // the stamp has room around it for the blur
+      const r = s.size * (kind.soft ? 32 / 10 : 32 / 18);   // the stamp has room around it for the blur
       ctx.drawImage(s.stamp, -r, -r, r * 2, r * 2);
     }
   };
@@ -309,7 +318,7 @@ export function setParticles(slide, habitat) {
     if (still.matches) { stop(); canvas.remove(); return; }
     frame = requestAnimationFrame(tick);
     const passed = now - last;
-    if (passed < FRAME_MS - 2) return;
+    if (!kind.core && passed < FRAME_MS - 2) return;
     last = now;
     time += Math.min(passed, 100) / 1000;     // carry on after a pause, don't jump
     draw();
