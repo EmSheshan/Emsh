@@ -49,6 +49,7 @@
 html {
   font-size: clamp(16px, 1.04vw, 22px);   /* type grows with big screens */
   overflow-x: clip;
+  overflow-y: scroll;   /* a short result list doesn't shift the page */
   scrollbar-color: var(--mid) var(--bg);
 }
 body {
@@ -1013,6 +1014,7 @@ a.fam-node:active img {
   color: var(--on);
 }
 .search-input {
+  flex: none;   /* the count beside it changes; the field doesn't */
   width: min(100%, 300px);
   height: 46px;
   padding: 0 18px;
@@ -1379,8 +1381,9 @@ a.fam-node:active img {
   .banner-from { bottom: 10px; padding: 5px 14px 6px; font-size: 0.95rem; }
   .actor { left: var(--mx); height: var(--mh); bottom: var(--mb); }
   .finder { flex-wrap: wrap; padding-block: 12px; }
-  .search-input { flex: 1; }
-  .count { order: 0; }
+  .finder { column-gap: 12px; }
+  .search-input { width: 53%; }
+  .count { order: 0; font-size: min(1.15rem * var(--fs), 5vw); }
   /* Two rows, the second set half a step along. */
   .type-filter-container { display: grid; grid-template-columns: repeat(19, 1fr); width: 100%; justify-items: center; }
   .type-filter-container .type-filter-btn { grid-column: span 2; margin: 0; translate: none; }
