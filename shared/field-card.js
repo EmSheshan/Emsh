@@ -136,6 +136,7 @@ function sparkle(slide) {
   }
 }
 
+const bars = {};
 function statsHTML(mon) {
   const rows = [["hp", "HP"], ["atk", "Attack"], ["def", "Defense"], ["spa", "Sp. Atk"], ["spd", "Sp. Def"], ["spe", "Speed"]];
   const bst = rows.reduce((t, [k]) => t + (mon.baseStats[k] ?? 0), 0);
@@ -143,8 +144,9 @@ function statsHTML(mon) {
     <section class="stats panel"><span class="stats-bg cut" aria-hidden="true"></span>
       <div class="stats-head"><h2>Base stats</h2><p class="stats-total" aria-label="Total ${bst}">${bst}</p></div>
       ${rows.map(([k, label]) => {
-        const v = mon.baseStats[k] ?? 0;
-        return `<div class="stat"><span>${label}</span><span class="stat-track"><span class="stat-fill" style="--v: ${Math.min(100, (v / 180) * 100)}%; background: var(--${k})"></span></span><b>${v}</b></div>`;
+        const v = mon.baseStats[k] ?? 0, was = bars[k] ?? 0;   // each bar moves on from the last Pokémon's
+        bars[k] = Math.min(100, (v / 180) * 100);
+        return `<div class="stat"><span>${label}</span><span class="stat-track"><span class="stat-fill" style="--was: ${was}%; --v: ${bars[k]}%; background: var(--${k})"></span></span><b>${v}</b></div>`;
       }).join("")}
     </section>`;
 }
@@ -212,6 +214,7 @@ const saveShiny = (on) => { try { localStorage.setItem(SHINY_KEY, on ? "1" : "0"
 /** The art to show: shiny when it's on and this Pokémon has shiny art, else normal. */
 async function heroArt(id) {
   if (state.shiny) { const s = art(id, true); if (await load(s)) return s; }
+  await load(art(id));
   return art(id);
 }
 let state = { id: null, form: 0, shiny: readShiny() };
@@ -243,23 +246,51 @@ function fitName(el) {
 }
 addEventListener("resize", () => fitName(content.querySelector("h1")));
 
-async function showSlide(mon) {
+/* Pages can be turned faster than pictures load. Every change to the stage is a
+   numbered job, and a job that is no longer the newest stops where it is, so a
+   late picture never lands on another Pokémon's page. */
+let job = 0;
+const activeSlide = () => band.querySelector(".hero-slide.is-active");
+
+/** Puts a Pokémon on the stage: keeps the background when it can, else fades in a new one. */
+async function place(mon, formeOnly = false) {
+  const mine = ++job;
+  const slide = activeSlide();
+  if (slide && (formeOnly || slide.dataset.mon === mon.id || samePhoto(mon))) await swapInPlace(slide, mon, mine);
+  else await showSlide(mon, mine);
+  return mine === job;
+}
+
+async function showSlide(mon, mine) {
   const stage = band.querySelector(".hero-stage");
   const photo = photoFor(mon.id);
+  activeSlide()?.classList.add("is-swapping");   // the last Pokémon leaves at once
   const [src] = await Promise.all([heroArt(mon.id), photo ? load(photo) : null]);
+  if (mine !== job) return;
+  const old = activeSlide();
+  stage.querySelectorAll(".hero-slide").forEach((o) => o !== old && o.remove());
   const slide = document.createElement("div");
   slide.className = "hero-slide";
+  slide.dataset.mon = mon.id;
   // The habitat, the soft light behind the Pokémon, the ground it stands on, its art.
-  slide.innerHTML = `<div class="hero-photo"></div><i class="halo"></i><i class="ground"></i><img class="hero-mon" alt="" src="${src}">`;
+  slide.innerHTML = `<div class="hero-photo"></div><i class="halo"></i><i class="ground"></i><img class="hero-mon" alt="">`;
   if (photo) slide.querySelector(".hero-photo").style.setProperty("--hero-photo", `url("${abs(photo)}")`);
-  slide.querySelectorAll("img").forEach((i) => i.addEventListener("error", (e) => (e.target.style.visibility = "hidden")));
+  setArt(slide, src);
   stage.append(slide);
   setParticles(slide, habitatOf(mon.id));
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    const old = stage.querySelectorAll(".hero-slide.is-active");
-    slide.classList.add("is-active");
-    old.forEach((o) => { o.classList.remove("is-active"); setTimeout(() => o.remove(), 900); });
-  }));
+  slide.getBoundingClientRect();   // start the fade from here
+  slide.classList.add("is-active");
+  if (old) {
+    old.classList.remove("is-active");
+    setTimeout(() => old.remove(), 700);
+  }
+}
+
+function setArt(slide, src) {
+  const img = slide.querySelector(".hero-mon");
+  img.style.visibility = "";
+  img.onerror = () => (img.style.visibility = "hidden");
+  img.src = src;
 }
 
 async function render(sid, formIndex = 0, { scroll = false } = {}) {
@@ -288,10 +319,8 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
     state.shiny = !state.shiny;
     saveShiny(state.shiny);
     shinyBtn.setAttribute("aria-pressed", String(state.shiny));
-    const src = await heroArt(mon.id);
-    band.querySelectorAll(".hero-slide.is-active .hero-mon").forEach((i) => (i.src = src));
-    if (state.shiny) {
-      const slide = band.querySelector(".hero-slide.is-active");
+    if (await place(mon) && state.shiny) {
+      const slide = activeSlide();
       slide?.querySelector(".hero-mon")?.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.9)", offset: 0.25 }, { filter: "brightness(1)" }], still() ? 0 : 700);
       sparkle(slide);
     }
@@ -302,8 +331,16 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
   if (scroll) window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   // Same forme family or same photo: keep the background still and just fade
   // the Pokémon (and name). A new photo cross-fades in with its slide.
-  if ((formeOnly || samePhoto(mon)) && swapInPlace(mon)) return;
-  await showSlide(mon);
+  if (await place(mon, formeOnly)) {
+    // Have the neighbours ready for the next turn of the page.
+    const at = order.indexOf(sid);
+    for (const next of [order[at + 1], order[at - 1]]) {
+      const p = next && forms.get(next)[0];
+      if (!p) continue;
+      heroArt(p.id);
+      if (photoFor(p.id)) load(photoFor(p.id));
+    }
+  }
 }
 
 // The Pokémon hops when it is pointed at or tapped, and the picture has a
@@ -341,30 +378,25 @@ function samePhoto(mon) {
     || (!photo && !el.style.getPropertyValue("--hero-photo"));
 }
 
-function swapInPlace(mon) {
-  const slide = band.querySelector(".hero-slide.is-active");
-  if (!slide) return false;
+async function swapInPlace(slide, mon, mine) {
   // A soft fade: the art (and photo, if this forme lives elsewhere) fade out,
   // swap, and fade back in -- no zoom or blur.
-  const img = slide.querySelector(".hero-mon");
   const photoEl = slide.querySelector(".hero-photo");
   const photo = photoFor(mon.id);
   const newPhoto = photo ? `url("${abs(photo)}")` : "none";
   const photoChanges = photoEl.style.getPropertyValue("--hero-photo") !== newPhoto;
-  const srcReady = heroArt(mon.id);     // starts loading during the fade-out
-  slide.classList.add("is-swapping");
-  if (photoChanges) slide.classList.add("is-swapping-photo");
-  setTimeout(async () => {
-    const src = await srcReady;
-    slide.querySelectorAll(".hero-mon").forEach((i) => (i.src = src));   // the art and its glow
-    img.alt = baseName(mon);
-    if (photoChanges) {
-      photoEl.style.setProperty("--hero-photo", newPhoto);
-      setParticles(slide, habitatOf(mon.id));
-    }
-    requestAnimationFrame(() => slide.classList.remove("is-swapping", "is-swapping-photo"));
-  }, 170);
-  return true;
+  const sameMon = slide.dataset.mon === mon.id;   // only its colours change
+  if (!sameMon) slide.classList.add("is-swapping");
+  slide.classList.toggle("is-swapping-photo", photoChanges);
+  const [src] = await Promise.all([heroArt(mon.id), photo ? load(photo) : null, sameMon ? null : new Promise((ok) => setTimeout(ok, 170))]);
+  if (mine !== job) return;
+  slide.dataset.mon = mon.id;
+  setArt(slide, src);
+  if (photoChanges) {
+    photoEl.style.setProperty("--hero-photo", newPhoto);
+    setParticles(slide, habitatOf(mon.id));
+  }
+  requestAnimationFrame(() => mine === job && slide.classList.remove("is-swapping", "is-swapping-photo"));
 }
 
 // A slim bar that slides down once the big band is scrolled away, so the
