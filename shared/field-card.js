@@ -193,12 +193,24 @@ function nodeHTML(p, current, viewing = null) {
     : `<a class="${cls}" href="?pokemon=${p.speciesId}" data-go="${p.speciesId}">${inner}</a>`;
 }
 
+/** How `p` evolves; formes can each have their own way (Yakoyza's four inks). */
+const methodFor = (p, viewing) => (viewing?.speciesId === p.id && viewing.evoMethod) || p.evoMethod;
+
+/** The ways to get a family's other formes, which have no tile of their own. */
+function formeMethodsHTML(p, viewing) {
+  const list = forms.get(p.id) ?? [];
+  const shown = viewing?.speciesId === p.id ? viewing.id : p.id;
+  const others = list.some((f) => f.isForme && f.evoMethod) ? list.filter((f) => f.id !== shown && f.evoMethod) : [];
+  return others.map((f) => `<li><b>${esc(f.name.replace("-", " "))}</b> ${esc(f.evoMethod)}</li>`).join("")
+    + children(p).map((k) => formeMethodsHTML(k, viewing)).join("");
+}
+
 function familyHTML(p, current, viewing) {
   const kids = children(p);
   if (!kids.length) return `<div class="fam-branch">${nodeHTML(p, current, viewing)}</div>`;
   return `<div class="fam-branch">${nodeHTML(p, current, viewing)}
     <div class="fam-kids">${kids.map((k) => `
-      <div class="fam-step"><span class="fam-arrow">${k.evoMethod ? `<span class="fam-method">${esc(k.evoMethod)}</span>` : ""}</span>${familyHTML(k, current, viewing)}</div>`).join("")}
+      <div class="fam-step"><span class="fam-arrow">${methodFor(k, viewing) ? `<span class="fam-method">${esc(methodFor(k, viewing))}</span>` : ""}</span>${familyHTML(k, current, viewing)}</div>`).join("")}
     </div></div>`;
 }
 
@@ -213,8 +225,9 @@ function evoHTML(mon) {
       <div class="fam-tree">${nodeHTML(top, mon.speciesId)}<p class="fam-note">${esc(baseName(mon))} transforms from ${esc(baseName(top))}.</p></div></section>`;
   }
   const solo = !children(top).length;
+  const formes = formeMethodsHTML(top, mon);
   return `<section class="family"><h2 class="entry-label">Family</h2>
-    <div class="fam-tree">${familyHTML(top, mon.speciesId, mon)}${solo ? '<p class="fam-note">Does not evolve.</p>' : ""}</div></section>`;
+    <div class="fam-tree">${familyHTML(top, mon.speciesId, mon)}${solo ? '<p class="fam-note">Does not evolve.</p>' : ""}</div>${formes ? `<ul class="fam-formes">${formes}</ul>` : ""}</section>`;
 }
 
 // ---------------------------------------------------------------- render

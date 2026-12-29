@@ -32,6 +32,7 @@
 //   evo           id(s) it evolves INTO — comma-separated for split evolutions
 //   evoMethod     how it evolves from its prevo, e.g. "Level 16" or "Fire Stone".
 //                 Stored on the child so each branch of a split evo can differ.
+//                 Extra formes can have their own (Yakoyza's four berries).
 //   environment   where it lives, in words ("Volcanic badlands"); shown in the
 //                 field notes and the hero caption
 //   background    the photo shown behind it: environments/<background>.jpg.
