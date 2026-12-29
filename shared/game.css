@@ -302,8 +302,7 @@ button.pill:hover {
 /* ---------------------------------------------------------------- habitat */
 
 /* The stage holds one slide per shown Pokémon: its painted habitat, the soft
-   light behind it, the shadow it stands on, and its art. field-card.js adds a
-   slide and cross-fades it in. */
+   light behind it, the shadow it stands on, and its art (place() in field-card.js). */
 .hero-stage,
 .hero-slide,
 .hero-photo {
@@ -315,18 +314,20 @@ button.pill:hover {
   background: var(--soft);
 }
 .hero-slide {
-  opacity: 0;
-  transition: opacity 0.6s ease;
-}
-.hero-slide.is-active,
-.hero-slide.is-under {
   opacity: 1;
+  transition: none;
 }
 .hero-photo {
-  background: var(--hero-photo, none) 50% 62% / cover no-repeat;
+  background: none;
   scale: 1.03;
   translate: calc(var(--px, 0) * -16px) calc(var(--py, 0) * -10px);
-  transition: opacity 0.25s ease, translate 0.5s ease-out;
+  transition: translate 0.5s ease-out;
+}
+.hero-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
 }
 .halo,
 .ground {
@@ -358,19 +359,14 @@ button.pill:hover {
   height: 90%;
   object-fit: contain;
   object-position: center bottom;
-  opacity: 0;
-  scale: 0.94;
+  opacity: 1;
   translate: calc(var(--px, 0) * 14px) calc(var(--py, 0) * 6px);
   transform-origin: 50% 100%;
-  transition: opacity 0.25s ease, scale 0.45s cubic-bezier(0.2, 1.4, 0.4, 1), translate 0.4s ease-out;
+  transition: opacity 0.2s ease, translate 0.4s ease-out;
 }
-.hero-slide.is-active .hero-mon {
-  opacity: 1;
-  scale: 1;
-}
-.hero-slide.is-swapping .hero-mon {
-  opacity: 0 !important;
-  transition: opacity 0.16s ease !important;
+/* The next Pokémon is slow to load. */
+.hero-slide.is-waiting .hero-mon {
+  opacity: 0;
 }
 .shiny-star {
   position: absolute;
@@ -624,10 +620,11 @@ button.pill:hover {
   display: block;
   height: 100%;
   width: var(--v);
-  animation: grow 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: grow 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes grow {
-  from { width: var(--was, 0%); }
+  from { width: 0; }
 }
 [data-region="lacadia"] :is(.stat-track, .stat-fill) {
   border-radius: 7px;
@@ -1172,6 +1169,12 @@ a.fam-node:active img {
 .types {
   display: flex;
   gap: 3px;
+}
+/* Even gaps, measured from the letters themselves and not from the invisible
+   room each font keeps above and below its line. */
+@supports (text-box: trim-both cap alphabetic) {
+  .name-row { gap: 8px; margin-top: 8px; }
+  .name-row :is(.dex-num, .name) { text-box: trim-both cap alphabetic; }
 }
 .type-image {
   width: 20px;
