@@ -302,7 +302,8 @@ button.pill:hover {
   opacity: 0;
   transition: opacity 0.6s ease;
 }
-.hero-slide.is-active {
+.hero-slide.is-active,
+.hero-slide.is-under {
   opacity: 1;
 }
 .hero-photo {
@@ -351,9 +352,7 @@ button.pill:hover {
   opacity: 1;
   scale: 1;
 }
-.hero-slide.is-swapping .hero-mon,
-.hero-slide.is-swapping-photo .hero-photo,
-.hero-slide.is-swapping-photo :is(.hero-particles, .hero-beams, .hero-haze) {
+.hero-slide.is-swapping .hero-mon {
   opacity: 0 !important;
   transition: opacity 0.16s ease !important;
 }
@@ -1286,10 +1285,10 @@ a.fam-node:active img {
   top: 0;
   left: 0;
   right: 0;
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   padding: 0 var(--pad);
   background: var(--deep);
   border-bottom: 4px solid var(--pop);
@@ -1308,6 +1307,22 @@ a.fam-node:active img {
   align-items: center;
   gap: 6px;
   min-height: 44px;
+}
+.mini-nav b,
+.mini-name {
+  flex: none;
+}
+a.mini-step { min-width: 44px; }
+.mini-step--next {
+  justify-self: end;
+  justify-content: flex-end;
+}
+/* Phones: arrows and numbers at the sides, the name only for the one on the page. */
+@media (max-width: 760px) {
+  .mini-step .mini-name { display: none; }
+}
+@media (max-width: 480px) {
+  .mini-now b { display: none; }
 }
 .mini-now {
   font-family: var(--font);

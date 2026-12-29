@@ -122,7 +122,7 @@ function powersHTML(mon) {
 
 // The games' shiny sparkle: stars pop at random spots over the Pokémon.
 function sparkle(slide) {
-  const art = slide?.querySelector(".hero-mon");
+  const art = slide && artOf(slide);
   if (!art) return;
   const a = art.getBoundingClientRect(), s = slide.getBoundingClientRect();
   const rand = (lo, hi) => lo + Math.random() * (hi - lo);
@@ -256,7 +256,7 @@ const activeSlide = () => band.querySelector(".hero-slide.is-active");
 async function place(mon, formeOnly = false) {
   const mine = ++job;
   const slide = activeSlide();
-  if (slide && (formeOnly || slide.dataset.mon === mon.id || samePhoto(mon))) await swapInPlace(slide, mon, mine);
+  if (slide && samePhoto(mon)) await swapInPlace(slide, mon, mine, formeOnly || slide.dataset.mon === mon.id);
   else await showSlide(mon, mine);
   return mine === job;
 }
@@ -281,13 +281,15 @@ async function showSlide(mon, mine) {
   slide.getBoundingClientRect();   // start the fade from here
   slide.classList.add("is-active");
   if (old) {
-    old.classList.remove("is-active");
+    // It stays underneath until the new one covers it, so nothing shows through.
+    old.classList.replace("is-active", "is-under");
     setTimeout(() => old.remove(), 700);
   }
 }
 
+const artOf = (slide) => [...slide.querySelectorAll(".hero-mon")].at(-1);
 function setArt(slide, src) {
-  const img = slide.querySelector(".hero-mon");
+  const img = artOf(slide);
   img.style.visibility = "";
   img.onerror = () => (img.style.visibility = "hidden");
   img.src = src;
@@ -307,24 +309,28 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
   document.title = `${mon.num != null ? `Nº ${pad(mon.num)} · ` : ""}${baseName(mon)} — ${region.title ?? `${region.name} Pokédex`}`;
   document.documentElement.style.setProperty("--t1", `var(--type-${(mon.types[0] ?? "Normal").toLowerCase()})`);
 
-  band.querySelector(".band-chrome").innerHTML = bandHTML(mon);
-  stickyNav(mon);
+  // Another form keeps the buttons over the picture and the slim bar as they are.
+  const chrome = band.querySelector(".band-chrome");
+  if (!formeOnly || !chrome.firstElementChild) {
+    chrome.innerHTML = bandHTML(mon);
+    stickyNav(mon);
+  }
   content.innerHTML = whoHTML(mon, list, formIndex) + statsHTML(mon) + powersHTML(mon) + notesHTML(mon) + evoHTML(mon);
   fitName(content.querySelector("h1"));
   markIndex(sid);
 
   const shinyBtn = band.querySelector(".pill--shiny");
   shinyBtn.setAttribute("aria-pressed", String(state.shiny));
-  shinyBtn.addEventListener("click", async () => {
+  shinyBtn.onclick = async () => {
     state.shiny = !state.shiny;
     saveShiny(state.shiny);
     shinyBtn.setAttribute("aria-pressed", String(state.shiny));
     if (await place(mon) && state.shiny) {
       const slide = activeSlide();
-      slide?.querySelector(".hero-mon")?.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.9)", offset: 0.25 }, { filter: "brightness(1)" }], still() ? 0 : 700);
+      slide && artOf(slide).animate([{ filter: "brightness(1)" }, { filter: "brightness(1.9)", offset: 0.25 }, { filter: "brightness(1)" }], still() ? 0 : 700);
       sparkle(slide);
     }
-  });
+  };
   content.querySelectorAll("[data-form]").forEach((b) =>
     b.addEventListener("click", () => render(sid, Number(b.dataset.form))));
 
@@ -378,25 +384,29 @@ function samePhoto(mon) {
     || (!photo && !el.style.getPropertyValue("--hero-photo"));
 }
 
-async function swapInPlace(slide, mon, mine) {
-  // A soft fade: the art (and photo, if this forme lives elsewhere) fade out,
-  // swap, and fade back in -- no zoom or blur.
-  const photoEl = slide.querySelector(".hero-photo");
-  const photo = photoFor(mon.id);
-  const newPhoto = photo ? `url("${abs(photo)}")` : "none";
-  const photoChanges = photoEl.style.getPropertyValue("--hero-photo") !== newPhoto;
-  const sameMon = slide.dataset.mon === mon.id;   // only its colours change
-  if (!sameMon) slide.classList.add("is-swapping");
-  slide.classList.toggle("is-swapping-photo", photoChanges);
-  const [src] = await Promise.all([heroArt(mon.id), photo ? load(photo) : null, sameMon ? null : new Promise((ok) => setTimeout(ok, 170))]);
+/* The background stays. Another form (or shiny) melts straight into place; another
+   species living here leaves first, since its name has already changed. */
+async function swapInPlace(slide, mon, mine, melt) {
+  slide.classList.toggle("is-swapping", !melt);
+  const [src] = await Promise.all([heroArt(mon.id), melt ? null : new Promise((ok) => setTimeout(ok, 170))]);
   if (mine !== job) return;
   slide.dataset.mon = mon.id;
-  setArt(slide, src);
-  if (photoChanges) {
-    photoEl.style.setProperty("--hero-photo", newPhoto);
-    setParticles(slide, habitatOf(mon.id));
+  if (!melt) {
+    setArt(slide, src);
+    requestAnimationFrame(() => mine === job && slide.classList.remove("is-swapping"));
+    return;
   }
-  requestAnimationFrame(() => mine === job && slide.classList.remove("is-swapping", "is-swapping-photo"));
+  slide.querySelectorAll(".hero-mon.is-old").forEach((i) => i.remove());
+  const old = artOf(slide);
+  if (old.src === new URL(src, location.href).href) return;
+  const next = old.cloneNode();
+  old.after(next);
+  setArt(slide, src);
+  await next.decode?.().catch(() => {});
+  old.classList.add("is-old");
+  const time = still() ? 0 : 260;
+  next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: time, easing: "ease-out" });
+  old.animate([{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0 }], { duration: time, fill: "forwards" }).finished.then(() => old.remove(), () => {});
 }
 
 // A slim bar that slides down once the big band is scrolled away, so the
@@ -412,9 +422,9 @@ function stickyNav(mon) {
   const step = (sid, dir) => {
     if (!sid) return `<span class="mini-step"></span>`;
     const p = forms.get(sid)[0];
-    return `<a class="mini-step mini-step--${dir}" href="?pokemon=${sid}" data-go="${sid}" data-stay>${p.num != null ? `<b>Nº ${pad(p.num)}</b><span class="mini-name"> ${esc(baseName(p))}</span>` : esc(baseName(p))}</a>`;
+    return `<a class="mini-step mini-step--${dir}" href="?pokemon=${sid}" data-go="${sid}" data-stay aria-label="${esc(baseName(p))}">${p.num != null ? `<b>Nº ${pad(p.num)}</b><span class="mini-name"> ${esc(baseName(p))}</span>` : `<span class="mini-name">${esc(baseName(p))}</span>`}</a>`;
   };
-  mini.innerHTML = `${step(order[i - 1], "prev")}<a class="mini-now" href="#">${mon.num != null ? `<b>Nº ${pad(mon.num)}</b> ` : ""}${esc(baseName(mon))}</a>${step(order[i + 1], "next")}`;
+  mini.innerHTML = `${step(order[i - 1], "prev")}<a class="mini-now" href="#">${mon.num != null ? `<b>Nº ${pad(mon.num)}</b> ` : ""}<span class="mini-name">${esc(baseName(mon))}</span></a>${step(order[i + 1], "next")}`;
 }
 
 // In-page navigation: prev/next, evolution nodes, the A–Z index. From down in
