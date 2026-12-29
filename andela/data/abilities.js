@@ -928,4 +928,9 @@ export const abilities = {
       "When the Pokémon enters battle, it shrouds the field in miasma for five turns. Grounded Pokémon that aren't Poison- or Steel-type lose 1/16 of their max HP each turn.",
     tag: "andela",
   },
+  "Hit and Run": {
+    description:
+      "Whenever this Pokémon switches out, the opposing Pokémon loses 1/8 of its max HP.",
+    tag: "andela",
+  },
 };
