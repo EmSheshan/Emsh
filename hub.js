@@ -8,7 +8,7 @@ import { parseCSV, buildDex, groupFamilies } from "./shared/pokeData.js";
 import { fillTile } from "./shared/tile.js";
 import { GILD } from "./shared/gild.js";
 
-const REGIONS = ["andela", "lacadia"];
+const REGIONS = ["lacadia", "andela"];
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const text = (url) => fetch(url).then((r) => (r.ok ? r.text() : "")).catch(() => "");
 

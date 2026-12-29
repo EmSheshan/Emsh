@@ -29,8 +29,9 @@
   background: var(--wall);
   display: grid;
   grid-template-rows: auto 1fr;
-  --wall: #f0b93f;
-  --floor: #d9962a;
+  --wall: #f7eeda;
+  --floor: #e9d9b9;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35 .5' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .38 0 0 0 0 .14 0 0 0 .9 -.36'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23g)' opacity='.22'/%3E%3C/svg%3E");
 }
 .home>.logo {
   position: absolute;
@@ -49,10 +50,10 @@
   justify-content: center;
   align-items: flex-end;
   gap: clamp(60px,12vw,210px);
-  --h: min(66dvh,44vw);
+  --h: min(63dvh,44vw);
   --fl: calc(100dvh - 82dvh);
   padding-bottom: 9dvh;
-  background: linear-gradient(var(--wall) 82dvh,var(--floor) 82dvh);
+  background: var(--grain), radial-gradient(90% 70% at 50% 34%, #fffaf0, transparent) , linear-gradient(var(--wall) 82dvh, color-mix(in srgb, var(--floor) 90%, #8a6a35) 82dvh, var(--floor) 88dvh);
 }
 .pick {
   position: relative;
@@ -94,6 +95,19 @@ html[data-closing] body > * {
   width: 0.55em;
   height: 0.55em;
 }
+/* The one line of introduction. */
+.hello {
+  position: absolute;
+  z-index: 1;
+  top: clamp(58px, 8.4dvh, 92px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 700 clamp(1.15rem, 1.75vw, 1.9rem)/1.2 Syne, sans-serif;
+  letter-spacing: -.01em;
+  color: #1b3324;
+  transition: opacity .3s;
+}
 .home-link {
   position: absolute;
   z-index: 2;
@@ -115,17 +129,33 @@ html[data-closing] body > * {
   width: calc(var(--bh)*var(--ra));
   perspective: 2400px;
 }
-.slot::before {
+/* Two shadows, as in daylight: a dark one right under the book, and a long soft
+   one falling behind it to the right. */
+.slot::before,
+.slot::after {
   content: "";
   position: absolute;
+  transition: opacity .3s;
+}
+.slot::before {
   left: -7%;
   right: 1%;
-  bottom: -2.2%;
-  height: 5%;
-  background: rgba(80,40,0,.38);
-  filter: blur(9px);
+  bottom: -1.6%;
+  height: 3.6%;
+  background: rgba(58,34,8,.55);
+  filter: blur(6px);
   border-radius: 50%;
-  transition: opacity .3s;
+}
+.slot::after {
+  z-index: -1;
+  left: 2%;
+  bottom: -1%;
+  width: 104%;
+  height: 62%;
+  background: linear-gradient(to top, rgba(88,56,18,.5), rgba(88,56,18,0));
+  filter: blur(14px);
+  transform-origin: 0 100%;
+  transform: skewX(-52deg) scaleY(.34);
 }
 .book {
   position: absolute;
@@ -239,7 +269,7 @@ html[data-closing] body > * {
 .busy .pick {
   pointer-events: none;
 }
-.busy .slot::before,.busy .lab {
+.busy .slot::before,.busy .slot::after,.busy .lab,.busy .hello {
   opacity: 0;
 }
 .lab {
@@ -280,7 +310,7 @@ html[data-closing] body > * {
 
 [data-region=lacadia] :is(.bk,.ly) {
   border-radius: calc(var(--bh)*.045);
-  background: #0b5f5c;
+  background: #8f1c1a;
 }
 .ly {
   transform: translateZ(calc(var(--T)*(var(--l)/11 - .5) - 3px));
@@ -289,7 +319,7 @@ html[data-closing] body > * {
   background: #e9c06a!important;
 }
 .ly:last-of-type {
-  background: #0f7f7b;
+  background: #b32721;
 }
 .pick[data-region=lacadia] .pg {
   inset: 4.200% 5% 4.200% 5%!important;
@@ -363,11 +393,12 @@ html[data-closing] body > * {
     justify-content: flex-start;
     gap: 0;
     padding: 0;
-    --h: min(35dvh,88vw);
-    background: linear-gradient(var(--wall) 45dvh,var(--floor) 45dvh 50dvh,var(--wall) 50dvh 95dvh,var(--floor) 95dvh);
+    --h: min(33dvh,84vw);
+    padding-top: 3dvh;
+    background: var(--grain), linear-gradient(var(--wall) 46dvh, var(--floor) 46dvh 51dvh, var(--wall) 51dvh 94dvh, var(--floor) 94dvh);
   }
   .pick {
-    height: 50dvh;
+    height: 48dvh;
     align-content: end;
     gap: 0;
     grid-template-rows: auto 5dvh;
@@ -375,6 +406,10 @@ html[data-closing] body > * {
   }
   .pick .slot {
     margin-bottom: -1dvh;
+  }
+  .hello {
+    top: 54px;
+    font-size: 1.1rem;
   }
   .lab {
     padding-top: 1dvh;

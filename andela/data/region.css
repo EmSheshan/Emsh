@@ -48,7 +48,6 @@ html[data-region="andela"] body,
   --w-name: 800;  --w-title: 800;  --thick: 0;  --track: -0.03em;  --track-title: -0.045em;
   --stripes: repeating-linear-gradient(115deg, transparent 0 26px, rgba(224, 165, 46, 0.34) 26px 27.5px);
   --pap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 80 80'%3E%3Cpath fill='none' stroke='%231b3324' stroke-opacity='0.0175' stroke-width='3' stroke-linecap='square' d='M50 50H30v10H20m30-10v10h10V50h10V30H60V20H50v10H30V20H20v10H10v20h10v10m60 20H50V70h10V60h10v10h10M20 60v10h10v10M0 70h10V60h10M50 0v10h10v10h10V10h10M0 10h10v10h10V10h10V0M0 40V0h40m40 40H0v40h40V0h40v80H40'/%3E%3C/svg%3E");     /* the page pattern, barely there */
-  --seal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M0 4v-1h1v-1h1v-1h1v-1h1h6v1h1v1h1v1h1v1h1v6h-1v1h-1v1h-1v1h-1v1h-6v-1h-1v-1h-1v-1h-1v-1h-1z'/%3E%3C/svg%3E");
   --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0Q11.500 8.500 20 10 11.500 11.500 10 20 8.500 11.500 0 10 8.500 8.500 10 0z'/%3E%3C/svg%3E");
   --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1h1v1h1v1H4v1H3v1H2V4H1V3H0V2h1V1h1zM2 2v1h1V2z' fill-rule='evenodd'/%3E%3C/svg%3E");
 }
@@ -105,6 +104,18 @@ html[data-region="andela"] body,
 [data-region="andela"] .banner {
   --banner-ink: var(--deep);
   --lean: -50deg;
+}
+[data-region="andela"] .banner::after {
+  left: 0;
+  top: -4%;
+  width: 240vw;
+  height: 62%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='300' viewBox='0 0 1600 300'%3E%3Cfilter id='f' x='-10%25' y='-40%25' width='120%25' height='180%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.014 .03' numOctaves='4' seed='8'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='58' xChannelSelector='R' yChannelSelector='G'/%3E%3CfeGaussianBlur stdDeviation='4'/%3E%3C/filter%3E%3Cg filter='url(%23f)' fill='%23fff'%3E%3Cg opacity='.75'%3E%3Cellipse cx='230' cy='120' rx='150' ry='30'/%3E%3Cellipse cx='290' cy='96' rx='80' ry='30'/%3E%3Cellipse cx='900' cy='70' rx='120' ry='20'/%3E%3Cellipse cx='1290' cy='150' rx='170' ry='30'/%3E%3Cellipse cx='1230' cy='122' rx='80' ry='30'/%3E%3C/g%3E%3Cg opacity='.45'%3E%3Cellipse cx='600' cy='190' rx='130' ry='16'/%3E%3Cellipse cx='1020' cy='200' rx='100' ry='14'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0 / 120vw 100% repeat-x;
+  opacity: 0.8;
+  animation: clouds 150s linear infinite;
+}
+@keyframes clouds {
+  to { transform: translateX(-120vw); }
 }
 [data-region="andela"] .scene {
   background-image: url(../../environments/painted/banner-andela.webp);

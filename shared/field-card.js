@@ -107,13 +107,16 @@ function powersHTML(mon) {
   };
   const abDesc = (a) => (typeof abilities[a] === "object" ? abilities[a].description : abilities[a]) || "";
   const mv = mon.signatureMove && moves[mon.signatureMove];
-  const abs_ = ab.map(([a, n]) => `<p>${isOriginal(a) ? `<span class="sign orig" title="${esc(region.name)} original"></span>` : ""}<b>${esc(a)}</b>${n ? ` <em>(${n})</em>` : ""} ${esc(abDesc(a))}</p>`).join("");
-  const facts = mv ? [mv.power ? `power ${mv.power}` : "", mv.accuracy && mv.accuracy !== true ? `accuracy ${mv.accuracy}` : "", mv.pp ? `${mv.pp} PP` : ""].filter(Boolean).join(", ") : "";
+  const abs_ = ab.map(([a, n]) => `<div class="ability"><h3>${isOriginal(a) ? `<span class="sign orig" title="${esc(region.name)} original"></span>` : ""}${esc(a)}${n ? ` <em>Hidden</em>` : ""}</h3><p>${esc(abDesc(a))}</p></div>`).join("");
+  const facts = mv ? [["Power", mv.power], ["Accuracy", mv.accuracy !== true && mv.accuracy], ["PP", mv.pp]].filter(([, v]) => v) : [];
   const icon = (src, alt) => `<img src="${SHARED}${src}" alt="${alt}" title="${alt}">`;
   return `
     <section class="powers">
-      ${abs_ ? `<div><h2>${ab.length > 1 ? "Abilities" : "Ability"}</h2>${abs_}</div>` : ""}
-      ${mv ? `<div><h2>Signature move</h2><p><b>${esc(mon.signatureMove)}</b><span class="move-icons">${mv.type ? icon(`typeIcons/${mv.type}.png`, mv.type) : ""}${mv.category ? icon(`moveIcons/${mv.category}.png`, mv.category) : ""}</span>${facts ? ` <em>(${facts})</em>` : ""} ${esc(mv.description || "")}</p></div>` : ""}
+      ${abs_ ? `<h2>${ab.length > 1 ? "Abilities" : "Ability"}</h2><div class="abilities">${abs_}</div>` : ""}
+      ${mv ? `<div class="move cut" style="--c: ${typeVar(mv.type ?? "Normal")}"><div class="move-head"><h2>Signature move</h2>
+        ${facts.length ? `<dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}</div>
+        <h3>${esc(mon.signatureMove)}<span class="move-icons">${mv.type ? icon(`typeIcons/${mv.type}.png`, mv.type) : ""}${mv.category ? icon(`moveIcons/${mv.category}.png`, mv.category) : ""}</span></h3>
+        <p>${esc(mv.description || "")}</p></div>` : ""}
     </section>`;
 }
 
@@ -246,7 +249,7 @@ async function showSlide(mon) {
   const [src] = await Promise.all([heroArt(mon.id), photo ? load(photo) : null]);
   const slide = document.createElement("div");
   slide.className = "hero-slide";
-  // The habitat, the pale shape behind the Pokémon, the ground it stands on, its art.
+  // The habitat, the soft light behind the Pokémon, the ground it stands on, its art.
   slide.innerHTML = `<div class="hero-photo"></div><i class="halo"></i><i class="ground"></i><img class="hero-mon" alt="" src="${src}">`;
   if (photo) slide.querySelector(".hero-photo").style.setProperty("--hero-photo", `url("${abs(photo)}")`);
   slide.querySelectorAll("img").forEach((i) => i.addEventListener("error", (e) => (e.target.style.visibility = "hidden")));
@@ -287,7 +290,11 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
     shinyBtn.setAttribute("aria-pressed", String(state.shiny));
     const src = await heroArt(mon.id);
     band.querySelectorAll(".hero-slide.is-active .hero-mon").forEach((i) => (i.src = src));
-    if (state.shiny) sparkle(band.querySelector(".hero-slide.is-active"));
+    if (state.shiny) {
+      const slide = band.querySelector(".hero-slide.is-active");
+      slide?.querySelector(".hero-mon")?.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.9)", offset: 0.25 }, { filter: "brightness(1)" }], still() ? 0 : 700);
+      sparkle(slide);
+    }
   });
   content.querySelectorAll("[data-form]").forEach((b) =>
     b.addEventListener("click", () => render(sid, Number(b.dataset.form))));
@@ -298,6 +305,31 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
   if ((formeOnly || samePhoto(mon)) && swapInPlace(mon)) return;
   await showSlide(mon);
 }
+
+// The Pokémon hops when it is pointed at or tapped, and the picture has a
+// little depth: the habitat and the Pokémon slide apart as the pointer moves.
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+let hopped = 0;
+function hop(img) {
+  if (still() || performance.now() - hopped < 900) return;
+  hopped = performance.now();
+  img.animate([
+    { transform: "none" },
+    { transform: "scale(1.03, 0.96)", offset: 0.18 },
+    { transform: "translateY(-4.5%) scale(0.985, 1.025)", offset: 0.48, easing: "ease-in" },
+    { transform: "scale(1.025, 0.97)", offset: 0.8 },
+    { transform: "none" },
+  ], { duration: 560, easing: "ease-out" });
+}
+for (const type of ["pointerover", "pointerdown"])
+  band.addEventListener(type, (e) => e.target.classList.contains("hero-mon") && hop(e.target));
+band.addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse" || still()) return;
+  const b = band.getBoundingClientRect();
+  band.style.setProperty("--px", ((e.clientX - b.left) / b.width - 0.5).toFixed(3));
+  band.style.setProperty("--py", ((e.clientY - b.top) / b.height - 0.5).toFixed(3));
+});
+band.addEventListener("pointerleave", () => { band.style.removeProperty("--px"); band.style.removeProperty("--py"); });
 
 // Changing forme keeps the same slide: the art (and the photo, if this forme
 // lives somewhere else) change on the spot -- no cross-fade, no blur-zoom.
