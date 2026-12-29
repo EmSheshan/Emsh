@@ -1,5 +1,5 @@
 // particles.js — what hangs in the air of a habitat photo: a few faint specks
-// (pollen in the woods, sparks over lava) and, where the photo's own light
+// (pollen in the woods, sparks over lava, bubbles under water) and, where the photo's own light
 // calls for it, soft sunbeams and a slow haze. Used by every hero (hub.js, field.js,
 // field-card.js); styled by .hero-particles, .hero-beams and .hero-haze in field.css.
 //
@@ -10,36 +10,38 @@
 // Photo name (environments/<name>.jpg) -> what's in its air. A habitat that
 // isn't listed stays as it is.
 //   specks  one of KINDS below
+//   also    a second kind, just a few of them
 //   beams   from: where the light comes from, in % of the picture (well
 //           above it, so the shafts run nearly side by side); aim: which way it falls (180 = straight down, less = to the
-//           right); color; strength
+//           right); color; strength (bright photos need more). They suit
+//           leaves, cloud, mist and water, not a plain clear sky or night
 const HABITATS = {
   // sun through leaves or water
-  "bluebell-woods": { specks: "pollen", beams: { from: [30, -70], aim: 165, color: "255, 238, 196", strength: 0.45 } },
-  "bamboo": { specks: "pollen", beams: { from: [52, -70], aim: 180, color: "240, 255, 190", strength: 0.3 } },
-  "forest": { specks: "pollen", beams: { from: [80, -70], aim: 193, color: "214, 255, 226", strength: 0.28 } },
-  "jungle": { specks: "pollen", beams: { from: [45, -70], aim: 178, color: "244, 255, 226", strength: 0.26 } },
-  "dark-jungle": { specks: "pollen", beams: { from: [78, -70], aim: 192, color: "170, 235, 235", strength: 0.2 } },
-  "sunlit-sea": { specks: "plankton", beams: { from: [48, -70], aim: 180, color: "205, 246, 255", strength: 0.32 } },
+  "bluebell-woods": { specks: "pollen", beams: { from: [30, -70], aim: 165, color: "255, 238, 196", strength: 0.5 } },
+  "bamboo": { specks: "pollen", beams: { from: [52, -70], aim: 180, color: "240, 255, 190", strength: 0.36 } },
+  "forest": { specks: "pollen", beams: { from: [80, -70], aim: 193, color: "214, 255, 226", strength: 0.34 } },
+  "jungle": { specks: "pollen", beams: { from: [45, -70], aim: 178, color: "244, 255, 226", strength: 0.32 } },
+  "dark-jungle": { specks: "pollen", beams: { from: [78, -70], aim: 192, color: "170, 235, 235", strength: 0.24 } },
+  "sunlit-sea": { specks: "plankton", also: "bubbles", beams: { from: [48, -70], aim: 180, color: "205, 246, 255", strength: 0.36 } },
   // fields and gardens
   "meadow": { specks: "pollen" },
-  "cloudy-peaks": { specks: "pollen" },
-  "farm": { specks: "pollen" },
-  "wheat-field": { specks: "pollen" },
+  "cloudy-peaks": { specks: "pollen", beams: { from: [35, -70], aim: 176, color: "214, 230, 250", strength: 0.42 } },
+  "farm": { specks: "pollen", beams: { from: [50, -70], aim: 180, color: "255, 244, 206", strength: 0.42 } },
+  "wheat-field": { specks: "pollen", beams: { from: [62, -70], aim: 184, color: "255, 240, 200", strength: 0.42 } },
   "desert-rain": { specks: "pollen" },
-  "vegetable-garden": { specks: "pollen" },
+  "vegetable-garden": { specks: "pollen", beams: { from: [30, -70], aim: 170, color: "246, 255, 214", strength: 0.42 } },
   "standing-stones": { specks: "pollen" },
   "rocky-plain": { specks: "pollen" },
-  "marsh": { specks: "pollen" },
-  "lotus": { specks: "pollen" },
-  "mossy-pond": { specks: "pollen" },
-  "pine-path": { specks: "pollen" },
-  "jungle-pyramid": { specks: "pollen" },
-  "autumn-trees": { specks: "pollen" },
-  "sakura-canal": { specks: "pollen" },
+  "marsh": { specks: "pollen", beams: { from: [40, -70], aim: 176, color: "255, 230, 186", strength: 0.46 } },
+  "lotus": { specks: "pollen", beams: { from: [65, -70], aim: 186, color: "206, 246, 226", strength: 0.32 } },
+  "mossy-pond": { specks: "pollen", beams: { from: [35, -70], aim: 172, color: "240, 255, 200", strength: 0.44 } },
+  "pine-path": { specks: "pollen", beams: { from: [35, -70], aim: 172, color: "255, 232, 196", strength: 0.42 } },
+  "jungle-pyramid": { specks: "pollen", beams: { from: [70, -70], aim: 188, color: "226, 244, 255", strength: 0.36 } },
+  "autumn-trees": { specks: "pollen", beams: { from: [62, -70], aim: 185, color: "255, 232, 190", strength: 0.46 } },
+  "sakura-canal": { specks: "pollen", beams: { from: [48, -70], aim: 180, color: "255, 236, 238", strength: 0.4 } },
   "dusk-pines": { specks: "pollen" },
   "gray-forest": { specks: "pollen" },
-  "misty-forest": { specks: "pollen" },
+  "misty-forest": { specks: "pollen", beams: { from: [55, -70], aim: 182, color: "150, 196, 222", strength: 0.26 } },
   "fireflies": { specks: "fireflies" },
   // fire
   "lava-sea": { specks: "sparks" },
@@ -50,7 +52,7 @@ const HABITATS = {
   "desert-night": { specks: "dust" },
   "agave-field": { specks: "dust" },
   // cold
-  "frosted-forest": { specks: "snow" },
+  "frosted-forest": { specks: "snow", beams: { from: [66, -70], aim: 186, color: "226, 242, 255", strength: 0.42 } },
   "frosted-hills": { specks: "snow" },
   "snow": { specks: "snow" },
   "snowy-shore": { specks: "snow" },
@@ -58,15 +60,15 @@ const HABITATS = {
   "ice-cave": { specks: "frost" },
   // underground
   "cave": { specks: "grit" },
-  "murk": { specks: "spores" },
+  "murk": { specks: "spores", also: "bubbles", beams: { from: [40, -70], aim: 176, color: "206, 226, 170", strength: 0.34 } },
   "cavern": { specks: "grit" },
   "crystal-cave": { specks: "grit" },
-  "green-cave": { specks: "grit" },
+  "green-cave": { specks: "grit", beams: { from: [48, -70], aim: 180, color: "232, 248, 226", strength: 0.36 } },
   "sea-cave": { specks: "grit" },
   "carved-tunnel": { specks: "grit" },
   "cave-painting": { specks: "grit" },
   // under water
-  "jellyfish": { specks: "plankton" },
+  "jellyfish": { specks: "plankton", also: "bubbles" },
 };
 
 // Each value is a [from, to] range that every speck picks from.
@@ -80,6 +82,7 @@ const HABITATS = {
 //   core   a second, brighter colour in the middle; these stay in sharp focus
 //   soft   blurred all through, with no hard edge at any distance
 //   cools  fades out as it climbs
+//   upright never turns, so its glint stays on top
 //   blinks goes dark between pulses
 //   haze   colour of the mist, smoke or blown dust low in the picture (a
 //          habitat with sunbeams takes their colour); clear air has none
@@ -92,6 +95,7 @@ const KINDS = {
   grit: { shape: "crumb", soft: true, haze: "200, 170, 128", color: "255, 226, 170", size: [2.2, 5.6], alpha: [0.32, 0.62], vx: [-3, 3], vy: [-3, 2], sway: [5, 14], pulse: [6, 12], spin: [0.5, 2] },
   plankton: { shape: "crumb", haze: "120, 200, 214", color: "214, 248, 255", size: [1.5, 4], alpha: [0.22, 0.45], vx: [-3, 3], vy: [-4, 3], sway: [6, 16], pulse: [6, 12], spin: [0.5, 2] },
   spores: { shape: "clump", haze: "134, 156, 104", color: "214, 228, 168", size: [1.8, 4.8], alpha: [0.28, 0.55], vx: [-3, 4], vy: [-6, -1], sway: [8, 20], pulse: [7, 13], spin: [0.5, 2] },
+  bubbles: { shape: "bubble", color: "226, 248, 255", size: [2.8, 7.5], alpha: [0.65, 1], vx: [-2, 2], vy: [-34, -15], sway: [4, 11], pulse: [5, 9], spin: [0, 0], upright: true },
   fireflies: { shape: "glow", haze: "120, 160, 110", color: "214, 255, 120", size: [3, 5.5], alpha: [0.45, 0.8], vx: [-4, 4], vy: [-4, 3], sway: [10, 26], pulse: [4, 9], spin: [0, 0], blinks: true },
 };
 
@@ -168,6 +172,30 @@ const SHAPES = {
       g.stroke();
     }
   },
+  // A bubble: a thin uneven skin, a faint filling and a glint, a little squashed.
+  bubble(g) {
+    const { shadowBlur } = g;
+    g.scale(1, between([0.84, 0.97]));
+    g.shadowBlur = shadowBlur * 0.4;
+    g.lineWidth = 0.13;
+    for (const [from, to, strength] of [[0, 2, 0.45], [0.95, 1.65, 0.5], [0.05, 0.5, 0.35]]) {
+      g.save();
+      g.globalAlpha *= strength;
+      g.beginPath();
+      g.arc(0, 0, 0.9, from * Math.PI, to * Math.PI);
+      g.stroke();
+      g.restore();
+    }
+    g.save();
+    g.globalAlpha *= 0.12;
+    g.beginPath();
+    g.arc(0, 0, 0.86, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+    g.beginPath();
+    g.ellipse(-0.36, -0.4, 0.2, 0.12, -0.8, 0, Math.PI * 2);
+    g.fill();
+  },
   // A firefly is the one thing here that really is a round light.
   glow(g) {
     g.beginPath();
@@ -209,22 +237,25 @@ function speck({ shape, color, core, soft }, blur, near) {
   return c;
 }
 
-// Five shafts fanning out from the light, none the same: degrees off the aim,
-// width in degrees, strength. Wide screens fan them out, phones draw them in.
-const SHAFTS = [[-31, 5, 0.6], [-17, 9, 1], [-5, 3.5, 0.7], [8, 12, 0.85], [25, 6, 0.55]];
+// Five wide shafts fanning out from the light, none the same: degrees off the
+// aim, width in degrees, strength. Wide screens fan them out, phones draw them in.
+const SHAFTS = [[-32, 11, 0.6], [-17, 18, 0.95], [-3, 9, 0.75], [11, 21, 0.85], [28, 13, 0.6]];
+
+// How bright a shaft is from one side to the other: a slow swell and fall, so
+// it has no edge you can point at.
+const SWELL = [[0, 0], [0.12, 0.05], [0.26, 0.28], [0.4, 0.78], [0.5, 1], [0.62, 0.76], [0.76, 0.3], [0.89, 0.06], [1, 0]];
 
 /** Soft shafts of light; they brighten and dim very slowly (field.css). */
 function sunbeams({ from, aim, color, strength }, spread) {
   const box = document.createElement("div");
   box.className = "hero-beams";
   box.setAttribute("aria-hidden", "true");
-  box.style.setProperty("--from", `${from[0]}% ${from[1]}%`);
-  box.style.setProperty("--light", color);
   for (const [off, across, share] of SHAFTS) {
-    const width = across * Math.min(1, spread + 0.1);
+    const width = across * Math.min(1, spread + 0.15);
+    const start = aim + off * spread + between([-2, 2]) - width / 2;
+    const stops = SWELL.map(([at, glow]) => `rgba(${color}, ${glow}) ${(at * width).toFixed(2)}deg`);
     const shaft = document.createElement("i");
-    shaft.style.setProperty("--start", `${aim + off * spread + between([-2, 2]) - width / 2}deg`);
-    shaft.style.setProperty("--wide", `${width}deg`);
+    shaft.style.backgroundImage = `conic-gradient(from ${start.toFixed(2)}deg at ${from[0]}% ${from[1]}%, ${stops.join(", ")})`;
     shaft.style.setProperty("--glow", (strength * share).toFixed(3));
     shaft.style.animationDuration = `${between([9, 16]).toFixed(1)}s`;
     shaft.style.animationDelay = `${between([-16, 0]).toFixed(1)}s`;
@@ -276,9 +307,10 @@ export function setParticles(slide, habitat) {
 
   // 16 on a phone (the Pokémon hides a few), up to 22 across a wide screen.
   const count = Math.round(Math.min(22, Math.max(16, slide.clientWidth / 60)));
-  const specks = Array.from({ length: count }, (_, i) => {
+  const some = (kind, many) => Array.from({ length: many }, (_, i) => {
     const far = depth(i, kind);
     return {
+      kind,
       x: Math.random(), y: Math.random(),
       stamp: speck(kind, far.blur, far.near),
       size: far.size * (kind.size[0] + (kind.size[1] - kind.size[0]) * Math.random() ** 1.6),
@@ -289,6 +321,8 @@ export function setParticles(slide, habitat) {
       pulse: between(kind.pulse), phase: Math.random() * Math.PI * 2,
     };
   });
+  const specks = some(kind, count);
+  if (air.also) specks.push(...some(KINDS[air.also], Math.round(count * 0.7)));
 
   let w = 0, h = 0, dpr = 1, time = 0, last = 0, frame = 0;
 
@@ -302,13 +336,13 @@ export function setParticles(slide, habitat) {
       const x = wrap(s.x * w + s.vx * time + sway, w + EDGE * 2) - EDGE;
       const y = wrap(s.y * h + s.vy * time, h + EDGE * 2) - EDGE;
       const pulse = Math.sin((time / s.pulse) * Math.PI * 2 + s.phase);
-      let a = s.alpha * (kind.blinks ? Math.max(0, pulse) ** 1.5 : 0.65 + 0.35 * pulse);
-      if (kind.cools) a *= Math.min(1, Math.max(0, y / h) * 2.5);   // sparks die out as they climb
+      let a = s.alpha * (s.kind.blinks ? Math.max(0, pulse) ** 1.5 : 0.65 + 0.35 * pulse);
+      if (s.kind.cools) a *= Math.min(1, Math.max(0, y / h) * 2.5);   // sparks die out as they climb
       ctx.globalAlpha = a;
       ctx.setTransform(dpr, 0, 0, dpr, x * dpr, y * dpr);
-      ctx.rotate(s.phase + (time / 60) * s.spin * Math.PI * 2);
+      if (!s.kind.upright) ctx.rotate(s.phase + (time / 60) * s.spin * Math.PI * 2);
       ctx.scale(1, 0.88 + 0.12 * Math.cos((time / s.tumble) * Math.PI * 2 + s.phase));   // tips a little as it turns
-      const r = s.size * (kind.soft ? 32 / 10 : 32 / 18);   // the stamp has room around it for the blur
+      const r = s.size * (s.kind.soft ? 32 / 10 : 32 / 18);   // the stamp has room around it for the blur
       ctx.drawImage(s.stamp, -r, -r, r * 2, r * 2);
     }
   };
