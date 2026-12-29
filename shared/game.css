@@ -511,6 +511,7 @@ button.pill:hover {
 .pill--shiny { right: 44px; bottom: 48px; }
 
 .who {
+  position: relative;
   grid-column: 8 / 13;
   padding-top: 20px;
 }
@@ -521,6 +522,7 @@ button.pill:hover {
   color: var(--num);
 }
 .who h1 {
+  height: var(--name-line, 1.02em);
   margin: 0 0 0 -0.03em;
   overflow: visible;
   font-size: clamp(2.8rem, 5.4vw, 6rem);
@@ -528,6 +530,10 @@ button.pill:hover {
   letter-spacing: var(--track);
   white-space: nowrap;
   font-weight: var(--w-name);
+}
+.who h1 span {
+  display: inline-block;
+  line-height: 1;
 }
 .kind {
   font-style: italic;
@@ -546,11 +552,17 @@ button.pill:hover {
   margin-left: 8px;
   color: var(--mid);
 }
+/* Forms stand in the number's line, at the far end, so a Pokémon with forms
+   keeps its stats where everyone else's are. */
 .form-tabs {
+  position: absolute;
+  right: 0;
+  top: 8px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  margin-top: 6px;
+  gap: 18px;
+}
+@media (min-width: 641px) and (orientation: landscape), (min-width: 901px) {
+  .form-tabs.form-tabs { clip-path: none; }
 }
 .form-tabs button {
   min-height: 40px;
@@ -1369,9 +1381,10 @@ a.mini-step { min-width: 44px; }
 
 @media (max-width: 900px) and (orientation: portrait), (max-width: 640px) {
   :root { --bar: 54px; }
-  .bar { gap: clamp(9px, 3.6vw, 24px); font-size: clamp(0.92rem, 4vw, 1.0625rem); }
-  .bar nav { gap: clamp(10px, 3.6vw, 24px); }
-  .bar .logo { font-size: 1.25rem; }
+  .bar { gap: clamp(6px, 3.2vw, 24px); font-size: clamp(0.8rem, 3.85vw, 1.0625rem); }
+  .bar nav { gap: clamp(7px, 3.2vw, 24px); }
+  .bar .logo { font-size: clamp(1.08rem, 5vw, 1.25rem); }
+  .bar nav a { white-space: nowrap; }
   .spread { display: block; padding-bottom: 24px; }
   .stage {
     height: min(96vw, 58dvh);
@@ -1386,6 +1399,12 @@ a.mini-step { min-width: 44px; }
   .pill--shiny { right: 12px; bottom: 14px; }
   .who { padding-top: 16px; }
   .who h1 { font-size: 15.5vw; }
+  /* One line for the types, always: the size moves up beside the number. */
+  .size { position: absolute; right: 0; top: 16px; line-height: 1.75; }
+  /* Forms sit on the picture, across from Shiny. */
+  .form-tabs { left: calc(12px - var(--pad)); right: auto; top: -52px; z-index: 5; gap: 0; padding: 0 6px; background: var(--deep); --s: 3px; }
+  .form-tabs button { min-height: 38px; padding: 0 9px; border-bottom-width: 3px; font-weight: 500; color: var(--on); }
+  .form-tabs button[aria-selected="true"] { color: var(--total); border-color: var(--total); }
   .stats { margin: 20px calc(var(--pad) * -1) 0; padding-left: var(--pad); }
   .stats-bg { inset: 0 -40px 0 -40px; }
   .stat { height: 30px; }

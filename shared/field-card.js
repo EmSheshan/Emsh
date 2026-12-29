@@ -20,6 +20,8 @@ const pad = (n) => String(n).padStart(3, "0");
 const baseName = (p) => p.name.split("-")[0];
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const art = (id, shiny = false) => `data/pokemonArt/${id}${shiny ? "_shiny" : ""}.webp`;
+// The sharper copy, for the Pokémon on the stage.
+const bigArt = (id, shiny) => art(id, shiny).replace("pokemonArt/", "pokemonArt/full/");
 
 // ---------------------------------------------------------------- data
 
@@ -74,15 +76,15 @@ function bandHTML(mon) {
 /** Number, name, kind, types, size, forms. */
 function whoHTML(mon, list, formIndex) {
   const formTabs = list.length > 1
-    ? `<div class="form-tabs" role="tablist" aria-label="Forms">${list.map((f, k) =>
+    ? `<div class="form-tabs cut" role="tablist" aria-label="Forms">${list.map((f, k) =>
         `<button role="tab" aria-selected="${k === formIndex}" data-form="${k}">${esc(f.forme || f.name.split("-")[1] || "Base")}</button>`).join("")}</div>`
     : "";
   const size = [mon.heightm != null ? `${mon.heightm} m` : "", mon.weightkg != null ? `${mon.weightkg} kg` : ""].filter(Boolean).join(", ");
   return `
     <section class="who">
-      ${mon.num != null ? `<p class="num">Nº ${pad(mon.num)}</p>` : ""}
-      <h1>${esc(baseName(mon))}</h1>
-      ${mon.kind ? `<p class="kind">The ${esc(mon.kind)} Pokémon</p>` : ""}
+      <p class="num">${mon.num != null ? `Nº ${pad(mon.num)}` : "&nbsp;"}</p>
+      <h1><span>${esc(baseName(mon))}</span></h1>
+      <p class="kind">${mon.kind ? `The ${esc(mon.kind)} Pokémon` : "&nbsp;"}</p>
       <div class="who-row">${mon.types.map(typeChip).join("")}${size ? `<span class="size">${size}</span>` : ""}</div>
       ${formTabs}
     </section>`;
@@ -215,7 +217,7 @@ function picture(src) {
   }
   shelf.delete(src);
   shelf.set(src, p);
-  if (shelf.size > 14) shelf.delete(shelf.keys().next().value);
+  if (shelf.size > 20) shelf.delete(shelf.keys().next().value);
   return p;
 }
 
@@ -244,8 +246,10 @@ function sync(a, b) {
 const SHINY_KEY = "emsh:shiny";
 const readShiny = () => { try { return localStorage.getItem(SHINY_KEY) === "1"; } catch { return false; } };
 const saveShiny = (on) => { try { localStorage.setItem(SHINY_KEY, on ? "1" : "0"); } catch {} };
-/** The art to show: shiny when it's on and this Pokémon has shiny art, else normal. */
-const heroArt = async (id) => (state.shiny && await picture(art(id, true))) || picture(art(id));
+/** The art to show: shiny when it's on and this Pokémon has shiny art, else normal.
+    `file` picks the copy: `art` (light, quick to draw) or `bigArt` (sharp). */
+const heroArt = async (id, file) => (state.shiny && await picture(file(id, true))) || picture(file(id));
+
 let state = { id: null, form: 0, shiny: readShiny() };
 
 function markIndex(sid) {
@@ -257,35 +261,37 @@ function markIndex(sid) {
 }
 
 // The big name: start from the size CSS gives it, then shrink until the real
-// rendered width fits its column (letter widths vary too much to guess).
+// rendered width fits its column (letter widths vary too much to guess). Only
+// the letters shrink: the line keeps its height, so nothing below it moves.
 function fitName(el) {
-  if (!el) return;
-  el.style.fontSize = "";
+  const name = el?.firstElementChild;
+  if (!name) return;
   const fit = () => {
-    el.style.fontSize = "";
+    name.style.fontSize = "";
     const room = el.clientWidth;
-    let size = parseFloat(getComputedStyle(el).fontSize);
-    for (let i = 0; i < 12 && el.scrollWidth > room && size > 28; i++) {
-      size *= Math.max(0.6, (room / el.scrollWidth) * 0.99);
-      el.style.fontSize = `${size}px`;
+    let size = parseFloat(getComputedStyle(name).fontSize);
+    for (let i = 0; i < 12 && name.offsetWidth > room && size > 24; i++) {
+      size *= Math.max(0.6, (room / name.offsetWidth) * 0.995);
+      name.style.fontSize = `${size}px`;
     }
   };
   fit();
-  document.fonts?.ready.then(fit);   // re-check once the serif has loaded
+  document.fonts?.ready.then(() => name.isConnected && fit());   // re-check once the font has loaded
 }
 addEventListener("resize", () => fitName(content.querySelector("h1")));
 
 /* Pages can be turned faster than pictures load. Every change to the stage is a
    numbered job, and a job that is no longer the newest stops where it is, so a
    late picture never lands on another Pokémon's page. */
-let job = 0, lastTurn = 0, late = 0, airing = 0;
+let job = 0, lastTurn = 0, late = 0, airing = 0, sharpening = 0;
 const activeSlide = () => band.querySelector(".hero-slide.is-active");
 const artOf = (slide) => [...slide.querySelectorAll(".hero-mon")].at(-1);
 const settle = (el) => el.getAnimations().forEach((a) => a.cancel());
 
 /** Puts a Pokémon on the stage. The last one stays until the next is ready to be
     drawn, then they melt together, so the stage is never empty. When pages are
-    turned quickly they simply swap: fades would pile up into a flicker. */
+    turned quickly they simply swap: fades would pile up into a flicker. The light
+    copy of the art stands in whenever the sharp one isn't ready yet. */
 async function place(mon) {
   const mine = ++job;
   const quick = still() || performance.now() - lastTurn < 500;
@@ -293,7 +299,9 @@ async function place(mon) {
   // On a slow connection the last Pokémon does not linger under a new name.
   late ||= setTimeout(() => activeSlide()?.classList.add("is-waiting"), 450);
   const photo = photoFor(mon.id);
-  const [pic, view] = await Promise.all([heroArt(mon.id), photo && picture(photo)]);
+  const light = heroArt(mon.id, art);
+  const sharp = quick ? null : heroArt(mon.id, bigArt).then((p) => p ?? light);
+  const [pic, view] = await Promise.all([sharp ? Promise.race([sharp, light]) : light, photo && picture(photo)]);
   if (mine !== job) return false;
   clearTimeout(late);
   late = 0;
@@ -339,6 +347,14 @@ async function place(mon) {
     airing = setTimeout(() => slide.isConnected && setParticles(slide, habitatOf(mon.id)), 380);
   }
   slide.dataset.mon = mon.id;
+  clearTimeout(sharpening);
+  if (!mark.src.includes("/full/")) sharpening = setTimeout(async () => {
+    const big = await heroArt(mon.id, bigArt);
+    if (!big || mine !== job || !mark.isConnected) return;
+    big.className = "hero-mon";
+    settle(big);
+    mark.replaceWith(big);
+  }, 300);
   return true;
 }
 
@@ -381,12 +397,15 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
     // Have the next pages ready, further ahead in the direction of travel.
     const at = order.indexOf(sid), way = at < cameFrom ? -1 : 1;
     cameFrom = at;
-    for (const n of [way, way * 2, -way]) {
+    for (const n of [way, way * 2, way * 3, -way]) {
       const p = forms.get(order[at + n])?.[0];
       if (!p) continue;
-      heroArt(p.id);
+      heroArt(p.id, art);
       if (photoFor(p.id)) picture(photoFor(p.id));
     }
+    // Once the reader stays, the next page's sharp copy too.
+    const next = forms.get(order[at + way])?.[0], here = job;
+    if (next) setTimeout(() => here === job && heroArt(next.id, bigArt), 500);
   }
 }
 
