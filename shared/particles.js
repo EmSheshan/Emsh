@@ -1,5 +1,5 @@
 // particles.js — what hangs in the air of a habitat photo: a few faint specks
-// (pollen in the woods, sparks over lava, bubbles under water) and, where the photo's own light
+// (pollen in the woods, sparks over lava, bubbles under water, dust elsewhere) and, where the photo's own light
 // calls for it, soft sunbeams and a slow haze. Used by every hero (hub.js, field.js,
 // field-card.js); styled by .hero-particles, .hero-beams and .hero-haze in field.css.
 //
@@ -8,7 +8,8 @@
 // for reduced motion there are no specks, and the sunbeams and haze hold still.
 
 // Photo name (environments/<name>.jpg) -> what's in its air. A habitat that
-// isn't listed stays as it is.
+// isn't listed gets PLAIN_AIR (Smeltmor's and Pyrant's peaks too: Emsh wants
+// no snow on them).
 //   specks  one of KINDS below
 //   also    a second kind, just a few of them
 //   beams   from: where the light comes from, in % of the picture (well
@@ -53,10 +54,8 @@ const HABITATS = {
   "agave-field": { specks: "dust" },
   // cold
   "frosted-forest": { specks: "snow", beams: { from: [66, -70], aim: 186, color: "226, 242, 255", strength: 0.42 } },
-  "frosted-hills": { specks: "snow" },
   "snow": { specks: "snow" },
   "snowy-shore": { specks: "snow" },
-  "pink-peak": { specks: "snow" },
   "ice-cave": { specks: "frost" },
   // underground
   "cave": { specks: "grit" },
@@ -71,6 +70,9 @@ const HABITATS = {
   "jellyfish": { specks: "plankton", also: "bubbles" },
 };
 
+// Every other photo: just a little soft dust.
+const PLAIN_AIR = { specks: "motes" };
+
 // Each value is a [from, to] range that every speck picks from.
 //   shape  how one is drawn (SHAPES below)
 //   size   radius in px; most are near the small end
@@ -82,7 +84,8 @@ const HABITATS = {
 //   core   a second, brighter colour in the middle; these stay in sharp focus
 //   soft   blurred all through, with no hard edge at any distance
 //   cools  fades out as it climbs
-//   upright never turns, so its glint stays on top
+//   wobbles its skin warps and it bobs as it rises; it never turns, so its
+//          glint stays on top
 //   blinks goes dark between pulses
 //   haze   colour of the mist, smoke or blown dust low in the picture (a
 //          habitat with sunbeams takes their colour); clear air has none
@@ -90,12 +93,13 @@ const KINDS = {
   pollen: { shape: "clump", color: "255, 240, 185", size: [2, 5], alpha: [0.3, 0.6], vx: [2, 7], vy: [-7, -2], sway: [8, 22], pulse: [6, 11], spin: [0.5, 2] },
   sparks: { shape: "sliver", haze: "150, 92, 84", color: "255, 98, 18", core: "255, 176, 72", size: [2.1, 3.6], alpha: [0.85, 1], vx: [-8, 14], vy: [-92, -46], sway: [6, 18], pulse: [0.7, 1.8], spin: [8, 26], cools: true },
   dust: { shape: "crumb", soft: true, haze: "236, 196, 150", color: "255, 222, 180", size: [2.2, 5.6], alpha: [0.32, 0.62], vx: [9, 22], vy: [-2, 2], sway: [3, 9], pulse: [5, 9], spin: [1, 5] },
+  motes: { shape: "crumb", soft: true, color: "240, 234, 224", size: [2, 5], alpha: [0.3, 0.58], vx: [2, 8], vy: [-4, 2], sway: [6, 16], pulse: [6, 12], spin: [0.5, 2] },
   snow: { shape: "snowflake", haze: "236, 244, 250", color: "255, 255, 255", size: [2.4, 6], alpha: [0.38, 0.68], vx: [-4, 3], vy: [10, 20], sway: [8, 20], pulse: [9, 15], spin: [1, 4] },
   frost: { shape: "chip", haze: "150, 200, 236", color: "214, 238, 255", size: [1.4, 3.6], alpha: [0.28, 0.55], vx: [-2, 3], vy: [2, 6], sway: [5, 12], pulse: [3, 7], spin: [1, 4] },
   grit: { shape: "crumb", soft: true, haze: "200, 170, 128", color: "255, 226, 170", size: [2.2, 5.6], alpha: [0.32, 0.62], vx: [-3, 3], vy: [-3, 2], sway: [5, 14], pulse: [6, 12], spin: [0.5, 2] },
   plankton: { shape: "crumb", haze: "120, 200, 214", color: "214, 248, 255", size: [1.5, 4], alpha: [0.22, 0.45], vx: [-3, 3], vy: [-4, 3], sway: [6, 16], pulse: [6, 12], spin: [0.5, 2] },
   spores: { shape: "clump", haze: "134, 156, 104", color: "214, 228, 168", size: [1.8, 4.8], alpha: [0.28, 0.55], vx: [-3, 4], vy: [-6, -1], sway: [8, 20], pulse: [7, 13], spin: [0.5, 2] },
-  bubbles: { shape: "bubble", color: "226, 248, 255", size: [2.8, 7.5], alpha: [0.65, 1], vx: [-2, 2], vy: [-34, -15], sway: [4, 11], pulse: [5, 9], spin: [0, 0], upright: true },
+  bubbles: { shape: "bubble", color: "226, 248, 255", size: [2.8, 7.5], alpha: [0.65, 1], vx: [-2, 2], vy: [-34, -15], sway: [4, 11], pulse: [5, 9], spin: [0, 0], wobbles: true },
   fireflies: { shape: "glow", haze: "120, 160, 110", color: "214, 255, 120", size: [3, 5.5], alpha: [0.45, 0.8], vx: [-4, 4], vy: [-4, 3], sway: [10, 26], pulse: [4, 9], spin: [0, 0], blinks: true },
 };
 
@@ -174,10 +178,8 @@ const SHAPES = {
   },
   // A bubble: a thin uneven skin, a faint filling and a glint, a little squashed.
   bubble(g) {
-    const { shadowBlur } = g;
-    g.scale(1, between([0.84, 0.97]));
-    g.shadowBlur = shadowBlur * 0.4;
-    g.lineWidth = 0.13;
+    g.scale(1, between([0.88, 0.98]));
+    g.lineWidth = 0.2;
     for (const [from, to, strength] of [[0, 2, 0.45], [0.95, 1.65, 0.5], [0.05, 0.5, 0.35]]) {
       g.save();
       g.globalAlpha *= strength;
@@ -205,7 +207,7 @@ const SHAPES = {
 };
 
 /** Draws one speck, once; `blur` (0 to 1) puts it out of focus. */
-function speck({ shape, color, core, soft }, blur, near) {
+function speck({ shape, color, core, soft, wobbles }, blur, near) {
   const c = document.createElement("canvas");
   c.width = c.height = 64;
   const g = c.getContext("2d");
@@ -228,6 +230,15 @@ function speck({ shape, color, core, soft }, blur, near) {
     g.shadowOffsetX = 200;
     g.shadowColor = `rgb(${color})`;
     g.shadowBlur = 9 + blur * 6;
+    SHAPES[shape](g);
+    return c;
+  }
+  if (wobbles) {                               // a bubble's blur alone, light enough to keep it hollow
+    const zoom = near ? 10 : 18;
+    g.setTransform(zoom, 0, 0, zoom, 32 - 200, 32);
+    g.shadowOffsetX = 200;
+    g.shadowColor = `rgb(${color})`;
+    g.shadowBlur = 7 + blur * 3;
     SHAPES[shape](g);
     return c;
   }
@@ -290,7 +301,7 @@ function depth(i, kind) {
 /** Gives a .hero-slide the air of its habitat, replacing any it had. */
 export function setParticles(slide, habitat) {
   slide.querySelectorAll(".hero-particles, .hero-beams, .hero-haze").forEach((el) => el.remove());
-  const air = HABITATS[habitat];
+  const air = habitat && (HABITATS[habitat] ?? PLAIN_AIR);
   if (!air) return;
   const photo = slide.querySelector(".hero-photo");
   if (air.beams) photo.after(sunbeams(air.beams, slide.clientWidth > slide.clientHeight ? 1.4 : 0.55));
@@ -333,15 +344,24 @@ export function setParticles(slide, habitat) {
       // Two swings that never line up, so nothing moves in a neat wave.
       const beat = (time / s.swaySecs) * Math.PI * 2 + s.phase;
       const sway = s.sway * (0.7 * Math.sin(beat) + 0.3 * Math.sin(beat * 2.7 + s.phase * 3));
-      const x = wrap(s.x * w + s.vx * time + sway, w + EDGE * 2) - EDGE;
+      const bob = s.kind.wobbles ? 2.2 * Math.sin(beat * 4.3) : 0;
+      const x = wrap(s.x * w + s.vx * time + sway + bob, w + EDGE * 2) - EDGE;
       const y = wrap(s.y * h + s.vy * time, h + EDGE * 2) - EDGE;
       const pulse = Math.sin((time / s.pulse) * Math.PI * 2 + s.phase);
       let a = s.alpha * (s.kind.blinks ? Math.max(0, pulse) ** 1.5 : 0.65 + 0.35 * pulse);
       if (s.kind.cools) a *= Math.min(1, Math.max(0, y / h) * 2.5);   // sparks die out as they climb
       ctx.globalAlpha = a;
       ctx.setTransform(dpr, 0, 0, dpr, x * dpr, y * dpr);
-      if (!s.kind.upright) ctx.rotate(s.phase + (time / 60) * s.spin * Math.PI * 2);
-      ctx.scale(1, 0.88 + 0.12 * Math.cos((time / s.tumble) * Math.PI * 2 + s.phase));   // tips a little as it turns
+      if (s.kind.wobbles) {                    // squeezed along an axis that keeps turning, so it never warps the same way twice
+        const warp = 0.13 * Math.sin(beat * 6.1) + 0.06 * Math.sin(beat * 9.7 + s.phase);
+        const axis = beat * 1.3;
+        ctx.rotate(axis);
+        ctx.scale(1 + warp, 1 - warp);
+        ctx.rotate(-axis);
+      } else {
+        ctx.rotate(s.phase + (time / 60) * s.spin * Math.PI * 2);
+        ctx.scale(1, 0.88 + 0.12 * Math.cos((time / s.tumble) * Math.PI * 2 + s.phase));   // tips a little as it turns
+      }
       const r = s.size * (s.kind.soft ? 32 / 10 : 32 / 18);   // the stamp has room around it for the blur
       ctx.drawImage(s.stamp, -r, -r, r * 2, r * 2);
     }
