@@ -890,8 +890,8 @@ a.fam-node:active img {
 /* ---------------------------------------------------------------- dex page */
 
 /* A painted landscape. The region's name stands behind its skyline (the -front
-   picture is the same painting with the sky cut away) and two Pokémon stand in
-   the foreground with their shadows. */
+   picture is the same painting with the sky cut away) and the region's two
+   box legends face each other across it. */
 .banner {
   position: relative;
   height: clamp(250px, 26.5vw, 520px);
@@ -926,9 +926,11 @@ a.fam-node:active img {
 .banner h1 {
   position: absolute;
   z-index: 1;
-  left: 2.6%;
+  left: 0;
+  right: 0;
+  text-align: center;
   top: var(--banner-top, 5%);
-  font-size: calc(clamp(7rem, 10.6vw, 13rem) * var(--banner-fs, 1));
+  font-size: calc(9.3vw * var(--banner-fs, 1));
   font-weight: var(--w-title);
   line-height: 1;
   letter-spacing: var(--track-title);
@@ -938,9 +940,11 @@ a.fam-node:active img {
 .banner-from {
   position: absolute;
   z-index: 3;
-  left: var(--pad);
-  bottom: 20px;
-  padding: 7px 20px 8px 14px;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  padding: 7px 18px 8px;
+  white-space: nowrap;
   --s: 3px;
   background: var(--pop);
   color: var(--pop-ink);
@@ -1371,8 +1375,8 @@ a.fam-node:active img {
 
   .banner { height: min(84vw, 52dvh); --sink: 0; --deepen: 100%; }
   .scene { left: 0; transform: translateX(var(--pan, -52%)); }
-  .banner h1 { left: 3%; top: 3%; font-size: calc(17.4vw * var(--banner-fs, 1)); }
-  .banner-from { bottom: 14px; }
+  .banner h1 { top: 3%; font-size: calc(17.4vw * var(--banner-fs, 1)); }
+  .banner-from { bottom: 10px; padding: 5px 14px 6px; font-size: 0.95rem; }
   .actor { left: var(--mx); height: var(--mh); bottom: var(--mb); }
   .finder { flex-wrap: wrap; padding-block: 12px; }
   .search-input { flex: 1; }
@@ -1429,7 +1433,7 @@ a.fam-node:active img {
   .banner { height: 64dvh; }
   .finder { flex-wrap: wrap; }
   .count { order: 0; }
-  .banner h1 { font-size: calc(10.8vw * var(--banner-fs, 1)); top: 4%; }
+  .banner h1 { font-size: calc(9.3vw * var(--banner-fs, 1)); top: var(--banner-top, 4%); }
   .dex-grid { --t: 21vw; }
   .mini-nav { display: none; }
 }

@@ -105,6 +105,14 @@ html[data-region="andela"] body,
   --banner-ink: var(--deep);
   --lean: -50deg;
 }
+/* The peak just touches the name above it. */
+@media (orientation: landscape) and (min-width: 641px) {
+  [data-region="andela"] .banner {
+    --sink: -31%;
+    --deepen: 131%;
+    --banner-top: 1%;
+  }
+}
 [data-region="andela"] .banner::after {
   left: 0;
   top: -4%;
