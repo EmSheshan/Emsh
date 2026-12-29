@@ -63,12 +63,12 @@ const typeChip = (t) => `<span class="type cut" style="--c: ${typeVar(t)}"><img 
 /** What lies over the habitat: previous and next in its top corners, the place, shiny. */
 function bandHTML(mon) {
   const i = order.indexOf(mon.speciesId);
-  const step = (sid, dir, arrow) => {
+  const step = (sid, dir) => {
     if (!sid) return "";
     const p = forms.get(sid)[0], n = p.num != null ? pad(p.num) : esc(baseName(p));
-    return `<a class="pill cut pill--${dir}" href="?pokemon=${sid}" data-go="${sid}" aria-label="${dir === "prev" ? "Previous" : "Next"}: ${esc(baseName(p))}">${dir === "prev" ? `${arrow} ${n}` : `${n} ${arrow}`}</a>`;
+    return `<a class="pill cut pill--${dir}" href="?pokemon=${sid}" data-go="${sid}" aria-label="${dir === "prev" ? "Previous" : "Next"}: ${esc(baseName(p))}">${n}</a>`;
   };
-  return `${step(order[i - 1], "prev", "\u2190")}${step(order[i + 1], "next", "\u2192")}
+  return `${step(order[i - 1], "prev")}${step(order[i + 1], "next")}
     <button class="pill cut pill--shiny" type="button" aria-pressed="false"><span class="star" aria-hidden="true"></span>Shiny</button>`;
 }
 

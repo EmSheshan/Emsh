@@ -255,6 +255,22 @@ img {
   line-height: 1;
   pointer-events: auto;
 }
+/* Previous and next: one drawn arrow, flipped, so the two always match. The web
+   fonts have no arrows, and a phone can borrow each one from a different font. */
+:is(.pill--prev, .mini-step--prev)::before,
+:is(.pill--next, .mini-step--next)::after {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 7h12M8 2l5 5-5 5'/%3E%3C/svg%3E");
+  -webkit-mask: var(--arrow) center / contain no-repeat;
+  mask: var(--arrow) center / contain no-repeat;
+}
+:is(.pill--prev, .mini-step--prev)::before {
+  transform: scaleX(-1);
+}
 a.pill:hover,
 button.pill:hover {
   background: var(--pop);
@@ -1323,6 +1339,8 @@ a.mini-step { min-width: 44px; }
 }
 @media (max-width: 480px) {
   .mini-now b { display: none; }
+  .mini-nav { gap: 4px; }
+  .mini-nav a { gap: 4px; }
 }
 .mini-now {
   font-family: var(--font);
@@ -1331,8 +1349,6 @@ a.mini-step { min-width: 44px; }
 .mini-nav b {
   color: var(--total);
 }
-.mini-step--prev::before { content: "\2190"; }
-.mini-step--next::after { content: "\2192"; }
 
 /* ---------------------------------------------------------------- short laptops */
 
