@@ -794,6 +794,20 @@ a.fam-node:hover {
   font-size: 0.9rem;
   color: var(--muted);
 }
+/* How to get the formes that have no tile in the strip (Yakoyza's inks). */
+.fam-formes {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.fam-formes b {
+  margin-right: 6px;
+  font-weight: 600;
+  color: var(--ink);
+}
 
 /* ---------------------------------------------------------------- sticky prev / next */
 
@@ -951,7 +965,10 @@ a.fam-node:hover {
     width: 104px;
   }
   .fam-arrow {
-    min-width: 48px;
+    min-width: 66px;
+  }
+  .fam-method {
+    letter-spacing: 0.04em;
   }
   .fam-tree,
   .fam-branch,
