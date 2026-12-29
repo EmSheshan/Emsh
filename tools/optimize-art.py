@@ -4,8 +4,10 @@
 
 With ids, only those Pokemon (and their _shiny art) are converted.
 
-Keeps transparency, caps the long edge at 800px (the card page never shows
-art bigger than that), and skips files that are already up to date.
+Keeps transparency and the colour profile (the art is painted in Display P3:
+without its profile the colours turn dull), caps the long edge at 800px, and
+skips files that are already up to date. If the region has a pokemonArt/full
+folder (Andela), a full-size copy goes there for the Pokemon's own page.
 """
 import sys
 from pathlib import Path
@@ -23,9 +25,13 @@ for png in sorted(src.glob("*.png")):
     if out.exists() and out.stat().st_mtime >= png.stat().st_mtime:
         skipped += 1
         continue
-    im = Image.open(png).convert("RGBA")
+    im = Image.open(png)
+    icc = im.info.get("icc_profile")
+    im = im.convert("RGBA")
+    if (dst / "full").is_dir():
+        im.save(dst / "full" / out.name, "WEBP", quality=90, method=4, icc_profile=icc)
     im.thumbnail((MAX, MAX), Image.LANCZOS)
-    im.save(out, "WEBP", quality=84, method=6)
+    im.save(out, "WEBP", quality=88, method=6, icc_profile=icc)
     built += 1
 total = sum(f.stat().st_size for f in dst.glob("*.webp"))
 print(f"{dst}: built {built}, skipped {skipped}, {total/1e6:.1f} MB")

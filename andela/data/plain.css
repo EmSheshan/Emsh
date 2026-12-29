@@ -1,0 +1,444 @@
+/* plain.css — Andela's plain pages, after the original Andela site: pale paper,
+   cream tiles with a bar in the Pokémon's type colours, and nothing behind the
+   art. Loaded last, over field.css, region.css and field-card.css; every rule
+   sits under body.plain, so other regions are untouched. */
+
+body.plain {
+  --page: #eceee6;
+  --tile-paper: #f7f6ec;
+  --edge: #d9dccd;
+  --gold-ink: #cf9622;
+  --ember: #c5542e;
+  --deep: #1b3324;
+  --lift: 0 4px 10px rgba(28, 20, 10, 0.2);
+  padding: 0;
+  overflow-x: clip;
+  background: var(--page) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='a' width='80' height='80' patternTransform='scale(2)' patternUnits='userSpaceOnUse'%3E%3Cpath fill='none' stroke='%23e3e6db' stroke-linecap='square' d='M50 50H30v10H20m30-10v10h10V50h10V30H60V20H50v10H30V20H20v10H10v20h10v10m60 20H50V70h10V60h10v10h10M20 60v10h10v10M0 70h10V60h10M50 0v10h10v10h10V10h10M0 10h10v10h10V10h10V0M0 40V0h40m40 40H0v40h40V0h40v80H40'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23a)'/%3E%3C/svg%3E") !important;
+}
+
+/* ---------------------------------------------------------------- the green bar */
+
+.plain .bar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.4vw, 34px);
+  padding: 14px clamp(16px, 3vw, 44px);
+  color: var(--cream);
+  background:
+    repeating-linear-gradient(115deg, transparent 0 24px, rgba(207, 150, 34, 0.28) 24px 25.5px) var(--deep);
+  border-bottom: 3px solid var(--gold-ink);
+  box-shadow: 0 3px 10px rgba(28, 20, 10, 0.25);
+}
+.plain .bar h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 800;
+  font-size: clamp(1.7rem, 4.6vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #f5f2e8;
+}
+.plain .bar .brand { align-self: center; }
+.plain .bar-region {
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--cream);
+  text-decoration: none;
+}
+.plain .bar-region:hover { color: var(--gold); }
+.plain .bar .search-toggle-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--cream);
+  font-size: 1.6rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+.plain .bar .search-toggle-btn:hover { color: var(--gold); transform: scale(1.12); }
+.plain .bar .search-toggle-btn:active { transform: scale(0.94); }
+
+/* ---------------------------------------------------------------- the dex */
+
+.plain:not(.field-card) .paper {
+  display: block;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 26px clamp(14px, 3vw, 44px) 60px;
+  border-radius: 0;
+  background: none;
+}
+body.field.plain .search-filter-bar {
+  position: sticky;
+  top: 84px;
+  z-index: 50;
+  max-height: 0;
+  margin: 0;
+  padding-block: 0;
+  overflow: hidden;
+  border-width: 0;
+  border-radius: 0;
+  background: var(--tile-paper);
+  visibility: hidden;
+  transition: max-height 0.25s ease, padding 0.25s ease, margin 0.25s ease, visibility 0.25s;
+}
+body.field.plain .search-filter-bar.open {
+  max-height: 60vh;
+  margin: 0 0 24px;
+  padding: 14px 16px;
+  overflow: visible;
+  border-bottom: 3px solid var(--gold-ink);
+  box-shadow: var(--lift);
+  visibility: visible;
+}
+body.field.plain #pokedex,
+body.field.plain #megadex { gap: 26px 26px; align-items: flex-start; }
+.plain .family-run { --tile: 200px; gap: 18px 7px; align-items: flex-start; justify-content: center; }
+.plain .family-run > .pokemon { max-width: 300px; }
+
+body.field.plain .pokemon { box-sizing: border-box; padding: 6px 6px 12px; }
+body.field.plain .pokemon::before {
+  display: block;
+  background-color: var(--tile-paper);
+  border-color: var(--edge);
+}
+body.field.plain .pokemon-art {
+  height: auto;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+}
+body.field.plain .pokemon-art::before,
+body.field.plain .pokemon-art::after { display: none; }
+body.field.plain .pokemon-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0;
+  filter: drop-shadow(2px 4px 6px rgba(28, 20, 10, 0.22));
+  transition: transform 0.2s ease-in-out;
+}
+body.field.plain .pokemon-art .dex-num {
+  top: 8px;
+  left: 6px;
+  z-index: 1;                 /* behind the art, as on the original */
+  font-size: 0.8rem;
+  color: #a06f0c;
+  text-shadow: none;
+}
+body.field.plain .name-row {
+  position: relative;
+  z-index: 3;
+  margin-top: 0;
+  justify-content: center;
+}
+body.field.plain .name { font-size: 1.12rem; letter-spacing: 0; }
+body.field.plain .type-image { max-height: 1.3rem; }
+body.field.plain .pokemon.slide-in:hover,
+body.field.plain .pokemon.slide-in:focus-visible {
+  transform: translateY(-8px) scale(1.02);
+  transition-duration: 0.2s;
+}
+body.field.plain .pokemon.slide-in:hover .pokemon-image { transform: scale(1.1); }
+body.field.plain .pokemon.slide-in:active { transform: translateY(-2px) scale(0.97); transition-duration: 0.08s; }
+
+.plain .section-head--sub { margin: 72px 0 24px; }
+
+/* A–Z: under the grid, in columns. */
+.plain .az {
+  position: static;
+  max-height: none;
+  margin-top: 72px;
+  padding: 28px 0 0;
+  overflow: visible;
+  border-top: 1px solid var(--edge);
+}
+.plain .az-list { columns: 6 150px; column-gap: 28px; }
+.plain .az-letter { break-after: avoid; font-size: 1.7rem; margin-top: 1.2rem; }
+
+body.field.plain .footer { color: var(--muted); }
+
+/* ---------------------------------------------------------------- a Pokémon's page
+
+   The band, its chrome and the entry all hand their parts to one page grid, so
+   the art, the stats and the notes share the first screen. */
+.plain.field-card {
+  display: grid !important;
+  grid-template-columns: minmax(20px, 1fr) minmax(0, 700px) minmax(0, 460px) minmax(20px, 1fr);
+  grid-template-areas:
+    "bar  bar     bar     bar"
+    ".    title   stats   ."
+    ".    art     stats   ."
+    ".    art     notes   ."
+    ".    about   notes   ."
+    ".    habitat habitat ."
+    ".    family  family  ."
+    ".    az      az      ."
+    "foot foot    foot    foot";
+  grid-template-rows: auto auto auto 1fr;      /* the notes take the slack beside the art */
+  column-gap: clamp(20px, 3vw, 48px);
+  align-items: start;
+}
+.plain.field-card .band,
+.plain.field-card .band-chrome,
+.plain.field-card .paper,
+.plain.field-card #cardContent,
+.plain.field-card .entry { display: contents; }
+.plain.field-card .skip-link { position: fixed; }
+
+.plain .band-nav {
+  grid-area: bar;
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 12px clamp(14px, 3vw, 44px);
+  background: repeating-linear-gradient(115deg, transparent 0 24px, rgba(207, 150, 34, 0.28) 24px 25.5px) var(--deep);
+  border-bottom: 4px solid;
+  border-image: linear-gradient(90deg in oklab, var(--t1), var(--t2, var(--t1))) 1;
+  box-shadow: 0 3px 10px rgba(28, 20, 10, 0.25);
+}
+.plain .band-nav .brand { display: none; }
+.plain .band-nav .band-steps { display: contents; }
+.plain .band-back { grid-column: 2; grid-row: 1; margin: 0; opacity: 1; font-size: 0.85rem; letter-spacing: 0; text-transform: none; }
+.plain .band-back::before { content: none; }
+.plain .band-back:hover { color: var(--gold); }
+.plain .band-step {
+  grid-row: 1;
+  display: block;
+  font-size: clamp(1rem, 1.7vw, 1.35rem);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+.plain .band-step .hero-link-rule { display: none; }
+.plain .band-step--prev { grid-column: 1; justify-self: start; }
+.plain .band-step--next { grid-column: 3; justify-self: end; }
+.plain .band-step--prev::before { content: "\2039\00a0\00a0"; }
+.plain .band-step--next::after { content: "\00a0\00a0\203A"; }
+.plain .band-step.is-empty::before,
+.plain .band-step.is-empty::after { content: none; }
+.plain .band-step:hover { color: var(--gold); }
+.plain .band-step--prev:hover { transform: translateX(-4px); }
+.plain .band-step--next:hover { transform: translateX(4px); }
+.plain .mini-nav { display: none; }          /* the bar itself stays in reach */
+
+.plain .band-title {
+  grid-area: title;
+  position: relative;
+  z-index: 3;
+  inset: auto;
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding-top: 22px;
+}
+.plain .band-title .band-name {
+  order: 0;
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 4.4vw, 3.6rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  filter: none;
+}
+.plain .band-name .band-num {
+  margin-right: 0.35em;
+  font-family: var(--sans);
+  font-size: 0.92em;
+  font-weight: 700;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--gold-ink);
+  text-shadow: none;
+}
+.plain .band-meta { gap: 6px; }
+.plain .band-kind {
+  flex-basis: 100%;
+  font-size: 1.15rem;
+  font-weight: 400;
+  color: #316b4c;
+  text-shadow: none;
+}
+.plain .form-tabs { margin-top: 6px; background: var(--deep); }
+
+.plain .band .hero-stage {
+  grid-area: art;
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  height: clamp(420px, 66vh, 640px);
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+}
+/* The ring, in the Pokémon's first type colour. */
+.plain .hero-stage::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  height: 92%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: clamp(34px, 4.6vw, 66px) solid color-mix(in srgb, var(--t1) 34%, #d7dcc6);
+  border-radius: 50%;
+  transition: border-color 0.25s ease;
+}
+.plain.field-card .band::after,
+.plain .hero-stage .hero-glow,
+.plain .hero-stage .hero-photo,
+.plain .hero-stage .band-word { display: none; }
+.plain .hero-stage .hero-slide { transition: opacity 0.12s ease; }
+.plain .band .hero-stage .hero-slide .hero-mon {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  translate: 0 0;
+  object-position: center;
+  filter: drop-shadow(4px 8px 12px rgba(26, 18, 8, 0.3));
+  transform: translateY(18px) scale(0.92);
+  transition: transform 0.32s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.plain .band .hero-stage .hero-slide.is-active .hero-mon { transform: none; }
+
+.plain .band-tools {
+  grid-area: art;
+  position: relative;
+  inset: auto;
+  z-index: 4;
+  justify-self: end;
+  margin-top: 6px;
+}
+.plain .shiny-toggle {
+  border: 0;
+  background: var(--tile-paper);
+  color: #8a5f08;
+  box-shadow: 0 2px 5px rgba(28, 20, 10, 0.2);
+}
+.plain .shiny-toggle:hover { transform: scale(1.08); }
+.plain .shiny-toggle:active { transform: scale(0.95); }
+.plain .shiny-toggle[aria-pressed="true"] { background: var(--gold-ink); color: #1d1503; }
+.plain .shiny-star { background: var(--gold-ink); }
+
+.plain .entry > section { animation: plain-in 0.22s ease-out both; }
+@keyframes plain-in { from { opacity: 0; transform: translateY(8px); } }
+
+.plain .entry .stats { margin-top: 30px; }
+.plain .entry .notes { margin-top: 26px; }
+.plain .entry .about,
+.plain .entry .notes .note-group {
+  padding: 18px 22px;
+  background: var(--tile-paper);
+  border: 0;
+  box-shadow: var(--lift);
+}
+.plain .entry .about { margin-top: 18px; border-left: 4px solid var(--gold-ink); }
+.plain .entry .note-group { margin-top: 18px; border-top: 4px solid #2c7d54 !important; }
+.plain .entry .note-group--move { border-top: 0 !important; border-left: 4px solid var(--ember) !important; }
+.plain .about .entry-label { display: none; }
+.plain .about-text p { font-size: 1.05rem; }
+.plain .notes-grid { grid-template-columns: 1fr; }
+.plain .stat { padding: 6px 0; }
+.plain .stat-track { height: 11px; border-radius: 0; background: var(--edge); }
+.plain .stat-fill { animation-duration: 0.45s; }
+
+/* The habitat as its own picture: the photo, its light and its specks, with no
+   Pokémon in front of it. */
+.plain .habitat { grid-area: habitat; margin-top: 56px; }
+.plain .habitat-window {
+  position: relative;
+  height: clamp(200px, 24vw, 300px);
+  overflow: hidden;
+  background: var(--forest);
+  box-shadow: var(--lift);
+}
+.plain .habitat-window .hero-photo { inset: 0; transform: none; background: var(--hero-photo, none) center / cover no-repeat; }
+.plain .habitat-name {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 9px 20px 9px 16px;
+  font-family: var(--serif);
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--tile-paper);
+  text-transform: capitalize;
+}
+
+.plain .fam-art { overflow: visible; border-radius: 0; background: none; }
+.plain .fam-art::before,
+.plain .fam-art::after { display: none; }
+.plain .fam-art img { width: 100%; margin: 0; filter: drop-shadow(2px 4px 5px rgba(28, 20, 10, 0.22)); transition: transform 0.2s ease; }
+.plain a.fam-node:hover .fam-art img { transform: scale(1.1); }
+.plain .fam-node { padding: 6px 8px 12px; background: var(--tile-paper); border-top: 5px solid var(--edge); box-shadow: 0 2px 5px rgba(28, 20, 10, 0.16); }
+.plain .fam-node.is-current { border-top-color: var(--t1); }
+.plain .fam-node.is-current .fam-art { outline: 0; }
+.plain.field-card .az { grid-area: az; }
+.plain.field-card .footer { grid-area: foot; }
+
+/* ---------------------------------------------------------------- small screens */
+
+@media (max-width: 900px) {
+  .plain.field-card {
+    grid-template-columns: 0 minmax(0, 1fr) 0;
+    grid-template-areas:
+      "bar bar bar"
+      ". title ."
+      ". art ."
+      ". about ."
+      ". stats ."
+      ". notes ."
+      ". habitat ."
+      ". family ."
+      ". az ."
+      "foot foot foot";
+    grid-template-rows: none;
+    column-gap: 16px;
+  }
+}
+@media (max-width: 640px) {
+  .plain .bar { gap: 14px; padding-block: 10px; }
+  .plain .bar .brand { font-size: 0; gap: 0; }
+  body.field.plain .search-filter-bar { top: 67px; }
+  .plain:not(.field-card) .paper { padding-top: 18px; }
+  .plain .family-run { gap: 12px 6px; }
+  .plain .family-run > .pokemon { max-width: none; }
+  body.field.plain #pokedex,
+  body.field.plain #megadex { gap: 22px 14px; }
+  body.field.plain .pokemon { padding: 6px 2px 10px; }
+  body.field.plain .name-row { flex-wrap: nowrap; gap: 5px; }
+  body.field.plain .name { font-size: 0.95rem; }
+  body.field.plain .type-image { max-height: 1.1rem; }
+  .plain .band .hero-stage { height: 100vw; margin-inline: -16px; }
+  .plain .band-title { padding-top: 14px; }
+  .plain .band-step-name { display: inline; white-space: nowrap; }
+  .plain .band-step { font-size: 0.95rem; }
+  .plain .band-step .step-num { display: none; }
+  .plain .band-back { display: block; font-size: 0; }
+  .plain .band-back::after { content: ""; display: block; width: 18px; height: 18px; background: var(--gold); -webkit-mask: var(--mark); mask: var(--mark); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plain *,
+  .plain *::before { animation: none !important; transition: none !important; }
+}
