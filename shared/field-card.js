@@ -66,10 +66,10 @@ function bandHTML(mon) {
   const step = (sid, dir, arrow) => {
     if (!sid) return "";
     const p = forms.get(sid)[0], n = p.num != null ? pad(p.num) : esc(baseName(p));
-    return `<a class="pill pill--${dir}" href="?pokemon=${sid}" data-go="${sid}" aria-label="${dir === "prev" ? "Previous" : "Next"}: ${esc(baseName(p))}">${dir === "prev" ? `${arrow} ${n}` : `${n} ${arrow}`}</a>`;
+    return `<a class="pill cut pill--${dir}" href="?pokemon=${sid}" data-go="${sid}" aria-label="${dir === "prev" ? "Previous" : "Next"}: ${esc(baseName(p))}">${dir === "prev" ? `${arrow} ${n}` : `${n} ${arrow}`}</a>`;
   };
   return `${step(order[i - 1], "prev", "\u2190")}${step(order[i + 1], "next", "\u2192")}
-    <button class="pill pill--shiny" type="button" aria-pressed="false"><span class="star" aria-hidden="true"></span>Shiny</button>`;
+    <button class="pill cut pill--shiny" type="button" aria-pressed="false"><span class="star" aria-hidden="true"></span>Shiny</button>`;
 }
 
 /** Number, name, kind, types, size, forms. */
@@ -176,7 +176,7 @@ function familyHTML(p, current, viewing) {
   if (!kids.length) return `<div class="fam-branch">${nodeHTML(p, current, viewing)}</div>`;
   return `<div class="fam-branch">${nodeHTML(p, current, viewing)}
     <div class="fam-kids">${kids.map((k) => `
-      <div class="fam-step"><span class="fam-arrow">${methodFor(k, viewing) ? `<span class="fam-method">${esc(methodFor(k, viewing)).replace(/ (?=\d)/g, "\u00a0")}</span>` : ""}</span>${familyHTML(k, current, viewing)}</div>`).join("")}
+      <div class="fam-step"><span class="fam-arrow">${methodFor(k, viewing) ? `<span class="fam-method cut">${esc(methodFor(k, viewing)).replace(/ (?=\d)/g, "\u00a0")}</span>` : ""}</span>${familyHTML(k, current, viewing)}</div>`).join("")}
     </div></div>`;
 }
 
