@@ -235,5 +235,12 @@ export const moves = {
         power: 90,
         pp: 10,
         description: "Becomes a special move if that will deal more damage.",
-    }
+    },
+    // Random type and category, so neither is set and the page shows no icons.
+    "Random Access": {
+        accuracy: 100,
+        power: 80,
+        pp: 10,
+        description: "The user attacks with corrupted data that is rewritten every turn. Its type, whether it is physical or special, and its three additional effects are all chosen at random each turn.",
+    },
 };

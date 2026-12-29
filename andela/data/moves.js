@@ -420,4 +420,13 @@ export const moves = {
     pp: 10,
     description: "The user gores the target with venom-soaked tusks. This may also poison the target.",
   },
+  "Line Cutter": {
+    type: Type.FLYING,
+    category: Category.PHYSICAL,
+    accuracy: 100,
+    power: 70,
+    pp: 10,
+    description:
+      "The user slashes the target with the edges of its loose fins, then switches places with a party Pokémon in waiting.",
+  },
 };
