@@ -919,10 +919,6 @@ export const abilities = {
     description: "The Pokémon creates a snowstorm when it's hit by an attack.",
     tag: "andela",
   },
-  "Devil's Tempo": {
-    description: "Each time the Pokémon uses a dance move, its Attack and Sp. Atk rise by one stage.",
-    tag: "andela",
-  },
   "Fancy Footwork": {
     description:
       "The Pokémon dances past Spikes, Toxic Spikes, and Sticky Web when it enters battle. Stealth Rock still hurts it.",

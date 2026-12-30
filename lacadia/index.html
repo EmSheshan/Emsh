@@ -3,7 +3,7 @@
   <head>
     <!-- Must be within the first 1024 bytes, so keep it first in <head>. -->
     <meta charset="UTF-8" />
-    <script type="importmap">{"imports":{"../andela/data/abilities.js":"../andela/data/abilities.js?v=3d901db5","../andela/data/moves.js":"../andela/data/moves.js?v=3d901db5","../andela/data/region.js":"../andela/data/region.js?v=3d901db5","../hub.js":"../hub.js?v=3d901db5","./data/abilities.js":"./data/abilities.js?v=3d901db5","./data/moves.js":"./data/moves.js?v=3d901db5","./data/region.js":"./data/region.js?v=3d901db5","../shared/field-card.js":"../shared/field-card.js?v=3d901db5","../shared/field.js":"../shared/field.js?v=3d901db5","../shared/gild.js":"../shared/gild.js?v=3d901db5","../shared/index.js":"../shared/index.js?v=3d901db5","../shared/leave.js":"../shared/leave.js?v=3d901db5","../shared/particles.js":"../shared/particles.js?v=3d901db5","../shared/pokeData.js":"../shared/pokeData.js?v=3d901db5","../shared/region.js":"../shared/region.js?v=3d901db5","../shared/swirl.js":"../shared/swirl.js?v=3d901db5","../shared/tile.js":"../shared/tile.js?v=3d901db5","../shared/wash.js":"../shared/wash.js?v=3d901db5","../team.js":"../team.js?v=3d901db5"}}</script>
+    <script type="importmap">{"imports":{"../andela/data/abilities.js":"../andela/data/abilities.js?v=0d132f3e","../andela/data/moves.js":"../andela/data/moves.js?v=0d132f3e","../andela/data/region.js":"../andela/data/region.js?v=0d132f3e","../hub.js":"../hub.js?v=0d132f3e","./data/abilities.js":"./data/abilities.js?v=0d132f3e","./data/moves.js":"./data/moves.js?v=0d132f3e","./data/region.js":"./data/region.js?v=0d132f3e","../shared/field-card.js":"../shared/field-card.js?v=0d132f3e","../shared/field.js":"../shared/field.js?v=0d132f3e","../shared/gild.js":"../shared/gild.js?v=0d132f3e","../shared/index.js":"../shared/index.js?v=0d132f3e","../shared/leave.js":"../shared/leave.js?v=0d132f3e","../shared/particles.js":"../shared/particles.js?v=0d132f3e","../shared/pokeData.js":"../shared/pokeData.js?v=0d132f3e","../shared/region.js":"../shared/region.js?v=0d132f3e","../shared/swirl.js":"../shared/swirl.js?v=0d132f3e","../shared/tile.js":"../shared/tile.js?v=0d132f3e","../shared/wash.js":"../shared/wash.js?v=0d132f3e","../team.js":"../team.js?v=0d132f3e"}}</script>
 
     <!-- Fonts are self-hosted (see @font-face in styles.css + assets/fonts/),
          so there's no Google Fonts origin to preconnect to. Preload the primary
@@ -29,12 +29,12 @@
     <script>try{if(sessionStorage.getItem("emsh:opening")){sessionStorage.removeItem("emsh:opening");document.documentElement.dataset.arriving=""}}catch{}</script>
     <link rel="preload" as="image" href="../environments/painted/wash.webp">
     <link rel="preload" as="image" href="../environments/painted/wash-bleed.webp">
-    <link rel="stylesheet" href="../shared/fonts.css?v=3d901db5" />
+    <link rel="stylesheet" href="../shared/fonts.css?v=0d132f3e" />
     <!-- The editorial field-guide look (shared/field.css), in this region's
          colours (data/region.css). -->
-    <link rel="stylesheet" href="../shared/game.css?v=3d901db5" />
-    <link rel="stylesheet" href="data/region.css?v=3d901db5" />
-    <script src="../shared/field.js?v=3d901db5" type="module"></script>
+    <link rel="stylesheet" href="../shared/game.css?v=0d132f3e" />
+    <link rel="stylesheet" href="data/region.css?v=0d132f3e" />
+    <script src="../shared/field.js?v=0d132f3e" type="module"></script>
 
 
     <link
@@ -93,8 +93,8 @@
          (index.js → pokeData.js, a serial round-trip each), which delays
          creation of the LCP <img> element and shows up as LCP "render delay".
          modulepreload fetches + compiles them in parallel now. -->
-    <link rel="modulepreload" href="../shared/index.js?v=3d901db5" />
-    <link rel="modulepreload" href="../shared/pokeData.js?v=3d901db5" />
+    <link rel="modulepreload" href="../shared/index.js?v=0d132f3e" />
+    <link rel="modulepreload" href="../shared/pokeData.js?v=0d132f3e" />
 
     <!-- The dex data is a small CSV fetched by pokeData.js. Preload it so the
          request starts during initial parse rather than after the module runs. -->
@@ -151,6 +151,6 @@
       </svg>
     </button>
 
-    <script src="../shared/index.js?v=3d901db5" type="module"></script>
+    <script src="../shared/index.js?v=0d132f3e" type="module"></script>
   </body>
 </html>
