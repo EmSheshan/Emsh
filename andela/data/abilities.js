@@ -923,9 +923,14 @@ export const abilities = {
     description: "Each time the Pokémon uses a dance move, its Attack and Sp. Atk rise by one stage.",
     tag: "andela",
   },
+  "Fancy Footwork": {
+    description:
+      "The Pokémon dances past Spikes, Toxic Spikes, and Sticky Web when it enters battle. Stealth Rock still hurts it.",
+    tag: "andela",
+  },
   Miasma: {
     description:
-      "When the Pokémon enters battle, it shrouds the field in miasma for five turns. Grounded Pokémon that aren't Poison- or Steel-type lose 1/16 of their max HP each turn.",
+      "When the Pokémon enters battle, it shrouds the field in miasma for the rest of the battle. Pokémon that aren't Poison- or Steel-type lose 1/16 of their max HP each turn, even if they're off the ground.",
     tag: "andela",
   },
   "Hit and Run": {

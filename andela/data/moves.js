@@ -378,14 +378,14 @@ export const moves = {
     description:
       "The user rakes the target with metal-hardened talons and strips away its held item.",
   },
-  "Devil's Fandango": {
+  "Devil's Dance": {
     type: Type.FIRE,
-    category: Category.SPECIAL,
+    category: Category.PHYSICAL,
     accuracy: 100,
-    power: 90,
+    power: 80,
     pp: 10,
     description:
-      "The user whirls through a frenzied devil's dance, flinging green hellfire. This may also leave the target with a burn. This is a dance move.",
+      "The user toys with the target and attacks it with light, fiery dance steps. This also raises the user's Speed stat. This is a dance move.",
   },
   "Viper Lash": {
     type: Type.POISON,
