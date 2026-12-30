@@ -1099,13 +1099,23 @@ html[data-arriving] *::after {
   overflow: hidden;
   isolation: isolate;
 }
-/* The sky moves: clouds in Andela, the aurora in Lacadia (each region.css),
-   behind the name and the skyline. */
+/* The sky moves: clouds drift behind the name and the skyline. */
 .banner::after {
   content: "";
   position: absolute;
   z-index: 0;
   pointer-events: none;
+  left: 0;
+  top: -4%;
+  width: 240vw;
+  height: 62%;
+  background: url(../environments/painted/clouds.webp) 0 50% / 120vw auto repeat-x;
+  will-change: transform;
+  opacity: var(--clouds, 0.8);
+  animation: clouds 110s linear infinite;
+}
+@keyframes clouds {
+  to { transform: translateX(-120vw); }
 }
 .mini *,
 .mini *::after {
@@ -1113,13 +1123,8 @@ html[data-arriving] *::after {
 }
 .scene {
   position: absolute;
-  bottom: var(--sink, -19%);
-  left: 50%;
-  height: var(--deepen, 122%);
-  min-width: 100%;
-  aspect-ratio: 1920 / 660;
-  transform: translateX(-50%);
-  background: center / 100% 100% no-repeat;
+  inset: 0;
+  background: var(--look, 50% 0) / cover no-repeat;   /* wide screens see its upper part, phones a tall slice */
 }
 .scene--front {
   z-index: 2;
@@ -1155,11 +1160,29 @@ html[data-arriving] *::after {
   left: var(--x);
   top: var(--y);
   height: var(--h);
-  width: auto;
-  max-width: none;
+  aspect-ratio: 1;
   pointer-events: none;
   user-select: none;
-  opacity: var(--spirit, 0.9);
+}
+.spirit img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: var(--spirit, 0.5);
+}
+/* The shimmer: gleams along their lines take turns to come and go. */
+.spirit img + img {
+  opacity: 0;
+  will-change: opacity;
+  animation: gleam 5.2s ease-in-out infinite;
+}
+.spirit img:last-child { animation-delay: -2.6s; }
+.spirit--r img + img { animation-duration: 6.4s; }
+.spirit--r img:last-child { animation-delay: -3.2s; }
+@keyframes gleam {
+  0%, 100% { opacity: 0; }
+  50% { opacity: var(--gleam, 0.6); }
 }
 
 .dex {
@@ -1567,11 +1590,13 @@ a.mini-step { min-width: 44px; }
   .fam-method { padding: 3px 6px; }
   .fam-kids:has(> :nth-child(2)) .fam-arrow { width: 96px; }
 
-  .banner { height: min(84vw, 52dvh); --sink: 0; --deepen: 100%; }
-  .scene { left: 0; transform: translateX(var(--pan, -52%)); }
+  .banner { height: min(84vw, 52dvh); }
+  .scene { background-position: var(--look-small, 50% 50%); }
   .banner h1 { top: 3%; font-size: calc(17.4vw * var(--banner-fs, 1)); }
-  /* Too narrow for them side by side: they overlap in the middle, under the name. */
-  .spirit { height: 100%; left: var(--mx); top: 16%; }
+  /* Smaller, each coming in from its own edge, with the landscape open between them. */
+  .spirit { height: 80%; top: 23%; --spirit: 0.85; --gleam: 0.75; }
+  .spirit--l { left: -15%; }
+  .spirit--r { left: auto; right: -15%; }
   .finder { flex-wrap: wrap; padding-block: 12px; }
   .finder { column-gap: 12px; }
   .search-input { width: 53%; }

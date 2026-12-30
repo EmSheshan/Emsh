@@ -107,35 +107,14 @@ html[data-region="andela"] body,
 
 /* The banner: the name in deep green against a pale sky. */
 [data-region="andela"] .banner {
-  --dusk: rgba(18, 84, 112, 0.5);
-  --spirit: 0.82;
+  --dusk: rgba(18, 84, 112, 0.34);
+  --spirit: 0.7;
   --banner-ink: var(--deep);
   --lean: -50deg;
 }
-/* The peak just touches the name above it. */
-@media (orientation: landscape) and (min-width: 641px) {
-  [data-region="andela"] .banner {
-    --sink: -31%;
-    --deepen: 131%;
-    --banner-top: 1%;
-  }
-}
-[data-region="andela"] .banner::after {
-  left: 0;
-  top: -4%;
-  width: 240vw;
-  height: 62%;
-  background: url(../../environments/painted/clouds.webp) 0 50% / 120vw auto repeat-x;
-  will-change: transform;
-  opacity: 0.8;
-  animation: clouds 150s linear infinite;
-}
-@keyframes clouds {
-  to { transform: translateX(-120vw); }
-}
 [data-region="andela"] .scene {
-  background-image: url(../../environments/painted/banner-andela.webp);
+  background-image: url(../../environments/painted/banner-towers.webp);
 }
 [data-region="andela"] .scene--front {
-  background-image: url(../../environments/painted/banner-andela-front.webp);
+  background-image: url(../../environments/painted/banner-towers-front.webp);
 }

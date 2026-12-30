@@ -72,25 +72,15 @@ html[data-region="lacadia"] body,
   border-radius: 99px;
 }
 
-/* The banner: the name in ivory against the aurora. */
+/* The banner: the name in ivory over a mountain lake. */
 [data-region="lacadia"] .banner {
-  --dusk: rgba(52, 38, 130, 0.42);
-  --spirit: 0.72;
+  --dusk: rgba(8, 48, 96, 0.34);
+  --look-small: 42% 50%;
+  --spirit: 0.7;
   --banner-ink: var(--on);
-  --banner-fs: 1.66;
+  --banner-fs: 1.5;
   --banner-top: 1%;
   --shade: 0.5;
-}
-[data-region="lacadia"] .banner::after {
-  inset: -30% -20% 20%;
-  background: url(../../environments/painted/aurora.webp) 0 0 / 100% 100%;
-  will-change: transform, opacity;
-  animation: aurora 13s ease-in-out infinite alternate;
-}
-@keyframes aurora {
-  from { transform: translateX(-10%) skewX(-7deg); opacity: 0.4; }
-  50% { opacity: 1; }
-  to { transform: translateX(10%) skewX(9deg); opacity: 0.55; }
 }
 @media (max-width: 700px) {
   [data-region="lacadia"] .banner {
@@ -103,8 +93,8 @@ html[data-region="lacadia"] body,
   margin-bottom: 0.06em;
 }
 [data-region="lacadia"] .scene {
-  background-image: url(../../environments/painted/banner-lacadia.webp);
+  background-image: url(../../environments/painted/banner-lake.webp);
 }
 [data-region="lacadia"] .scene--front {
-  background-image: url(../../environments/painted/banner-lacadia-front.webp);
+  background-image: url(../../environments/painted/banner-lake-front.webp);
 }

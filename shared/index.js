@@ -434,7 +434,7 @@ async function arrive() {
   await Promise.race([
     Promise.all([
       ...first.map(ready),
-      ...[...document.querySelectorAll(".spirit, .type-filter-btn img, .types img")].slice(0, 60).map((i) => { i.loading = "eager"; return i.decode().catch(() => {}); }),
+      ...[...document.querySelectorAll(".spirit img, .type-filter-btn img, .types img")].slice(0, 60).map((i) => { i.loading = "eager"; return i.decode().catch(() => {}); }),
       ...urls.map((src) => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); }),
       document.fonts.ready,
     ]),
