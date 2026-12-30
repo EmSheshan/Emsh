@@ -117,6 +117,7 @@ export function washes(stage, { focus = [0.5, 0.62] } = {}) {
     gl.bindTexture(gl.TEXTURE_2D, sheets[0]);
     lay();
   };
+  canvas.addEventListener("emsh:draw", lay);   // someone wants to copy it (leave.js)
   stage.prepend(canvas);
   measure();
   new ResizeObserver(measure).observe(stage);

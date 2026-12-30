@@ -435,6 +435,7 @@ const start = () => loadPokemonData().catch((err) => {
   delete document.documentElement.dataset.arriving;
 });
 start();
+window.emshRan.add("index.js");
 /** The home page has turned into a dex once more (hub.js): fill in the new page. */
 export async function again() {
   await loadRegion();
