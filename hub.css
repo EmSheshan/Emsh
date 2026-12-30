@@ -334,7 +334,8 @@ html[data-closing]::view-transition-new(root) {
   width: 180%;
   height: 183.2%;
   border-radius: calc(var(--bh)*.04);
-  outline: calc(var(--bh)*.018) solid #e9c06a;
+  outline: calc(var(--bh)*.03) solid #0a161b;
+  box-shadow: 0 0 0 calc(var(--bh)*.044) #e9c06a;
 }
 /* Its screen is off until it opens: dark glass, then a bright line that spreads
    into the picture (hub.js). */
@@ -342,7 +343,8 @@ html[data-closing]::view-transition-new(root) {
   background: radial-gradient(120% 90% at 30% 12%, #17475a, #08212c 60%);
 }
 .crt,
-.flash {
+.flash,
+.glass {
   position: absolute;
   inset: 0;
 }
@@ -353,6 +355,14 @@ html[data-closing]::view-transition-new(root) {
 }
 .flash {
   background: #e9fffb;
+}
+/* The pane over it: fine scan lines, darker corners and the room's light across it. */
+.glass {
+  border-radius: calc(var(--bh)*.04);
+  background:
+    linear-gradient(112deg, rgba(225, 250, 255, .3) 0 17%, rgba(225, 250, 255, .1) 30%, transparent 30.2% 36%, rgba(225, 250, 255, .13) 36.2% 41%, transparent 41.2%),
+    repeating-linear-gradient(rgba(4, 24, 32, .13) 0 2px, transparent 2px 5px);
+  box-shadow: inset 0 0 calc(var(--bh)*.1) rgba(3, 20, 28, .55), inset 0 0 0 calc(var(--bh)*.004) rgba(170, 230, 240, .4);
 }
 .pick[data-region=lacadia] :is(.cv, .in) {
   border-radius: calc(var(--bh)*.045);

@@ -72,22 +72,23 @@ function solid(k,held){
   book.classList.add('solid');k._body=body;
 }
 
-/* The ribbon that marks a page of the book: a strip of satin that comes out between the
-   pages and hangs, swinging as the book moves. It is a chain of points under gravity. */
+/* The book's ribbon: a strip of satin fixed at the top of the spine. It runs down the open
+   page, and its tail hangs out at the bottom, swinging as the book moves: a chain of
+   points under gravity. */
 const LINKS=9;
 function ribbon(k,now){
   const svg=k.querySelector('.ribbon');if(!svg||!k._body||!k._d)return;
   const {W,H,T}=k._d,b=k._body,see=(x,y,z)=>{const p=b.transformPoint(new DOMPoint(x,y,z)),s=2400/(2400-p.z);return[W/2+(p.x-W/2)*s,H/2+(p.y-H/2)*s,s]};
-  const big=Math.hypot(b.m21,b.m22,b.m23),from=see(W*.95,H*.60,-T*.05),out=see(W*1.022,H*.608,-T*.05),L=H*.034*big,wide=H*.027*big;
+  const big=Math.hypot(b.m21,b.m22,b.m23),flat=Array.from({length:9},(_,i)=>see(W*(.03+.06*(i/9)**1.4),H*(.006+.984*i/9),T/2)),out=see(W*.09,H*.99,T/2),L=H*.0145*big,wide=H*.03*big;
   let r=k._rib;
   if(!r||Math.abs(r.big/big-1)>.25||calm)r=k._rib={big,p:Array.from({length:LINKS},(_,i)=>{const x=out[0],y=out[1]+i*L;return{x,y,u:x,v:y}})};
   r.big=big;const P=r.p,steps=calm?0:2,air=Math.sin(now/1700)*.5+Math.sin(now/930+1)*.3;
   for(let n=0;n<steps;n++){
-    P.forEach((q,i)=>{const dx=(q.x-q.u)*.965,dy=(q.y-q.v)*.965;q.u=q.x;q.v=q.y;q.x+=dx+air*.016*big*i/LINKS*H/400;q.y+=dy+.16*big*H/400});
-    for(let c=0;c<6;c++){P[0].x=out[0];P[0].y=out[1];for(let i=1;i<LINKS;i++){const a=P[i-1],q=P[i];let dx=q.x-a.x,dy=q.y-a.y;const d=Math.hypot(dx,dy)||1,e=(d-L)/d;if(i==1){q.x-=dx*e;q.y-=dy*e}else{dx*=e/2;dy*=e/2;a.x+=dx;a.y+=dy;q.x-=dx;q.y-=dy}}}
+    P.forEach((q,i)=>{const dx=(q.x-q.u)*.965,dy=(q.y-q.v)*.965;q.u=q.x;q.v=q.y;q.x+=dx+air*.03*big*i/LINKS*H/400;q.y+=dy+.16*big*H/400});
+    for(let c=0;c<6;c++){P[0].x=out[0];P[0].y=out[1];for(let i=1;i<LINKS;i++){const a=P[i-1],q=P[i];let dx=q.x-a.x,dy=q.y-a.y;const d=Math.hypot(dx,dy)||1,e=(d-L)/d;if(i==1){q.x-=dx*e;q.y-=dy*e;q.x+=(out[0]-q.x)*.3}else{dx*=e/2;dy*=e/2;a.x+=dx;a.y+=dy;q.x-=dx;q.y-=dy}}}
   }
   // drawn as one smooth strip with a notched end, shaded along its length by the way it leans
-  const line=[from,...P.map(q=>[q.x,q.y])],n=line.length,left=[],right=[],on=(i,t)=>{const a=line[Math.max(i-1,0)],b=line[i],c=line[i+1],d=line[Math.min(i+2,n-1)];
+  const line=[...flat,...P.map(q=>[q.x,q.y])],n=line.length,left=[],right=[],on=(i,t)=>{const a=line[Math.max(i-1,0)],b=line[i],c=line[i+1],d=line[Math.min(i+2,n-1)];
     return[0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t))};
   const pts=[];for(let i=0;i<n-1;i++)for(let t=0;t<5;t++)pts.push(on(i,t/5));pts.push(line[n-1]);
   const twist=i=>Math.sin(i*.16+now/1500),end=pts.length-1;
@@ -97,7 +98,6 @@ function ribbon(k,now){
   const g=svg.querySelector('linearGradient'),y0=pts[0][1],y1=pts[end][1];g.setAttribute('y1',y0);g.setAttribute('y2',y1);
   [...g.children].forEach((el,i,all)=>{const j=Math.round(i/(all.length-1)*end),a=pts[Math.max(j-2,0)],c=pts[Math.min(j+2,end)],lean=(c[0]-a[0])/(Math.hypot(c[0]-a[0],c[1]-a[1])||1),v=Math.max(0,Math.min(1,.5+lean*.7+.32*twist(j)));
     el.setAttribute('offset',Math.max(0,Math.min(1,(pts[j][1]-y0)/(y1-y0||1))));el.style.stopColor=`color-mix(in srgb,#f39a63 ${Math.round(v*100)}%,#ad3d1c)`});
-  svg.style.zIndex=k.querySelector('.eg.r').style.visibility=='visible'?'auto':-1;
 }
 document.querySelectorAll('.pick').forEach(k=>{drive(k,'book').style.transform=`rotateY(${REST[k.dataset.r]}deg)`;solid(k)});
 
@@ -142,7 +142,7 @@ let running=false;
 const SLIDE=a=>`translate3d(0,${a*6.4}%,0)`;
 function turn(r,from){
   // The Pokédex's screen switches on once its lid is open, so its page grows later.
-  const screen=r=='lacadia',Z=screen?1640:1300,TOTAL=Z+750;
+  const screen=r=='lacadia',Z=screen?1900:1300,TOTAL=Z+750;
   running=true;const k=document.querySelector(`.pick[data-r="${r}"]`),q=s=>k.querySelector(s),book=drive(k,'book'),cv=drive(k,'lid'),pg=q('.pg'),S=q('.slot').getBoundingClientRect(),W=innerWidth,H=innerHeight,small=W<700;
   const rest=from?`translate3d(0,0,0) rotateX(0deg) rotateY(${REST[r]}deg) scale3d(1,1,1)`:getComputedStyle(book).transform,shut=from?'rotateY(0deg)':getComputedStyle(cv).transform;
   const s=Math.min(H*.88/S.height,W*(small?.84:.45)/S.width),dx=W/2-S.left-S.width/2+(small?0:S.width*s/2),dy=H/2-S.top-S.height/2,end=`translate3d(${dx}px,${dy}px,0) rotateX(0deg) rotateY(0deg) scale3d(${s},${s},${s})`;
@@ -162,7 +162,9 @@ function turn(r,from){
     go(drive(k,'latch'),[{transform:from?SLIDE(0):getComputedStyle(drive(k,'latch')).transform},{transform:SLIDE(1)}],0,from?340:260,from?'cubic-bezier(.1,.7,.6,1)':'cubic-bezier(.4,0,.2,1)'),
     // a line, then the whole picture; and the white of it, which dips, blinks once more and clears
     go(q('.crt'),[{clipPath:'inset(49.6% 50% 49.6% 50%)'},{clipPath:'inset(49.6% 3% 49.6% 3%)',offset:.34},{clipPath:'inset(49.6% 0% 49.6% 0%)',offset:.48,easing:'cubic-bezier(.3,0,.1,1)'},{clipPath:'inset(0% 0% 0% 0%)'}],1010,330),
-    go(q('.flash'),[{opacity:1},{opacity:1,offset:.45},{opacity:.12,offset:.66},{opacity:.6,offset:.76},{opacity:0}],1010,600));
+    go(q('.flash'),[{opacity:1},{opacity:1,offset:.45},{opacity:.12,offset:.66},{opacity:.6,offset:.76},{opacity:0}],1010,600),
+    // its glass and scan lines clear as the picture leaves the screen
+    go(q('.glass'),[{opacity:1},{opacity:0}],Z-180,180));
   document.querySelectorAll('.pick').forEach(o=>o!=k&&list.push(go(o,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(6%)'}],0,450)));
   if(from&&from.y)list.push(go(inner,[{transform:'none'},{transform:`translateY(${-from.y}px)`}],Z+60,690,'cubic-bezier(.6,0,.2,1)'));
   if(from)list.forEach(a=>{a.pause();a.currentTime=TOTAL;a.playbackRate=-1;a.play()});
