@@ -9,7 +9,7 @@ let going = false;
 /** Copies what is on the screen now, scrolled and half-played as it is. */
 export function snapshot() {
   const root = document.documentElement, live = document.body, region = root.dataset.region, folder = new URL(`../${region}/`, import.meta.url);
-  const width = root.clientWidth, y = scrollY, from = -60, to = Math.max(innerHeight, width * 1.5) + 60;
+  const width = root.clientWidth, y = scrollY, tall = Math.ceil(Math.max(innerHeight + SPARE, width * 1.5)), from = -60, to = tall + 60;
   const copy = (node, pairs) => {
     if (node.nodeType !== 1) return node.nodeType === 3 ? node.cloneNode() : null;
     if (node.matches("script, .skip-link, .back-to-top, .mini-nav:not(.is-shown), .visually-hidden")) return null;
@@ -55,7 +55,14 @@ export function snapshot() {
         const is = el.getBoundingClientRect();
         if (Math.abs(is.top - at.top) > 0.5) el.style.translate = `0 ${at.top - is.top}px`;
       });
-      return page;
+      // Only as tall as what will be seen of it: a whole dex, moving, is far more than a phone's
+      // graphics memory holds, and it would flicker.
+      const shot = document.createElement("div");
+      shot.className = "shot";
+      shot.style.cssText = `width:${width}px;height:${tall}px`;
+      shot.append(page);
+      shot.pin = page.pin;
+      return shot;
     },
   };
 }

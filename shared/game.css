@@ -1134,7 +1134,12 @@ a.fam-node:is(:hover, :focus-visible) .fam-name,
   background: var(--pap) var(--bg);
 }
 
-/* A copy of the page as it was left (leave.js). */
+/* A copy of the page as it was left (leave.js), cut to the part on the screen. */
+.shot {
+  position: relative;
+  overflow: hidden;
+  contain: strict;
+}
 .snap {
   position: relative;
   transform-origin: 0 0;
