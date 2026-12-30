@@ -857,19 +857,8 @@ button.pill:hover {
   --plate: var(--pop);
   color: var(--pop-ink);
 }
-.notes-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
+.notes h2 {
   margin-bottom: 4px;
-}
-.notes-head span {
-  font-weight: 700;
-  text-align: right;
-}
-.notes-head span::first-letter {
-  text-transform: uppercase;
 }
 .notes p + p {
   margin-top: 17px;
@@ -1270,10 +1259,10 @@ html[data-arriving] *::after {
 }
 @media (hover: hover) {
   .pokemon:hover .disc { transform: translate(var(--disc-x), var(--disc-y)) scale(var(--disc-size)) rotate(var(--disc-turn)); }
-  .pokemon:hover .pokemon-image { transform: scale(var(--art-size)) rotate(var(--art-turn)); }
+  .pokemon:hover .pokemon-image { transform: scale(var(--art-size)); }
 }
 .pokemon:focus-visible .disc { transform: translate(var(--disc-x), var(--disc-y)) scale(var(--disc-size)) rotate(var(--disc-turn)); }
-.pokemon:focus-visible .pokemon-image { transform: scale(var(--art-size)) rotate(var(--art-turn)); }
+.pokemon:focus-visible .pokemon-image { transform: scale(var(--art-size)); }
 .pokemon-image.missing-art {
   visibility: hidden;
 }

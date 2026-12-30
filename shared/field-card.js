@@ -95,7 +95,7 @@ function notesHTML(mon) {
   const d = mon.description?.length ? mon.description : ["No entry yet."];
   return `
     <section class="notes"><span class="plate cut" aria-hidden="true"></span>
-      <div class="notes-head"><h2>Field notes</h2>${mon.environment && mon.environment !== "???" ? `<span>${esc(mon.environment)}</span>` : ""}</div>
+      <h2>Field notes</h2>
       ${d.map((p) => `<p>${esc(p)}</p>`).join("")}
     </section>`;
 }

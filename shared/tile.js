@@ -21,7 +21,7 @@ export function fillTile(card, p, { data = "data/", shared = "../shared/", page 
   const turn = pick(0, 1) < 0.5 ? -1 : 1;
   for (const [name, value] of [
     ["disc-size", pick(1.05, 1.22)], ["disc-turn", `${turn * pick(35, 120)}deg`], ["disc-x", `${pick(-4, 4)}%`], ["disc-y", `${pick(-4, 3)}%`], ["disc-time", `${pick(0.55, 0.9)}s`],
-    ["art-size", pick(1.05, 1.14)], ["art-turn", `${-turn * pick(0.5, 3.5)}deg`], ["art-time", `${pick(0.5, 0.8)}s`], ["art-wait", `${pick(0.07, 0.18)}s`],
+    ["art-size", pick(1.05, 1.14)], ["art-time", `${pick(0.5, 0.8)}s`], ["art-wait", `${pick(0.07, 0.18)}s`],
   ]) card.style.setProperty(`--${name}`, typeof value === "number" ? value.toFixed(3) : value.replace(/\.(\d\d)\d+/, ".$1"));
   card.style.setProperty("--c", typeVar(one));
   card.style.setProperty("--c2", typeVar(two));
