@@ -45,7 +45,7 @@ html[data-region="andela"] body,
   --num: #8a6110;                  /* gold dark enough to read on the page */
   --total: #f0bd4c;                /* gold on the deep green */
   --edge: #37604a;                 /* the stats block's inner stroke, and the light on it */
-  --sheen: #cfa650;
+  --sheen: #beaa83;
   --font: "Syne", "DM Sans", sans-serif;  --w: 700;  --fs: 1;
   --w-name: 800;  --w-title: 800;  --thick: 0;  --track: -0.03em;  --track-title: -0.045em;
   --stripes: repeating-linear-gradient(115deg, transparent 0 26px, rgba(224, 165, 46, 0.34) 26px 27.5px);
