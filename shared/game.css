@@ -1390,6 +1390,13 @@ html[data-arriving] *::after {
   box-shadow: none;
   scale: var(--mirror, 1 1);   /* four ways round, so neighbours of one type differ */
 }
+/* The same paint while it moves (swirl.js). */
+.ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 .pokemon-art::before {
   content: "";
   position: absolute;

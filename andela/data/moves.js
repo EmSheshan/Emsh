@@ -396,7 +396,7 @@ export const moves = {
     description:
       "The user lashes the target with its venomous hooked antennae. This has a 30% chance to badly poison the target.",
   },
-  "Rotwood Cleave": {
+  "Rotten Cleave": {
     type: Type.GRASS,
     category: Category.PHYSICAL,
     accuracy: 95,
@@ -405,14 +405,14 @@ export const moves = {
     description: "The user swings its wooden arms like axes. This may also badly poison the target.",
   },
   "Foul Breath": {
-    type: Type.POISON,
+    type: Type.GHOST,
     category: Category.SPECIAL,
     accuracy: 100,
-    power: 90,
+    power: 110,
     pp: 10,
     description: "The user exhales a twisting vapor. This may also confuse the target.",
   },
-  "Blight Tusk": {
+  "Pestilent Gore": {
     type: Type.GROUND,
     category: Category.PHYSICAL,
     accuracy: 100,
