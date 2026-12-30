@@ -1396,7 +1396,7 @@ html[data-arriving] *::after {
   box-shadow: none;
   scale: var(--mirror, 1 1);   /* four ways round, so neighbours of one type differ */
 }
-/* The same paint while it moves (swirl.js). */
+/* A drop of paint spreading (bloom.js). */
 .ink {
   position: absolute;
   inset: 0;
