@@ -87,14 +87,14 @@ function solid(k,held){
   book.classList.add('solid');k._body=body;
 }
 
-/* The book's ribbon: a strip of satin fixed at the top of the spine. It runs down the open
-   page, and its tail hangs out at the bottom, swinging as the book moves: a chain of
+/* The book's ribbon: a strip of satin fixed at the top of the spine. It marks a page
+   further in, so the open page lies over it, and its tail hangs out at the bottom, swinging as the book moves: a chain of
    points under gravity. */
 const LINKS=9;
 function ribbon(k,now){
   const svg=k.querySelector('.ribbon');if(!svg||!k._body||!k._d)return;
   const {W,H,T}=k._d,b=k._body,see=(x,y,z)=>{const p=b.transformPoint(new DOMPoint(x,y,z)),s=2400/(2400-p.z);return[W/2+(p.x-W/2)*s,H/2+(p.y-H/2)*s,s]};
-  const big=Math.hypot(b.m21,b.m22,b.m23),flat=Array.from({length:9},(_,i)=>see(W*(.03+.06*(i/9)**1.4),H*(.006+.984*i/9),T/2)),out=see(W*.09,H*.99,T/2),L=H*.0145*big,wide=H*.03*big;
+  const big=Math.hypot(b.m21,b.m22,b.m23),flat=Array.from({length:9},(_,i)=>see(W*(.03+.06*(i/9)**1.4),H*(.04+.95*i/9),T/2-2)),out=see(W*.09,H*.99,T/2-2),L=H*.0145*big,wide=H*.03*big;
   let r=k._rib;
   if(!r||Math.abs(r.big/big-1)>.25||calm)r=k._rib={big,p:Array.from({length:LINKS},(_,i)=>{const x=out[0],y=out[1]+i*L;return{x,y,u:x,v:y}})};
   r.big=big;const P=r.p,steps=calm?0:2,air=Math.sin(now/1700)*.5+Math.sin(now/930+1)*.3;
@@ -187,7 +187,7 @@ function putAway(){
 const SLIDE=a=>`translate3d(0,${a*6.4}%,0)`;
 function turn(r,from){
   // The Pokédex's screen switches on once its lid is open, so its page grows later.
-  const screen=r=='lacadia',Z=screen?1900:1700,TOTAL=from?(screen?1160:1490):Z+750;
+  const screen=r=='lacadia',Z=screen?1900:1520,TOTAL=from?(screen?1160:1490):Z+750;
   reach(r);running=true;const k=document.querySelector(`.pick[data-r="${r}"]`),q=s=>k.querySelector(s),book=drive(k,'book'),cv=drive(k,'lid'),pg=q('.pg'),S=q('.slot').getBoundingClientRect(),W=innerWidth,H=innerHeight,small=W<700;
   const rest=from?`translate3d(0,0,0) rotateX(0deg) rotateY(${REST[r]}deg) scale3d(1,1,1)`:getComputedStyle(book).transform,shut=from?'rotateY(0deg)':getComputedStyle(cv).transform;
   const s=Math.min(H*.88/S.height,W*(small?.84:.45)/S.width),dx=W/2-S.left-S.width/2+(small?0:S.width*s/2),dy=H/2-S.top-S.height/2,end=`translate3d(${dx}px,${dy}px,0) rotateX(0deg) rotateY(0deg) scale3d(${s},${s},${s})`;
@@ -208,8 +208,6 @@ function turn(r,from){
     go(veil,[{transform:`translate(${P.left}px,${P.top}px) scale(${z}) translateY(${ph-vh}px)`},{transform:`translate(0px,0px) scale(1) translateY(${H-vh}px)`}],Z+60,690,'cubic-bezier(.6,0,.2,1)'),
     go(veil.firstChild,[{transform:`translateY(${vh-ph}px)`},{transform:`translateY(${vh-H}px)`}],Z+60,690,'cubic-bezier(.6,0,.2,1)'));
   if(!screen)list.push(go(drive(k,'leaf'),[{transform:from?'rotateY(0deg)':getComputedStyle(drive(k,'leaf')).transform},{transform:'rotateY(-177deg)'}],700,780,'cubic-bezier(.5,0,.3,1)'));
-  // the ribbon is drawn out of the book, down and away, before its page grows
-  if(!screen)list.push(go(q('.ribbon'),[{transform:'translateY(0px)'},{transform:`translateY(${H}px)`}],from?940:1180,from?550:520,'cubic-bezier(.55,0,.8,.45)'));
   // the latch slides free before the lid moves; coming home it snaps back up last
   if(screen)list.push(go(drive(k,'latch'),[{transform:from?SLIDE(0):getComputedStyle(drive(k,'latch')).transform},{transform:SLIDE(1)}],0,from?340:260,from?'cubic-bezier(.1,.7,.6,1)':'cubic-bezier(.4,0,.2,1)'));
   if(screen&&!from)list.push(
