@@ -138,7 +138,7 @@ fitPages();
 // ---------------------------------------------------------------- opening, closing, turning
 
 /* Opens a book into its dex, or with `back` plays all of that backwards. With `from` (coming home) the book fades in lying open, its
-   screen already off, and the opening plays backwards from there. */
+   screen still on, and the opening plays backwards from there. */
 let running=false,opening=false;
 /* The opening has a clock of its own, wound on by each drawn frame (light()): a phone that
    stalls for a moment shows it a little later instead of skipping part of it. */
@@ -173,7 +173,7 @@ function putAway(){
 const SLIDE=a=>`translate3d(0,${a*6.4}%,0)`;
 function turn(r,from,back){
   // The Pokédex's screen switches on once its lid is open, so its page grows later.
-  const screen=r=='lacadia',Z=screen?1900:1520,TOTAL=from?(screen?1160:1490):Z+750;
+  const screen=r=='lacadia',Z=screen?1900:1520,TOTAL=from?(screen?Z:1490):Z+750;
   reach(r);running=true;const k=document.querySelector(`.pick[data-r="${r}"]`),q=s=>k.querySelector(s),book=drive(k,'book'),cv=drive(k,'lid'),pg=q('.pg'),S=q('.slot').getBoundingClientRect(),W=innerWidth,H=innerHeight,small=W<700;
   const rest=from||back?`translate3d(0,0,0) rotateX(0deg) rotateY(${REST[r]}deg) scale3d(1,1,1)`:getComputedStyle(book).transform,shut=from||back?'rotateY(0deg)':getComputedStyle(cv).transform;
   const s=Math.min(H*.88/S.height,W*(small?.84:.45)/S.width),dx=W/2-S.left-S.width/2+(small?0:S.width*s/2),dy=H/2-S.top-S.height/2,end=`translate3d(${dx}px,${dy}px,0) rotateX(0deg) rotateY(0deg) scale3d(${s},${s},${s})`;
@@ -195,8 +195,8 @@ function turn(r,from,back){
     go(veil.firstChild,[{transform:`translateY(${vh-ph}px)`},{transform:`translateY(${vh-H}px)`}],Z+60,690,'cubic-bezier(.6,0,.2,1)'));
   if(!screen)list.push(go(drive(k,'leaf'),[{transform:from||back?'rotateY(0deg)':getComputedStyle(drive(k,'leaf')).transform},{transform:'rotateY(-177deg)'}],700,780,'cubic-bezier(.5,0,.3,1)'));
   // the latch slides free before the lid moves; coming home it snaps back up last
-  if(screen)list.push(go(drive(k,'latch'),[{transform:from||back?SLIDE(0):getComputedStyle(drive(k,'latch')).transform},{transform:SLIDE(1)}],0,from?340:260,from?'cubic-bezier(.1,.7,.6,1)':'cubic-bezier(.4,0,.2,1)'));
-  if(screen&&!from)list.push(
+  if(screen)list.push(go(drive(k,'latch'),[{transform:from||back?SLIDE(0):getComputedStyle(drive(k,'latch')).transform},{transform:SLIDE(1)}],0,from||back?340:260,from||back?'cubic-bezier(.1,.7,.6,1)':'cubic-bezier(.4,0,.2,1)'));
+  if(screen)list.push(
     // a line, then the whole picture; and the white of it, which dips, blinks once more and clears
     go(q('.crt'),[{clipPath:'inset(49.6% 50% 49.6% 50%)'},{clipPath:'inset(49.6% 3% 49.6% 3%)',offset:.34},{clipPath:'inset(49.6% 0% 49.6% 0%)',offset:.48,easing:'cubic-bezier(.3,0,.1,1)'},{clipPath:'inset(0% 0% 0% 0%)'}],1010,330),
     go(q('.flash'),[{opacity:1},{opacity:1,offset:.45},{opacity:.12,offset:.66},{opacity:.6,offset:.76},{opacity:0}],1010,600));
@@ -207,6 +207,7 @@ function turn(r,from,back){
     list.forEach(a=>{a.currentTime=TOTAL});k.style.opacity=0;solid(k);
     return from().then(()=>{k.style.opacity='';k.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});return play(list,TOTAL,-1)}).then(shutAgain);
   }
+  if(back)list.forEach(a=>{a.currentTime=TOTAL});   // or one frame of it is drawn from its start, a flicker
   if(back)return play(list,TOTAL,-1.25).then(shutAgain);
   return play(list,TOTAL,1).then(()=>{running=false});
 }
@@ -288,7 +289,7 @@ async function home(r,popped){
   document.title=title;document.querySelector('link[rel=icon]').href=icon;
   document.body.replaceWith(body);scrollTo(0,0);body.getAnimations({subtree:true}).forEach(a=>a.cancel());left=false;was=0;settle();fitPages();body.querySelectorAll('.pick').forEach(k=>{k._lit=false});
   requestAnimationFrame(light);
-  await Promise.race([Promise.all([lamps,reach(r)]),new Promise(ok=>setTimeout(ok,500))]);
+  await Promise.race([Promise.all([lamps,reach(r)]),new Promise(ok=>setTimeout(ok,800))]);
   if(calm){opening=false;body.querySelector('.home').classList.remove('busy');return}
   // the open book is drawn behind the picture before the picture starts to shrink into it
   for(let i=0;i<3;i++)await new Promise(requestAnimationFrame);
@@ -336,10 +337,10 @@ async function comeHome(r){
   running=false;
   // nothing shows until everything in the first picture is there
   if(REGIONS.includes(r)&&!calm){
-    const pics=r=='lacadia'?[]:[...pickOf(r).querySelectorAll('.mini img')].slice(0,60).map(i=>{i.loading='eager';return i.decode().catch(()=>{})});
+    const pics=[...pickOf(r).querySelectorAll('.mini img')].slice(0,60).map(i=>{i.loading='eager';return i.decode().catch(()=>{})});
     const scenes=[...pickOf(r).querySelectorAll('.mini .scene')].map(el=>getComputedStyle(el).backgroundImage.match(/url\("?(.+?)"?\)/)?.[1]).filter(Boolean).concat(['wash','wash-bleed'].map(w=>`environments/painted/${w}.webp`)).map(src=>{const i=new Image();i.src=src;return i.decode().catch(()=>{})});
     const fonts=['500 16px "DM Sans"','700 16px "DM Sans"','700 40px "Syne"','400 40px "Faculty Glyphic"'].map(f=>document.fonts.load(f).catch(()=>{}));
-    await Promise.race([Promise.all([models,reach(r),...pics,...scenes,...fonts]),new Promise(ok=>setTimeout(ok,800))]);
+    await Promise.race([Promise.all([models,reach(r),...pics,...scenes,...fonts]),new Promise(ok=>setTimeout(ok,1600))]);
   }
   const shown=()=>{document.querySelector('.wait')?.remove();delete document.documentElement.dataset.closing};
   if(!(REGIONS.includes(r)&&!calm))shown();
