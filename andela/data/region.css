@@ -45,7 +45,7 @@ html[data-region="andela"] body,
   --num: #8a6110;                  /* gold dark enough to read on the page */
   --total: #f0bd4c;                /* gold on the deep green */
   --edge: #37604a;                 /* the stats block's inner stroke, and the light on it */
-  --sheen: #93b795;
+  --sheen: #cfa650;
   --font: "Syne", "DM Sans", sans-serif;  --w: 700;  --fs: 1;
   --w-name: 800;  --w-title: 800;  --thick: 0;  --track: -0.03em;  --track-title: -0.045em;
   --stripes: repeating-linear-gradient(115deg, transparent 0 26px, rgba(224, 165, 46, 0.34) 26px 27.5px);
@@ -84,6 +84,10 @@ html[data-region="andela"] body,
 [data-region="andela"][data-region] .fam-node.is-current .fam-name::before {
   width: 10px;
   height: 10px;
+}
+[data-region="andela"][data-region] .orig {
+  vertical-align: 0.077em;
+  vertical-align: calc(0.5cap - 5px);
 }
 [data-region="andela"][data-region] .brand-mark {
   width: 15px;
