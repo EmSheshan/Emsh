@@ -75,7 +75,7 @@ html[data-region="lacadia"] body,
 /* The banner: the name in ivory over a mountain lake. */
 [data-region="lacadia"] .banner {
   --look-small: 42% 50%;
-  --spirit: 0.8;
+  --spirit: 0.6;
   --banner-ink: var(--on);
   --banner-fs: 1.5;
   --banner-top: 1%;

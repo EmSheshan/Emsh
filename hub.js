@@ -283,7 +283,7 @@ async function comeHome(r){
     const pics=r=='lacadia'?[]:[...pickOf(r).querySelectorAll('.mini img')].slice(0,60).map(i=>{i.loading='eager';return i.decode().catch(()=>{})});
     const scenes=[...pickOf(r).querySelectorAll('.mini .scene')].map(el=>getComputedStyle(el).backgroundImage.match(/url\("?(.+?)"?\)/)?.[1]).filter(Boolean).map(src=>{const i=new Image();i.src=src;return i.decode().catch(()=>{})});
     const fonts=['500 16px "DM Sans"','700 16px "DM Sans"','700 40px "Syne"','400 40px "Faculty Glyphic"'].map(f=>document.fonts.load(f).catch(()=>{}));
-    await Promise.race([Promise.all([models,reach(r),...pics,...scenes,...fonts]),new Promise(ok=>setTimeout(ok,4000))]);
+    await Promise.race([Promise.all([models,reach(r),...pics,...scenes,...fonts]),new Promise(ok=>setTimeout(ok,800))]);
   }
   const shown=()=>{document.querySelector('.wait')?.remove();delete document.documentElement.dataset.closing};
   if(!(REGIONS.includes(r)&&!calm))shown();

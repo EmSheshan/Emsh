@@ -19,7 +19,7 @@ export async function goHome(url, replace = false) {
     await document.body.animate(
       [{ transform: "none", opacity: 1, clipPath: `inset(${y}px 0 ${below}px 0)` },
        { transform: "scale(0.5)", opacity: 0, clipPath: `inset(${y}px 0 ${below}px 0)` }],
-      { duration: 320, easing: "cubic-bezier(0.5, 0, 0.8, 0.6)", fill: "forwards" },
+      { duration: 240, easing: "cubic-bezier(0.5, 0, 0.8, 0.6)", fill: "forwards" },
     ).finished.catch(() => {});
   }
   location[replace ? "replace" : "assign"](url);

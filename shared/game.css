@@ -1143,8 +1143,8 @@ html[data-arriving] *::after {
   white-space: nowrap;
   color: var(--banner-ink);
 }
-/* The region's two box legends: huge, pale, see-through figures with dark lines,
-   over sky and land alike (painted by tools/light-legends.py). */
+/* The region's two box legends: their own art, huge and see-through,
+   over sky and land alike (their shimmer: tools/light-legends.py). */
 .spirit {
   position: absolute;
   z-index: 3;
@@ -1587,7 +1587,7 @@ a.mini-step { min-width: 44px; }
   .scene { background-position: var(--look-small, 50% 50%); }
   .banner h1 { top: 3%; font-size: calc(17.4vw * var(--banner-fs, 1)); }
   /* Smaller, each coming in from its own edge, with the landscape open between them. */
-  .spirit { height: 80%; top: 23%; --spirit: 0.85; }
+  .spirit { height: 80%; top: 23%; }
   .spirit--l { left: -15%; }
   .spirit--r { left: auto; right: -15%; }
   .finder { flex-wrap: wrap; padding-block: 12px; }

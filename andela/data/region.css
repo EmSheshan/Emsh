@@ -107,7 +107,7 @@ html[data-region="andela"] body,
 
 /* The banner: the name in deep green against a pale sky. */
 [data-region="andela"] .banner {
-  --spirit: 0.8;
+  --spirit: 0.6;
   --banner-ink: var(--deep);
   --lean: -50deg;
 }
