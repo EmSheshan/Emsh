@@ -235,7 +235,7 @@ function statsHTML(mon) {
   const rows = [["hp", "HP"], ["atk", "Attack"], ["def", "Defense"], ["spa", "Sp. Atk"], ["spd", "Sp. Def"], ["spe", "Speed"]];
   const bst = rows.reduce((t, [k]) => t + (mon.baseStats[k] ?? 0), 0);
   return `
-    <section class="stats panel"><span class="stats-bg cut" aria-hidden="true"></span>
+    <section class="stats panel"><span class="stats-bg cut" aria-hidden="true"><i class="cut"></i></span>
       <div class="stats-head"><h2>Stats</h2><p class="stats-total" aria-label="Total ${bst}">${bst}</p></div>
       ${rows.map(([k, label]) => {
         const v = mon.baseStats[k] ?? 0, wide = Math.min(100, (v / 180) * 100);
