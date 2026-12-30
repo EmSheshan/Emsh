@@ -124,24 +124,22 @@ html[data-closing] body {
 html[data-closing="lacadia"] body {
   background: #0a3a40;
 }
-html[data-closing] body > * {
+html[data-closing] .home {
+  background: none;
+}
+html[data-closing] .home > :not(.wait) {
   opacity: 0;
 }
-/* Until then the browser goes on showing the page that was left; the attribute goes when
-   the book is ready (comeHome() in hub.js), and that picture fades into it. */
-html[data-closing]::view-transition-old(root) {
-  animation: hold 5s;
+/* On a slow connection the ball turns up after a moment. */
+html[data-closing] .wait {
+  background: none;
 }
-html[data-closing]::view-transition-new(root) {
-  animation: hold-off 5s;
+html[data-closing] .wait-ball {
+  animation: rock 1.5s ease-in-out infinite, late 0.3s 0.9s backwards;
 }
-@keyframes hold {
-  from, to { opacity: 1; }
+@keyframes late {
+  from { opacity: 0; }
 }
-@keyframes hold-off {
-  from, to { opacity: 0; }
-}
-
 .home > .logo .sign {
   background: #1b3324;
   -webkit-mask-image: none;
@@ -266,9 +264,6 @@ html:not(.lit) .book canvas {
 /* Clear space outside a plain piece lets its edge blend too. */
 .book > :is(.bk, .ly, .slab, .sheet, .leaf, .in, .plate, .rim) {
   outline: 2px solid transparent;
-}
-.lit .book > :is(.cv, .sp, .top) {
-  background: none !important;
 }
 .eg.r {
   width: calc(var(--T) - 6px);

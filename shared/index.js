@@ -3,6 +3,7 @@
 import { loadDex, groupFamilies } from "./pokeData.js";
 import { region, SHARED } from "./region.js";
 import { fillTile } from "./tile.js";
+import { goHome } from "./leave.js";
 
 // Region name (from data/region.js) drives the page title and heading.
 document.title = `${region.name} Pokédex`;
@@ -48,12 +49,10 @@ function restoreScrollIfReturning() {
 // arrives here as a popstate: load it, and let its book close.
 addEventListener("popstate", (e) => {
   if (e.state?.emsh !== "home") return;
-  document.head.insertAdjacentHTML("beforeend", "<style>@view-transition { navigation: auto; }</style>");   // see field.js
-  try { sessionStorage.setItem("emsh:closing", document.documentElement.dataset.region); } catch {}
-  // Not reload(): the browser can keep this page on screen meanwhile only if the address differs.
+  // Not reload(): the address has to differ for the home page's own scripts to run afresh.
   const home = new URL(location.href);
   home.searchParams.set("closing", "");
-  setTimeout(() => location.replace(home), 60);
+  goHome(home, true);
 });
 
 const TYPE_ICON_PATH = `${SHARED}typeIcons/`;

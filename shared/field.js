@@ -3,6 +3,7 @@
 
 import { loadDex } from "./pokeData.js";
 import { setParticles } from "./particles.js";
+import { goHome } from "./leave.js";
 
 const pad = (n) => String(n).padStart(3, "0");
 const displayName = (p) => p.name.split("-")[0];
@@ -12,11 +13,11 @@ document.addEventListener("click", (e) => {
   document.querySelectorAll(".switch[open]").forEach((d) => d.contains(e.target) || (d.open = false));
 });
 
-// Going home closes this region's book (hub.js), and this page stays in view until it can.
-// Only then: between other pages the browser would hold two whole pages as pictures at once.
-document.querySelector(".bar .logo")?.addEventListener("click", () => {
-  document.head.insertAdjacentHTML("beforeend", "<style>@view-transition { navigation: auto; }</style>");
-  try { sessionStorage.setItem("emsh:closing", document.documentElement.dataset.region); } catch {}
+// Going home closes this region's book (hub.js).
+document.querySelector(".bar .logo")?.addEventListener("click", (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  goHome(e.currentTarget.href);
 });
 
 const air = document.querySelector(".banner-air");

@@ -151,39 +151,44 @@ fitPages();
 
 // ---------------------------------------------------------------- opening, closing, turning
 
-/* Opens a book into its dex; with `from`, plays the same thing backwards from that page. */
+/* Opens a book into its dex. With `from` (coming home) the book fades in lying open, its
+   screen already off, and the opening plays backwards from there. */
 let running=false;
 /* The Pokédex's latch slides down its track to let the lid go: 0 is locked, 1 is free. */
 const SLIDE=a=>`translate3d(0,${a*6.4}%,0)`;
 function turn(r,from){
   // The Pokédex's screen switches on once its lid is open, so its page grows later.
-  const screen=r=='lacadia',Z=screen?1900:1520,TOTAL=Z+750;
+  const screen=r=='lacadia',Z=screen?1900:1520,TOTAL=from?(screen?1160:1490):Z+750;
   reach(r);running=true;const k=document.querySelector(`.pick[data-r="${r}"]`),q=s=>k.querySelector(s),book=drive(k,'book'),cv=drive(k,'lid'),pg=q('.pg'),S=q('.slot').getBoundingClientRect(),W=innerWidth,H=innerHeight,small=W<700;
   const rest=from?`translate3d(0,0,0) rotateX(0deg) rotateY(${REST[r]}deg) scale3d(1,1,1)`:getComputedStyle(book).transform,shut=from?'rotateY(0deg)':getComputedStyle(cv).transform;
   const s=Math.min(H*.88/S.height,W*(small?.84:.45)/S.width),dx=W/2-S.left-S.width/2+(small?0:S.width*s/2),dy=H/2-S.top-S.height/2,end=`translate3d(${dx}px,${dy}px,0) rotateX(0deg) rotateY(0deg) scale3d(${s},${s},${s})`;
   solid(k,new DOMMatrix(`translate3d(${dx}px,${dy}px,0) scale3d(${s},${s},${s})`));const P=pg.getBoundingClientRect();solid(k);
   const z=P.width/W,ph=P.height/z,vh=Math.max(H,ph),veil=document.createElement('div');veil.className='veil';veil.dataset.region=r;veil.inert=true;veil.style.height=vh+'px';
-  const inner=document.createElement('div');inner.innerHTML=q('.mini').innerHTML;veil.append(inner);document.documentElement.append(veil);
+  const inner=document.createElement('div');inner.innerHTML=q('.mini').innerHTML;veil.append(inner);if(!from)document.documentElement.append(veil);
   document.querySelector('.home').classList.add('busy');k.classList.add('act');const tint=document.querySelector('.tint');tint.dataset.region=r;
   const go=(el,f,delay,duration,easing='linear')=>el.animate(f,{delay,duration,endDelay:TOTAL-delay-duration,easing,fill:'both'});
   const list=[
     go(book,[{transform:rest},{transform:end}],0,1050,'cubic-bezier(.45,0,.15,1)'),
     go(cv,[{transform:shut},{transform:'rotateY(-179deg)'}],screen?300:430,screen?850:950,'cubic-bezier(.5,0,.25,1)'),
-    go(tint,[{opacity:0},{opacity:1}],0,800),
+    go(tint,[{opacity:0},{opacity:1}],0,800)];
+  if(!from)list.push(
     // the glass over the screen, or the shade of the page's fold, clears as the picture leaves it
     go(q('.glass'),[{opacity:1},{opacity:0}],Z-180,180),
-    go(veil,[{opacity:0},{opacity:1}],from?Z-40:Z,from?100:60),
-    go(veil,[{transform:`translate(${P.left}px,${P.top}px) scale(${z})`,clipPath:`inset(0 0 ${vh-ph}px 0)`},{transform:'none',clipPath:`inset(0 0 ${vh-H}px 0)`}],Z+60,690,'cubic-bezier(.6,0,.2,1)')];
+    go(veil,[{opacity:0},{opacity:1}],Z,60),
+    go(veil,[{transform:`translate(${P.left}px,${P.top}px) scale(${z})`,clipPath:`inset(0 0 ${vh-ph}px 0)`},{transform:'none',clipPath:`inset(0 0 ${vh-H}px 0)`}],Z+60,690,'cubic-bezier(.6,0,.2,1)'));
   if(!screen)list.push(go(drive(k,'leaf'),[{transform:from?'rotateY(0deg)':getComputedStyle(drive(k,'leaf')).transform},{transform:'rotateY(-177deg)'}],700,780,'cubic-bezier(.5,0,.3,1)'));
-  if(screen)list.push(
-    // the latch slides free before the lid moves; coming home it snaps back up last
-    go(drive(k,'latch'),[{transform:from?SLIDE(0):getComputedStyle(drive(k,'latch')).transform},{transform:SLIDE(1)}],0,from?340:260,from?'cubic-bezier(.1,.7,.6,1)':'cubic-bezier(.4,0,.2,1)'),
+  // the latch slides free before the lid moves; coming home it snaps back up last
+  if(screen)list.push(go(drive(k,'latch'),[{transform:from?SLIDE(0):getComputedStyle(drive(k,'latch')).transform},{transform:SLIDE(1)}],0,from?340:260,from?'cubic-bezier(.1,.7,.6,1)':'cubic-bezier(.4,0,.2,1)'));
+  if(screen&&!from)list.push(
     // a line, then the whole picture; and the white of it, which dips, blinks once more and clears
     go(q('.crt'),[{clipPath:'inset(49.6% 50% 49.6% 50%)'},{clipPath:'inset(49.6% 3% 49.6% 3%)',offset:.34},{clipPath:'inset(49.6% 0% 49.6% 0%)',offset:.48,easing:'cubic-bezier(.3,0,.1,1)'},{clipPath:'inset(0% 0% 0% 0%)'}],1010,330),
     go(q('.flash'),[{opacity:1},{opacity:1,offset:.45},{opacity:.12,offset:.66},{opacity:.6,offset:.76},{opacity:0}],1010,600));
   document.querySelectorAll('.pick').forEach(o=>o!=k&&list.push(go(o,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(6%)'}],0,450)));
-  if(from&&from.y)list.push(go(inner,[{transform:'none'},{transform:`translateY(${-from.y}px)`}],Z+60,690,'cubic-bezier(.6,0,.2,1)'));
-  if(from)list.forEach(a=>{a.pause();a.currentTime=TOTAL;a.playbackRate=-1;a.play()});
+  if(from){
+    // laid open and drawn out of sight first, then it fades in and closes
+    list.forEach(a=>{a.pause();a.currentTime=TOTAL});k.style.opacity=0;solid(k);
+    from().then(()=>{k.style.opacity='';k.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});list.forEach(a=>{a.playbackRate=-1;a.play()})});
+  }
   return Promise.all(list.map(a=>a.finished)).catch(()=>{}).then(()=>{running=false;if(from){veil.remove();list.forEach(a=>a.cancel());settle();document.querySelector('.home')?.classList.remove('busy');k.classList.remove('act')}});
 }
 /* Books turn toward the pointer, a dragging finger or a tilted phone; left alone they sway a little so the foil keeps catching light. */
@@ -205,7 +210,7 @@ function light(now){
   if(was&&now-was<200&&(pace+=(now-was-pace)*.08)>21&&slow<2){slow++;pace=16;GILD.fine=false}
   was=now;const rest=(slow>1||!running&&!ptr.on)&&(tick=!tick);
   const t=(now-t0)/1000,lx=ptr.lx=(ptr.lx||0)+((ptr.x-(ptr.lx||0))*.08),ly=ptr.ly=(ptr.ly||0)+((ptr.y-(ptr.ly||0))*.08);
-  ks.forEach((k,i)=>{if(running&&!k.classList.contains('act'))return;const r=k.dataset.r,p=pose[r],book=drive(k,'book'),cv=drive(k,'lid'),latch=drive(k,'latch'),leaf=drive(k,'leaf'),hot=ptr.on==r;
+  ks.forEach((k,i)=>{if(running&&k._lit&&!k.classList.contains('act'))return;const r=k.dataset.r,p=pose[r],book=drive(k,'book'),cv=drive(k,'lid'),latch=drive(k,'latch'),leaf=drive(k,'leaf'),hot=ptr.on==r;
     if(!running){
       const b=k._b||(k._b=k.querySelector('.slot').getBoundingClientRect()),mx=hot?Math.max(-1,Math.min(1,(ptr.px-b.left-b.width/2)/(b.width*.62))):0,my=hot?Math.max(-1,Math.min(1,(ptr.py-b.top-b.height/2)/(b.height*.6))):0;
       const sway=calm?0:1,gy=hot?mx*34:REST[r]+gyro.y+(i?-1:1)*sway*Math.sin(t*.8)*7*Math.min(1,t),gx=hot?-my*13:gyro.x;
@@ -213,9 +218,11 @@ function light(now){
       if(latch)unclasp(p,near);else p.lid=p.o;
       book.style.transform=`translate3d(0,${-2.2*p.o}%,0) rotateX(${p.x}deg) rotateY(${p.y}deg) scale3d(1,1,1)`;cv.style.transform=`rotateY(${-15*p.lid}deg)`;if(latch)latch.style.transform=SLIDE(p.slip);if(leaf)leaf.style.transform=`rotateY(${-5*p.lid}deg)`;
     }
-    solid(k);ribbon(k,now);if(rest)return;const d=Math.min(devicePixelRatio||1,2),q=slow>1?1:slow?Math.min(d,1.5):Math.max(d,1.5);
+    solid(k);ribbon(k,now);
+    // a face that has just come into view is lit at once, whatever the pace
+    if(rest&&!(GILD.ok&&[...k.querySelectorAll('canvas')].some(c=>c.parentNode.style.visibility=='visible'&&!c.parentNode.classList.contains('lit-face'))))return;const d=Math.min(devicePixelRatio||1,2),q=slow>1?1:slow?Math.min(d,1.5):Math.max(d,1.5);
     k.style.setProperty('--gl',(50+p.y*1.5+p.x*2+lx*20)+'%');
-    if(!GILD.ok)return;const H=k.querySelector('.slot').offsetHeight,W=k.querySelector('.slot').offsetWidth,zoom=running&&!slow?1.4:1;
+    if(!GILD.ok)return;k._lit=true;const H=k.querySelector('.slot').offsetHeight,W=k.querySelector('.slot').offsetWidth,zoom=running&&!slow?1.4:1;
     k.querySelectorAll('canvas').forEach(c=>{const key=c.dataset.k,face=c.parentNode,f=face._m;if(!f||face.style.visibility!='visible'||!GILD.has(r+'-'+key))return;face.classList.add('lit-face');
       // PAD: the canvas is that much larger than its face all round (hub.css), so the outline can be soft
       const cw=Math.round((face.offsetWidth+2*PAD)*q*zoom),ch=Math.round((face.offsetHeight+2*PAD)*q*zoom);if(c.width!=cw||c.height!=ch){c.width=cw;c.height=ch}
@@ -268,19 +275,19 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!ru
 
 /* Home from a dex: the page shrinks back into its book, which closes. */
 async function comeHome(r){
-  document.querySelector('.wait')?.remove();document.querySelectorAll('.veil').forEach(v=>v.remove());document.getAnimations().forEach(a=>a.cancel());
+  document.querySelectorAll('.veil').forEach(v=>v.remove());document.getAnimations().forEach(a=>a.cancel());
   document.querySelector('.home').classList.remove('busy');document.querySelectorAll('.pick').forEach(k=>k.classList.remove('act'));
   running=false;
-  // the first picture is the dex page itself, so its fonts and pictures have to be there
+  // nothing shows until everything in the first picture is there
   if(REGIONS.includes(r)&&!calm){
-    const pics=[...pickOf(r).querySelectorAll('.mini img')].slice(0,60).map(i=>{i.loading='eager';return i.decode().catch(()=>{})});
+    const pics=r=='lacadia'?[]:[...pickOf(r).querySelectorAll('.mini img')].slice(0,60).map(i=>{i.loading='eager';return i.decode().catch(()=>{})});
     const scenes=[...pickOf(r).querySelectorAll('.mini .scene')].map(el=>getComputedStyle(el).backgroundImage.match(/url\("?(.+?)"?\)/)?.[1]).filter(Boolean).map(src=>{const i=new Image();i.src=src;return i.decode().catch(()=>{})});
     const fonts=['500 16px "DM Sans"','700 16px "DM Sans"','700 40px "Syne"','400 40px "Faculty Glyphic"'].map(f=>document.fonts.load(f).catch(()=>{}));
-    await Promise.race([Promise.all([reach(r),...pics,...scenes,...fonts]),new Promise(ok=>setTimeout(ok,1500))]);
+    await Promise.race([Promise.all([models,reach(r),...pics,...scenes,...fonts]),new Promise(ok=>setTimeout(ok,4000))]);
   }
-  const shown=()=>{delete document.documentElement.dataset.closing;setTimeout(()=>document.getElementById('hold')?.remove(),1200)};
+  const shown=()=>{document.querySelector('.wait')?.remove();delete document.documentElement.dataset.closing};
   if(!(REGIONS.includes(r)&&!calm))shown();
-  if(REGIONS.includes(r)&&!calm){scrollTo(0,0);turn(r,{y:0});shown()}else settle();
+  if(REGIONS.includes(r)&&!calm){scrollTo(0,0);turn(r,async()=>{for(let i=0;i<4;i++)await new Promise(requestAnimationFrame);shown()})}else settle();
 }
 const taken=()=>{try{const r=sessionStorage.getItem(CLOSING);sessionStorage.removeItem(CLOSING);return r}catch{return null}};
 const back=taken();if(back)await comeHome(back);
