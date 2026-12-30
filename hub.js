@@ -66,7 +66,7 @@ function solid(k,held){
   put('.eg.t',at(W*.008,H*.013,-T/2+3).rotateAxisAngle(1,0,0,90));put('.eg.b',at(W*.008,H*.987,T/2-3).rotateAxisAngle(1,0,0,-90));
   put('.pg',(latch?at(W*.07,H*.055,T/2):at(W*.008,H*.013,T/2-1)).scale(.5));
   // The lid is a board with some thickness: its outside, slices of its edge, and its inside.
-  const turn=mat(drive(k,'lid')),open=Math.atan2(-turn.m13,turn.m11)*180/Math.PI,shut=Math.abs(open)<.12,thick=H*(latch?.022:.011),all=s=>[...k.querySelectorAll(s)];
+  const turn=mat(drive(k,'lid')),open=Math.atan2(-turn.m13,turn.m11)*180/Math.PI,shut=Math.abs(open)<.12&&!k.classList.contains('act'),thick=H*(latch?.022:.011),all=s=>[...k.querySelectorAll(s)];
   const inside=lid.multiply(M(W,0,-thick)).rotate(0,180,0),away=Math.abs(open)>90;
   all('.slab').forEach((el,i,a)=>put(el,away?lid.multiply(M(W,0,-thick*(i+.5)/a.length)).rotate(0,180,0):lid.multiply(M(0,0,-thick*(1-(i+.5)/a.length))),true));
   put('.in',inside);put('.cv',lid);
@@ -153,20 +153,48 @@ fitPages();
 
 /* Opens a book into its dex. With `from` (coming home) the book fades in lying open, its
    screen already off, and the opening plays backwards from there. */
-let running=false;
+let running=false,opening=false;
+/* The opening has a clock of its own, wound on by each drawn frame (light()): a phone that
+   stalls for a moment shows it a little later instead of skipping part of it. */
+let reel=null;
+function play(list,total,way){
+  return new Promise(done=>{reel={list,total,way,t:way>0?0:total,last:0,done}});
+}
+function wind(now){
+  if(!reel)return;const c=reel;c.t+=c.way*(c.last?Math.min(50,Math.max(0,now-c.last)):0);c.last=now;
+  const t=Math.max(0,Math.min(c.total,c.t));c.list.forEach(a=>{a.currentTime=t});
+  if(c.way>0?c.t>=c.total:c.t<=0){reel=null;c.done()}
+}
+/* The big picture of the dex page that grows out of the book. It is made, with the inside of
+   the book, once it is pressed, and nothing moves until both are
+   unpacked: doing that along the way made phones stutter. */
+let veil=null;
+function prepare(r){
+  if(veil?.dataset.region==r)return veil.ready;
+  putAway();const k=pickOf(r);k.classList.add('act');
+  veil=document.createElement('div');veil.className='veil';veil.dataset.region=r;veil.inert=true;veil.style.opacity=0;
+  const inner=document.createElement('div');inner.innerHTML=k.querySelector('.mini').innerHTML;veil.append(inner);
+  const pics=[...k.querySelectorAll('.mini img'),...inner.querySelectorAll('img')];
+  pics.forEach(i=>{i.decoding='sync';i.loading='eager'});document.documentElement.append(veil);
+  const near=pics.filter(i=>i.closest('.veil')&&i.getBoundingClientRect().top<innerHeight);
+  return veil.ready=Promise.race([Promise.all([reach(r),...near.map(i=>i.decode().catch(()=>{}))]),new Promise(ok=>setTimeout(ok,700))])
+    .then(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))));
+}
+function putAway(){
+  if(veil){pickOf(veil.dataset.region).classList.remove('act');veil.remove();veil=null}
+}
 /* The Pokédex's latch slides down its track to let the lid go: 0 is locked, 1 is free. */
 const SLIDE=a=>`translate3d(0,${a*6.4}%,0)`;
 function turn(r,from){
   // The Pokédex's screen switches on once its lid is open, so its page grows later.
-  const screen=r=='lacadia',Z=screen?1900:1520,TOTAL=from?(screen?1160:1490):Z+750;
+  const screen=r=='lacadia',Z=screen?1900:1700,TOTAL=from?(screen?1160:1490):Z+750;
   reach(r);running=true;const k=document.querySelector(`.pick[data-r="${r}"]`),q=s=>k.querySelector(s),book=drive(k,'book'),cv=drive(k,'lid'),pg=q('.pg'),S=q('.slot').getBoundingClientRect(),W=innerWidth,H=innerHeight,small=W<700;
   const rest=from?`translate3d(0,0,0) rotateX(0deg) rotateY(${REST[r]}deg) scale3d(1,1,1)`:getComputedStyle(book).transform,shut=from?'rotateY(0deg)':getComputedStyle(cv).transform;
   const s=Math.min(H*.88/S.height,W*(small?.84:.45)/S.width),dx=W/2-S.left-S.width/2+(small?0:S.width*s/2),dy=H/2-S.top-S.height/2,end=`translate3d(${dx}px,${dy}px,0) rotateX(0deg) rotateY(0deg) scale3d(${s},${s},${s})`;
   solid(k,new DOMMatrix(`translate3d(${dx}px,${dy}px,0) scale3d(${s},${s},${s})`));const P=pg.getBoundingClientRect();solid(k);
-  const z=P.width/W,ph=P.height/z,vh=Math.max(H,ph),veil=document.createElement('div');veil.className='veil';veil.dataset.region=r;veil.inert=true;veil.style.height=vh+'px';
-  const inner=document.createElement('div');inner.innerHTML=q('.mini').innerHTML;veil.append(inner);if(!from)document.documentElement.append(veil);
+  const z=P.width/W,ph=P.height/z,vh=Math.max(H,ph);if(!from)veil.style.height=vh+'px';
   document.querySelector('.home').classList.add('busy');k.classList.add('act');const tint=document.querySelector('.tint');tint.dataset.region=r;
-  const go=(el,f,delay,duration,easing='linear')=>el.animate(f,{delay,duration,endDelay:TOTAL-delay-duration,easing,fill:'both'});
+  const go=(el,f,delay,duration,easing='linear')=>{const a=el.animate(f,{delay,duration,endDelay:TOTAL-delay-duration,easing,fill:'both'});a.pause();return a};
   const list=[
     go(book,[{transform:rest},{transform:end}],0,1050,'cubic-bezier(.45,0,.15,1)'),
     go(cv,[{transform:shut},{transform:'rotateY(-179deg)'}],screen?300:430,screen?850:950,'cubic-bezier(.5,0,.25,1)'),
@@ -175,8 +203,13 @@ function turn(r,from){
     // the glass over the screen, or the shade of the page's fold, clears as the picture leaves it
     go(q('.glass'),[{opacity:1},{opacity:0}],Z-180,180),
     go(veil,[{opacity:0},{opacity:1}],Z,60),
-    go(veil,[{transform:`translate(${P.left}px,${P.top}px) scale(${z})`,clipPath:`inset(0 0 ${vh-ph}px 0)`},{transform:'none',clipPath:`inset(0 0 ${vh-H}px 0)`}],Z+60,690,'cubic-bezier(.6,0,.2,1)'));
+    // it is cut off at the foot of the page: the frame moves up by that much and its contents
+    // back down, which a phone can do without drawing the page again (a clip-path can't)
+    go(veil,[{transform:`translate(${P.left}px,${P.top}px) scale(${z}) translateY(${ph-vh}px)`},{transform:`translate(0px,0px) scale(1) translateY(${H-vh}px)`}],Z+60,690,'cubic-bezier(.6,0,.2,1)'),
+    go(veil.firstChild,[{transform:`translateY(${vh-ph}px)`},{transform:`translateY(${vh-H}px)`}],Z+60,690,'cubic-bezier(.6,0,.2,1)'));
   if(!screen)list.push(go(drive(k,'leaf'),[{transform:from?'rotateY(0deg)':getComputedStyle(drive(k,'leaf')).transform},{transform:'rotateY(-177deg)'}],700,780,'cubic-bezier(.5,0,.3,1)'));
+  // the ribbon is drawn out of the book, down and away, before its page grows
+  if(!screen)list.push(go(q('.ribbon'),[{transform:'translateY(0px)'},{transform:`translateY(${H}px)`}],from?940:1180,from?550:520,'cubic-bezier(.55,0,.8,.45)'));
   // the latch slides free before the lid moves; coming home it snaps back up last
   if(screen)list.push(go(drive(k,'latch'),[{transform:from?SLIDE(0):getComputedStyle(drive(k,'latch')).transform},{transform:SLIDE(1)}],0,from?340:260,from?'cubic-bezier(.1,.7,.6,1)':'cubic-bezier(.4,0,.2,1)'));
   if(screen&&!from)list.push(
@@ -186,10 +219,11 @@ function turn(r,from){
   document.querySelectorAll('.pick').forEach(o=>o!=k&&list.push(go(o,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(6%)'}],0,450)));
   if(from){
     // laid open and drawn out of sight first, then it fades in and closes
-    list.forEach(a=>{a.pause();a.currentTime=TOTAL});k.style.opacity=0;solid(k);
-    from().then(()=>{k.style.opacity='';k.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});list.forEach(a=>{a.playbackRate=-1;a.play()})});
+    list.forEach(a=>{a.currentTime=TOTAL});k.style.opacity=0;solid(k);
+    return from().then(()=>{k.style.opacity='';k.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});return play(list,TOTAL,-1)}).then(()=>{
+      running=false;list.forEach(a=>a.cancel());settle();document.querySelector('.home')?.classList.remove('busy');k.classList.remove('act')});
   }
-  return Promise.all(list.map(a=>a.finished)).catch(()=>{}).then(()=>{running=false;if(from){veil.remove();list.forEach(a=>a.cancel());settle();document.querySelector('.home')?.classList.remove('busy');k.classList.remove('act')}});
+  return play(list,TOTAL,1).then(()=>{running=false});
 }
 /* Books turn toward the pointer, a dragging finger or a tilted phone; left alone they sway a little so the foil keeps catching light. */
 const PAD=2,pose={},ptr={x:0,y:0,on:null},gyro={x:0,y:0};let t0=0,lit=0,drag=null;
@@ -205,7 +239,7 @@ let was=0,pace=16,slow=0,tick=false;
 /* The insides are only loaded for a book someone reaches for. */
 const INSIDE={lacadia:['lacadia-in','lacadia-nubs','lacadia-bed'],andela:['andela-in']},reach=r=>Promise.all(INSIDE[r].map(f=>GILD.need(f)));
 function light(now){
-  if(left)return;requestAnimationFrame(light);const ks=document.querySelectorAll('.pick');if(!ks.length)return;
+  if(left)return;requestAnimationFrame(light);wind(now);const ks=document.querySelectorAll('.pick');if(!ks.length)return;
   // A slow machine gets a lighter drawing of the foil; at rest it is lit on every other frame.
   if(was&&now-was<200&&(pace+=(now-was-pace)*.08)>21&&slow<2){slow++;pace=16;GILD.fine=false}
   was=now;const rest=(slow>1||!running&&!ptr.on)&&(tick=!tick);
@@ -231,7 +265,7 @@ function light(now){
 }
 const models=GILD.start('shared/book/',['andela-cover','andela-spine','lacadia-cover','lacadia-clasp']);if(calm){setTimeout(()=>{requestAnimationFrame(light)},0)}else requestAnimationFrame(light);
 addEventListener('pointermove',e=>{ptr.x=e.clientX/innerWidth*2-1;ptr.y=e.clientY/innerHeight*2-1;ptr.px=e.clientX;ptr.py=e.clientY;const k=e.target.closest&&e.target.closest('.pick');if(e.pointerType=='mouse'){ptr.on=k?k.dataset.r:null;if(ptr.on&&!left)reach(ptr.on)}else if(drag){if(Math.abs(e.clientX-drag.x)>8)drag.moved=true;ptr.on=drag.r}},{passive:true});
-addEventListener('pointerdown',e=>{const k=e.target.closest('.pick');if(k&&e.pointerType!='mouse')drag={r:k.dataset.r,x:e.clientX}});
+addEventListener('pointerdown',e=>{const k=e.target.closest('.pick');if(k&&!opening&&!calm&&e.pointerType=='mouse')prepare(k.dataset.r);if(k&&e.pointerType!='mouse')drag={r:k.dataset.r,x:e.clientX}});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerType!='mouse'){const d=drag;ptr.on=null;ptr.x=ptr.y=0;setTimeout(()=>{if(drag==d)drag=null},60)}});
 document.addEventListener('pointerleave',()=>{ptr.on=null});
 let tilt0=null;addEventListener('deviceorientation',e=>{if(e.gamma==null||matchMedia('(hover:hover)').matches)return;tilt0=tilt0||[e.beta,e.gamma];const c=(v,m)=>Math.max(-m,Math.min(m,v));gyro.y=c((e.gamma-tilt0[1])*-1.1,26);gyro.x=c((e.beta-tilt0[0])*.5,10);ptr.x=c((e.gamma-tilt0[1])/22,1)});
@@ -243,7 +277,7 @@ let left=false;
 const CLOSING='emsh:closing';
 addEventListener('popstate',e=>{if(!left&&e.state?.emsh&&e.state.emsh!='home')location.reload()});   // Forward, into a dex
 async function go(r){
-  const url=new URL(`${r}/index.html`,location.href),veil=document.querySelector('.veil');
+  const url=new URL(`${r}/index.html`,location.href);
   try{
     if(!veil)throw 0;
     const mods=['index.js','field.js'].map(f=>new URL('shared/'+f,location.href).href);
@@ -264,18 +298,23 @@ async function go(r){
     await Promise.all(mods.map(m=>import(m)));
     const root=document.documentElement;
     await new Promise(ok=>{const done=()=>'arriving'in root.dataset||(o.disconnect(),ok()),o=new MutationObserver(done);o.observe(root,{attributes:true});done()});
+    // clouds and shimmer go on from where the picture has them
+    const moving=el=>el.getAnimations({subtree:true}).filter(a=>a.animationName),now=new Map();
+    const name=(a,n)=>{const i=n.get(a.animationName)||0;n.set(a.animationName,i+1);return a.animationName+i};
+    const n1=new Map(),n2=new Map();moving(veil).forEach(a=>now.set(name(a,n1),a.currentTime));
+    moving(document.body).forEach(a=>{const t=now.get(name(a,n2));if(t!=null)a.currentTime=t});
     requestAnimationFrame(()=>requestAnimationFrame(()=>veil.remove()));
   }catch{location.href=url}
 }
 document.addEventListener('click',e=>{
-  const k=e.target.closest('.pick');if(!k||(drag&&drag.moved)||running)return;
-  if(calm)go(k.dataset.r);else{scrollTo(0,0);turn(k.dataset.r).then(()=>go(k.dataset.r))}
+  const k=e.target.closest('.pick');if(!k||(drag&&drag.moved)||running||opening)return;const r=k.dataset.r;
+  if(calm)return go(r);opening=true;scrollTo(0,0);prepare(r).then(()=>turn(r)).then(()=>go(r))
 });
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!running&&!left)fitPages()},150)});
 
 /* Home from a dex: the page shrinks back into its book, which closes. */
 async function comeHome(r){
-  document.querySelectorAll('.veil').forEach(v=>v.remove());document.getAnimations().forEach(a=>a.cancel());
+  document.querySelectorAll('.veil').forEach(v=>v.remove());veil=reel=null;opening=false;document.getAnimations().forEach(a=>a.cancel());
   document.querySelector('.home').classList.remove('busy');document.querySelectorAll('.pick').forEach(k=>k.classList.remove('act'));
   running=false;
   // nothing shows until everything in the first picture is there

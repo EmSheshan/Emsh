@@ -277,6 +277,7 @@ html:not(.lit) .book canvas {
   background: #a56f1f;
 }
 .pick {
+  -webkit-tap-highlight-color: transparent;   /* no blue flash under a finger */
   touch-action: pan-y;
 }
 .bk {
