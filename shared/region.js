@@ -18,3 +18,5 @@ export async function loadRegion() {
   ({ moves } = await import(here("data/moves.js")));
 }
 await loadRegion();
+// Which of the dex's scripts this page has run already; those are started again, not loaded (hub.js).
+(window.emshRan ??= new Set()).add("region");

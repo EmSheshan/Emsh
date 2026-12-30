@@ -1066,10 +1066,20 @@ a.fam-node:is(:hover, :focus-visible) .fam-name,
   font: 400 1.0625rem/1.5 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
-.veil > div {
+.veil > div,
+.snap {
   min-height: 100%;
-  will-change: transform;
   background: var(--pap) var(--bg);
+}
+
+/* A copy of the page as it was left (leave.js). */
+.snap {
+  position: relative;
+  transform-origin: 0 0;
+}
+.veil > div {
+  overflow: clip;   /* what was scrolled past stays out of the picture */
+  will-change: transform;
 }
 
 /* Opened from the home page: nothing shows until the whole first screen is ready,

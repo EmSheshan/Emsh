@@ -13,6 +13,7 @@ import { paints } from "./tile.js";
 import { abilities, moves, region } from "./region.js";
 import { setParticles } from "./particles.js";
 import { washes } from "./wash.js";
+import { goHome } from "./leave.js";
 
 const SHARED = "../shared/";
 const pad = (n) => String(n).padStart(3, "0");
@@ -539,7 +540,7 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
     // And its light, so the button answers at once.
     setTimeout(async () => {
       const shiny = await picture(bigArt(mon.id, true));
-      if (shiny && turn === job && !still()) (window.requestIdleCallback ?? setTimeout)(() => turn === job && topMon() && sized(shiny, topMon(), true));
+      if (shiny && turn === job && !still()) (window.requestIdleCallback ?? setTimeout)(() => turn === job && topMon()?.clientWidth && sized(shiny, topMon(), true));
     }, 1300);
     // Have the next pages ready, further ahead in the direction of travel.
     const at = order.indexOf(sid), way = at < cameFrom ? -1 : 1;
@@ -618,8 +619,13 @@ document.addEventListener("click", (e) => {
   e.preventDefault();
   go(sid, !a.hasAttribute("data-stay"));
 });
-window.addEventListener("popstate", () => render(new URLSearchParams(location.search).get("pokemon") ?? order[0]));
+window.addEventListener("popstate", (e) => {
+  if (!band.isConnected) return;   // this page has turned into the home page (leave.js)
+  if (e.state?.emsh === "home") return void goHome(location.href, true);
+  render(new URLSearchParams(location.search).get("pokemon") ?? order[0]);
+});
 document.addEventListener("keydown", (e) => {
+  if (!band.isConnected) return;
   if (e.target.closest("input, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
   const i = order.indexOf(state.id);
   if (e.key === "ArrowLeft" && order[i - 1]) go(order[i - 1], false);

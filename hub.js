@@ -2,11 +2,13 @@
 // Lacadia. They turn toward the pointer with their gold catching the light
 // (shared/gild.js). Pressing one brings it forward, opens it, and its first
 // page, which is that region's real dex page drawn small, grows to fill the
-// screen before the browser goes there. Coming home plays that backwards.
+// screen before the browser goes there. Coming home plays that backwards, from the
+// page as it was left.
 
 import { parseCSV, buildDex, groupFamilies } from "./shared/pokeData.js";
 import { fillTile } from "./shared/tile.js";
 import { GILD } from "./shared/gild.js";
+import { snapshot, cover } from "./shared/leave.js";
 
 const REGIONS = ["lacadia", "andela"];
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -49,24 +51,25 @@ const LATCH={x:1088/1200,y:802/1500,w:118/1500};
 /* How far each one is turned when left alone: they stand facing each other. */
 const REST={lacadia:24,andela:-24};
 const drive=(k,n)=>k.querySelector(`.drive[data-d=${n}]`),mat=el=>new DOMMatrix(getComputedStyle(el).transform);
+/* (The pieces are the book's own children: the page inside may use the same names.) */
 /* Places every piece of a book for the pose its drivers hold (or `held`, for the body). A piece
    turned away from the eye is hidden, so page order is enough to paint them right. */
 function solid(k,held){
-  const book=k.querySelector('.book'),d=k._d||(k._d={W:book.offsetWidth,H:book.offsetHeight,T:parseFloat(getComputedStyle(k.querySelector('.sp,.plate')).width)/(k.dataset.r=='lacadia'?.5:1)});
+  const book=k.querySelector('.book'),d=k._d||(k._d={W:book.offsetWidth,H:book.offsetHeight,T:parseFloat(getComputedStyle(k.querySelector('.book>.sp,.book>.plate')).width)/(k.dataset.r=='lacadia'?.5:1)});
   const {W,H,T}=d,t=H*.011,M=(x,y,z)=>new DOMMatrix().translate(x,y,z);
   const turned=held||mat(drive(k,'book')),body=M(W/2,H/2,0).multiply(turned).multiply(M(-W/2,-H/2,0));
   const lid=body.multiply(M(0,0,T/2+1)).multiply(mat(drive(k,'lid'))),slide=drive(k,'latch');
   // the latch rides on the lid: a thick piece in its track that folds over the lid's edge
   const latch=slide&&lid.multiply(M(W*LATCH.x,H*LATCH.y,0)).multiply(mat(slide));
-  const put=(sel,m,both)=>{const el=typeof sel=='string'?k.querySelector(sel):sel;if(!el)return;
+  const put=(sel,m,both)=>{const el=typeof sel=='string'?k.querySelector('.book>'+sel):sel;if(!el)return;
     const seen=m.m31*(W/2-m.m41)+m.m32*(H/2-m.m42)+m.m33*(2400-m.m43)>0;el.style.transform=m.toString();el.style.visibility=seen||both?'visible':'hidden';el._m=m};
   const at=(x,y,z)=>body.multiply(M(x,y,z));
-  put('.bk',at(0,0,-T/2));k.querySelectorAll('.ly').forEach((el,i)=>put(el,at(0,0,T*(i/11-.5)-(i==11?1:0))));
+  put('.bk',at(0,0,-T/2));k.querySelectorAll('.book>.ly').forEach((el,i)=>put(el,at(0,0,T*(i/11-.5)-(i==11?1:0))));
   put('.sp',at(0,0,-T/2).rotate(0,-90,0));put('.eg.r',at(W*.982,H*.013,T/2-3).rotate(0,90,0));
   put('.eg.t',at(W*.008,H*.013,-T/2+3).rotateAxisAngle(1,0,0,90));put('.eg.b',at(W*.008,H*.987,T/2-3).rotateAxisAngle(1,0,0,-90));
   put('.pg',(latch?at(W*.07,H*.055,T/2):at(W*.008,H*.013,T/2-1)).scale(.5));
   // The lid is a board with some thickness: its outside, slices of its edge, and its inside.
-  const turn=mat(drive(k,'lid')),open=Math.atan2(-turn.m13,turn.m11)*180/Math.PI,shut=Math.abs(open)<.12&&!k.classList.contains('act'),thick=H*(latch?.022:.011),all=s=>[...k.querySelectorAll(s)];
+  const turn=mat(drive(k,'lid')),open=Math.atan2(-turn.m13,turn.m11)*180/Math.PI,shut=Math.abs(open)<.12&&!k.classList.contains('act'),thick=H*(latch?.022:.011),all=s=>[...k.querySelectorAll('.book>'+s)];
   const inside=lid.multiply(M(W,0,-thick)).rotate(0,180,0),away=Math.abs(open)>90;
   all('.slab').forEach((el,i,a)=>put(el,away?lid.multiply(M(W,0,-thick*(i+.5)/a.length)).rotate(0,180,0):lid.multiply(M(0,0,-thick*(1-(i+.5)/a.length))),true));
   put('.in',inside);put('.cv',lid);
@@ -83,7 +86,7 @@ function solid(k,held){
   // While it is closed the insides aren't laid out or painted at all, which saves a lot of memory.
   k.classList.toggle('shut',shut);if(shut)k.querySelector('.pg').style.visibility='hidden';
   if(latch){put('.plate',latch.multiply(M(H*LATCH.w,0,t)).rotate(0,90,0));
-    k.querySelectorAll('.rim').forEach((el,i)=>put(el,latch.multiply(M(0,0,t*(.25+i*.27)))));put('.top',latch.multiply(M(0,0,t)))}
+    k.querySelectorAll('.book>.rim').forEach((el,i)=>put(el,latch.multiply(M(0,0,t*(.25+i*.27)))));put('.top',latch.multiply(M(0,0,t)))}
   book.classList.add('solid');k._body=body;
 }
 
@@ -169,6 +172,13 @@ function prepare(r,home=document){
 function putAway(){
   if(veil){pickOf(veil.dataset.region).classList.remove('act');veil.remove();veil=null}
 }
+/* The other way round: the page as it stands (leave.js) covers the screen, and the same
+   page is in the book, in place of its first one, until the book is shut. */
+function inside(k,view){
+  const mini=k.querySelector('.mini'),page=view.spare;k._first=[...mini.childNodes];mini.replaceChildren(page);
+  mini.style.width=view.width+'px';mini.style.transform=`scale(${k.querySelector('.pg').offsetWidth/view.width})`;
+  return Promise.race([Promise.all([...page.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))),new Promise(ok=>setTimeout(ok,500))]);
+}
 /* The Pokédex's latch slides down its track to let the lid go: 0 is locked, 1 is free. */
 const SLIDE=a=>`translate3d(0,${a*6.4}%,0)`;
 function turn(r,from,back){
@@ -178,7 +188,7 @@ function turn(r,from,back){
   const rest=from||back?`translate3d(0,0,0) rotateX(0deg) rotateY(${REST[r]}deg) scale3d(1,1,1)`:getComputedStyle(book).transform,shut=from||back?'rotateY(0deg)':getComputedStyle(cv).transform;
   const s=Math.min(H*.88/S.height,W*(small?.84:.45)/S.width),dx=W/2-S.left-S.width/2+(small?0:S.width*s/2),dy=H/2-S.top-S.height/2,end=`translate3d(${dx}px,${dy}px,0) rotateX(0deg) rotateY(0deg) scale3d(${s},${s},${s})`;
   solid(k,new DOMMatrix(`translate3d(${dx}px,${dy}px,0) scale3d(${s},${s},${s})`));const P=pg.getBoundingClientRect();solid(k);
-  const z=P.width/W,ph=P.height/z,vh=Math.max(H,ph);if(!from)veil.style.height=vh+'px';
+  const z=P.width/(back?veil.view.width:W),ph=P.height/z,vh=Math.max(H,ph);if(!from)veil.style.height=vh+'px';
   document.querySelector('.home').classList.add('busy');k.classList.add('act');const tint=document.querySelector('.tint');tint.dataset.region=r;
   const go=(el,f,delay,duration,easing='linear')=>{const a=el.animate(f,{delay,duration,endDelay:TOTAL-delay-duration,easing,fill:'both'});a.pause();return a};
   const list=[
@@ -201,7 +211,7 @@ function turn(r,from,back){
     go(q('.crt'),[{clipPath:'inset(49.6% 50% 49.6% 50%)'},{clipPath:'inset(49.6% 3% 49.6% 3%)',offset:.34},{clipPath:'inset(49.6% 0% 49.6% 0%)',offset:.48,easing:'cubic-bezier(.3,0,.1,1)'},{clipPath:'inset(0% 0% 0% 0%)'}],1010,330),
     go(q('.flash'),[{opacity:1},{opacity:1,offset:.45},{opacity:.12,offset:.66},{opacity:.6,offset:.76},{opacity:0}],1010,600));
   document.querySelectorAll('.pick').forEach(o=>o!=k&&list.push(go(o,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(6%)'}],0,450)));
-  const shutAgain=()=>{running=opening=false;list.forEach(a=>a.cancel());settle();document.querySelector('.home')?.classList.remove('busy');putAway();k.classList.remove('act')};
+  const shutAgain=()=>{running=opening=false;list.forEach(a=>a.cancel());settle();document.querySelector('.home')?.classList.remove('busy');putAway();k.classList.remove('act');if(k._first){k.querySelector('.mini').replaceChildren(...k._first);k._first=null;fitPages()}};
   if(from){
     // laid open and drawn out of sight first, then it fades in and closes
     list.forEach(a=>{a.currentTime=TOTAL});k.style.opacity=0;solid(k);
@@ -266,28 +276,28 @@ let tilt0=null;addEventListener('deviceorientation',e=>{if(e.gamma==null||matchM
    built right here, behind that picture, which goes once the page is complete: loading it
    the ordinary way would clear the screen and draw everything a second time. The home page
    is kept aside, and comes back the same way (home(), below). */
-let left=false,kept=null,visits=0;
+let left=false,kept=null;
 const CLOSING='emsh:closing';
-addEventListener('popstate',e=>{if(!left&&e.state?.emsh&&e.state.emsh!='home')location.reload()});   // Forward, into a dex
+addEventListener('popstate',e=>{if(!left&&(e.state?.emsh&&e.state.emsh!='home'||new URL('./',location.href).href!=HOME))location.reload()});   // Forward, into a dex
 /* Clouds and shimmer in one picture of a page go on from where the other has them. */
 function keepTime(from,to){
   const list=el=>{const n={};return el.getAnimations({subtree:true}).filter(a=>a.animationName).map(a=>[a.animationName+(n[a.animationName]=(n[a.animationName]||0)+1),a])};
   const times=new Map(list(from).map(([k,a])=>[k,a.currentTime]));list(to).forEach(([k,a])=>{if(times.has(k))a.currentTime=times.get(k)});
 }
-/* Home again from a dex that was opened here. A picture of its first screen covers the page,
+/* Home again from a dex that was opened here. A picture of the screen covers the page,
    the home page is put back behind it, and the opening plays backwards. Nothing is loaded. */
 async function home(r,popped){
   if(!kept||veil)return;const {body,title,icon,address,sheets}=kept;kept=null;window.emshHome=null;opening=true;
   const lamps=ignite();   // the covers' light takes a moment to start, so it goes first
   if(!popped)history.pushState({emsh:'home'},'',address);document.querySelector('head > base')?.remove();
   if(!calm){
-    await prepare(r,body);veil.style.height=innerHeight+'px';keepTime(document.body,veil);
-    await veil.animate([{opacity:0},{opacity:1}],{duration:scrollY>4?180:60}).finished.catch(()=>{});veil.style.opacity=1;
+    veil=await cover(snapshot());
   }
   for(const l of sheets)l.sheet.disabled=false;
   const root=document.documentElement;delete root.dataset.region;root.style.background=root.style.overflow='';
   document.title=title;document.querySelector('link[rel=icon]').href=icon;
   document.body.replaceWith(body);scrollTo(0,0);body.getAnimations({subtree:true}).forEach(a=>a.cancel());left=false;was=0;settle();fitPages();body.querySelectorAll('.pick').forEach(k=>{k._lit=false});
+  const k=pickOf(r);if(!calm){k.classList.add('act');inside(k,veil.view)}
   requestAnimationFrame(light);
   await Promise.race([Promise.all([lamps,reach(r)]),new Promise(ok=>setTimeout(ok,800))]);
   if(calm){opening=false;body.querySelector('.home').classList.remove('busy');return}
@@ -316,7 +326,8 @@ async function go(r){
     document.documentElement.dataset.region=r;document.title=page.title;icon.href=page.querySelector('link[rel=icon]').href;
     for(const l of sheets)l.sheet.disabled=true;
     document.body.replaceWith(document.adoptNode(page.body));scrollTo(0,0);
-    const run=await Promise.all(mods.map(m=>import(m)));if(visits++)await Promise.all(run.map(m=>m.again()));
+    const ran=window.emshRan??=new Set(),had=mods.map(m=>ran.has(m.split('/').pop()));if(ran.has('region')&&!had[0])await(await import(new URL('shared/region.js',HOME).href)).loadRegion();
+    await Promise.all(mods.map(async(m,i)=>{const n=await import(m);if(had[i])await n.again()}));
     window.emshHome=home;
     const root=document.documentElement;
     await new Promise(ok=>{const done=()=>'arriving'in root.dataset||(o.disconnect(),ok()),o=new MutationObserver(done);o.observe(root,{attributes:true});done()});
@@ -347,7 +358,16 @@ async function comeHome(r){
   if(REGIONS.includes(r)&&!calm){scrollTo(0,0);turn(r,async()=>{for(let i=0;i<4;i++)await new Promise(requestAnimationFrame);shown()})}else settle();
 }
 const taken=()=>{try{const r=sessionStorage.getItem(CLOSING);sessionStorage.removeItem(CLOSING);return r||window.emshClosing}catch{return window.emshClosing}};
-const back=taken();if(back)await comeHome(back);
+/* This page was a dex or a Pokémon a moment ago (leave.js), and its picture is still up. */
+async function arrive({region:r,veil:v}){
+  window.emshArrive=null;veil=v;opening=true;const k=pickOf(r);document.querySelector('.home').classList.add('busy');k.classList.add('act');
+  const page=inside(k,v.view);
+  await Promise.race([Promise.all([models,reach(r),page]),new Promise(ok=>setTimeout(ok,900))]);
+  document.querySelector('.wait')?.remove();
+  for(let i=0;i<3;i++)await new Promise(requestAnimationFrame);
+  await turn(r,null,true);
+}
+const back=taken();if(window.emshArrive)await arrive(window.emshArrive);else if(back)await comeHome(back);
 /* The shelf shows once its models are lit and its type is there, all at once. */
 await Promise.race([Promise.all([models,document.fonts.ready,...['700 24px "Syne"','500 16px "DM Sans"'].map(f=>document.fonts.load(f).catch(()=>{}))]),new Promise(ok=>setTimeout(ok,8000))]);
 requestAnimationFrame(()=>requestAnimationFrame(()=>{const w=document.querySelector('.wait');if(!w)return;document.documentElement.classList.add('ready');w.addEventListener('transitionend',()=>w.remove(),{once:true});setTimeout(()=>w.remove(),900)}));

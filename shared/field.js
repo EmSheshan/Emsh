@@ -34,7 +34,7 @@ const warm = () => {
   for (const f of new Set(files)) {
     const l = document.createElement("link");
     l.rel = "prefetch";
-    l.href = new URL(`../${f}${/\.(js|css)$/.test(f) ? STAMP : ""}`, document.baseURI).href;
+    l.href = new URL(`../${f}${/\.(js|css)$/.test(f) ? STAMP : ""}`, import.meta.url).href;
     if (f.endsWith(".woff2")) l.crossOrigin = "anonymous";
     document.head.append(l);
   }
@@ -61,5 +61,6 @@ async function start() {
   if (!Object.keys(megadex).length) document.querySelector(".mega-title")?.remove();
 }
 await start();
+(window.emshRan ??= new Set()).add("field.js");
 /** The home page has turned into a dex once more (hub.js). */
 export const again = start;
