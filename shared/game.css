@@ -1029,21 +1029,75 @@ a.fam-node:is(:hover, :focus-visible) .fam-name,
   color: var(--pop-ink);
   font-weight: 700;
 }
-.fam-note,
-.fam-formes {
+.fam-note {
   align-self: center;
   margin: 0 0 0 18px;
   color: var(--mid);
 }
-.fam-formes {
-  margin: 6px 0 0;
-  padding: 0;
-  list-style: none;
+/* One Pokémon, several forms, each with its own way to get there: a tree that grows
+   down. The gold line runs from the trunk along a crossbar into every branch. */
+.fam-split {
+  --d: clamp(76px, 6.8vw, 112px);
+  display: grid;
+  justify-items: center;
+  width: min(100%, 700px);
+  font-size: 0.95rem;
+  line-height: 1.15;
   text-align: center;
-  font-size: 1rem;
 }
-.fam-formes b {
-  color: var(--ink);
+.fam-trunk,
+.fam-way {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+.fam-trunk {
+  padding: 9px 0 12px;
+}
+.fam-trunk::before,
+.fam-way::before,
+.fam-way::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background: var(--pop);
+}
+.fam-trunk::before,
+.fam-way::before {
+  left: calc(50% - 2px);
+  top: 5px;
+  bottom: 0;
+  width: 4px;
+}
+.fam-fork {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  width: 100%;
+}
+.fam-way {
+  align-content: start;
+  padding-top: 16px;
+}
+.fam-way::before {
+  top: 0;
+  bottom: auto;
+  height: 74px;
+}
+.fam-way::after {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+}
+.fam-way:first-child::after { left: calc(50% - 2px); }
+.fam-way:last-child::after { right: calc(50% - 2px); }
+.fam-way .fam-node { width: auto; }
+/* Narrow: every label takes two lines, so the four stay level with each other. */
+@media (max-width: 1000px) {
+  .fam-split { --d: clamp(58px, 17vw, 84px); font-size: 0.8rem; }
+  .fam-way .fam-method { width: min-content; padding: 3px 9px 4px; }
+  .fam-way .fam-name { font-size: min(0.9rem * var(--fs), 3.6vw * var(--fs)); width: min-content; }
 }
 
 /* ---------------------------------------------------------------- dex page */
