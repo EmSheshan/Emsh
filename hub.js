@@ -220,14 +220,17 @@ function unclasp(p,near){
   p.v=(p.v+((near||p.lid>.07?1:0)-p.slip)*.09)*.62;p.slip+=p.v;
   if(p.slip<0||p.slip>1){p.slip=p.slip<0?0:1;p.v=0}   // it stops dead against the end of its track
 }
-let was=0,pace=16,slow=0,tick=false;
+let was=0,pace=16,slow=0,tick=false,turnOf=0;
+/* Lighting a face is the dearest thing on the page, so a phone lights them in turn, one at a time, and in
+   a simpler way; the books themselves still move on every frame. */
+const phone=matchMedia('(pointer: coarse)').matches;if(phone)GILD.fine=false;
 /* The insides are only loaded for a book someone reaches for. */
 const INSIDE={lacadia:['lacadia-in','lacadia-nubs','lacadia-bed'],andela:['andela-in']},reach=r=>Promise.all(INSIDE[r].map(f=>GILD.need(f)));
 function light(now){
   if(left)return;requestAnimationFrame(light);wind(now);const ks=document.querySelectorAll('.pick');if(!ks.length)return;
   // A slow machine gets a lighter drawing of the foil; at rest it is lit on every other frame.
   if(was&&now-was<200&&(pace+=(now-was-pace)*.08)>21&&slow<2){slow++;pace=16;GILD.fine=false}
-  was=now;const rest=(slow>1||!running&&!ptr.on)&&(tick=!tick);
+  was=now;const rest=!phone&&(slow>1||!running&&!ptr.on)&&(tick=!tick);if(phone)turnOf++;
   const t=(now-t0)/1000,lx=ptr.lx=(ptr.lx||0)+((ptr.x-(ptr.lx||0))*.08),ly=ptr.ly=(ptr.ly||0)+((ptr.y-(ptr.ly||0))*.08);
   ks.forEach((k,i)=>{if(running&&k._lit&&!k.classList.contains('act'))return;const r=k.dataset.r,p=pose[r],book=drive(k,'book'),cv=drive(k,'lid'),latch=drive(k,'latch'),leaf=drive(k,'leaf'),hot=ptr.on==r;
     if(!running){
@@ -239,10 +242,12 @@ function light(now){
     }
     solid(k);ribbon(k,now);
     // a face that has just come into view is lit at once, whatever the pace
-    if(rest&&!(GILD.ok&&[...k.querySelectorAll('canvas')].some(c=>c.parentNode.style.visibility=='visible'&&!c.parentNode.classList.contains('lit-face'))))return;const d=Math.min(devicePixelRatio||1,2),q=slow>1?1:slow?Math.min(d,1.5):Math.max(d,1.5);
+    if(rest&&!(GILD.ok&&[...k.querySelectorAll('canvas')].some(c=>c.parentNode.style.visibility=='visible'&&!c.parentNode.classList.contains('lit-face'))))return;const d=Math.min(devicePixelRatio||1,2),q=slow>1?1:slow||phone?Math.min(d,1.5):Math.max(d,1.5);
     k.style.setProperty('--gl',(50+p.y*1.5+p.x*2+lx*20)+'%');
-    if(!GILD.ok)return;k._lit=true;const H=k.querySelector('.slot').offsetHeight,W=k.querySelector('.slot').offsetWidth,zoom=running&&!slow?1.4:1;
-    k.querySelectorAll('canvas').forEach(c=>{const key=c.dataset.k,face=c.parentNode,f=face._m;if(!f||face.style.visibility!='visible'||!GILD.has(r+'-'+key))return;face.classList.add('lit-face');
+    if(!GILD.ok)return;k._lit=true;const H=k.querySelector('.slot').offsetHeight,W=k.querySelector('.slot').offsetWidth,zoom=running&&!slow?phone?1.25:1.4:1;
+    const seen=[...k.querySelectorAll('canvas')].filter(c=>c.parentNode._m&&c.parentNode.style.visibility=='visible'&&GILD.has(r+'-'+c.dataset.k));
+    seen.forEach((c,j)=>{const key=c.dataset.k,face=c.parentNode,f=face._m;
+      if(phone&&c.width>1&&face.classList.contains('lit-face')&&turnOf%(2*seen.length)!=2*j+(running?0:i))return;face.classList.add('lit-face');
       // PAD: the canvas is that much larger than its face all round (hub.css), so the outline can be soft
       const cw=Math.round((face.offsetWidth+2*PAD)*q*zoom),ch=Math.round((face.offsetHeight+2*PAD)*q*zoom);if(c.width!=cw||c.height!=ch){c.width=cw;c.height=ch}
       GILD.face(c,r+'-'+key,f,key=='cover'?[0,0,0]:key=='clasp'?[W/H/2-.03,.093,0]:[-W/H/2,0,0],[lx,ly],PAD*q*zoom,key=='clasp'?[.028,-1]:key=='spine'?[0,-1]:r=='lacadia'?[.045,.045]:key=='in'?[.013,-1]:[-1,.013],face.offsetHeight/H,q*zoom/Math.min(devicePixelRatio||1,2))})});

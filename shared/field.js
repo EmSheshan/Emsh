@@ -15,6 +15,7 @@ document.addEventListener("click", (e) => {
 // home page gathers its parts. So while you read, those parts are fetched quietly ahead
 // of time (and at the latest when the logo is pressed): its book is ready to close the
 // moment you arrive.
+const STAMP = new URL(import.meta.url).search;   // which version of the code this is (tools/stamp.py)
 let warmed = false;
 const warm = () => {
   if (warmed || window.emshHome || navigator.connection?.saveData) return;
@@ -33,7 +34,7 @@ const warm = () => {
   for (const f of new Set(files)) {
     const l = document.createElement("link");
     l.rel = "prefetch";
-    l.href = new URL(`../${f}`, document.baseURI).href;
+    l.href = new URL(`../${f}${/\.(js|css)$/.test(f) ? STAMP : ""}`, document.baseURI).href;
     if (f.endsWith(".woff2")) l.crossOrigin = "anonymous";
     document.head.append(l);
   }

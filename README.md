@@ -56,6 +56,11 @@ Copy a region folder, empty its CSVs and art, set `data/region.js`, and add a
 `.pick` for it in `index.html` with its size in `hub.css`, its name in `hub.js`,
 and its painted banner in `tools/paint-banners.py`.
 
+## After changing any .js or .css
+
+Run `python3 tools/stamp.py` before committing. It marks every page's scripts and
+styles with a new version, so nobody gets new pages with old code.
+
 ## Running locally
 
 ```
