@@ -612,6 +612,8 @@ body:has(#cardContent:empty) .footer {
   pointer-events: none;
 }
 .pill:is(.pill--prev, .pill--next) { width: 96px; padding: 0; justify-content: center; font-variant-numeric: tabular-nums; }
+.pill-name { font-size: 12px; line-height: 1.1; text-align: right; letter-spacing: 0; }
+.pill--prev .pill-name { text-align: left; }
 .pill--prev { left: var(--pad); top: 18px; }
 .pill--next { right: 44px; top: 18px; }
 .pill--shiny { right: 44px; bottom: 48px; }

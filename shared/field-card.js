@@ -72,7 +72,7 @@ function bandHTML(mon, list, formIndex) {
   const i = order.indexOf(mon.speciesId);
   const step = (sid, dir) => {
     if (!sid) return "";
-    const p = forms.get(sid)[0], n = p.num != null ? pad(p.num) : esc(baseName(p).split(" ")[0]);   // "Mega": the pill never changes size
+    const p = forms.get(sid)[0], n = p.num != null ? pad(p.num) : `<span class="pill-name">${baseName(p).split(" ").map(esc).join("<br>")}</span>`;   // Megas and Xenos have no number: their name, on two lines, as the pill never changes size
     return `<a class="pill cut pill--${dir}" href="?pokemon=${sid}" data-go="${sid}" aria-label="${dir === "prev" ? "Previous" : "Next"}: ${esc(baseName(p))}">${n}</a>`;
   };
   return `${step(order[i - 1], "prev")}${step(order[i + 1], "next")}
