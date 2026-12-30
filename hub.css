@@ -25,8 +25,8 @@
 .home {
   position: relative;
   /* Everything here is measured in svh, which a phone's address bar doesn't change as it comes and goes:
-     the books must not move while one opens or closes. Only the backdrop fills what the bar leaves. */
-  min-height: 100dvh;
+     nothing moves in the middle of an animation, and the footer stays put while the page scrolls. */
+  min-height: 100svh;
   overflow: hidden;
   background: var(--wall);
   display: grid;
