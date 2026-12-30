@@ -124,40 +124,109 @@ function powersHTML(mon) {
     </section>`;
 }
 
-// The games' shiny moment: the Pokémon brightens, a band of light crosses it,
-// and stars pop at random spots over it.
-/** The art on a canvas, brighter: screened over itself, so pale colors keep their tint and never turn white. */
-function glow(art) {
-  const box = art.getBoundingClientRect(), { naturalWidth: w, naturalHeight: h } = art;
-  const k = Math.min(1, Math.min(box.width / w, box.height / h) * Math.min(2, devicePixelRatio || 1));
-  const cv = document.createElement("canvas");
-  cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+// The games' shiny moment: one coloring turns into the other while the Pokémon
+// brightens, a band of light crosses it, and stars pop at random spots over it.
+// All of it but the stars is mixed on a single canvas that stands in for the picture:
+// two pictures laid over each other would show double wherever the art is see-through.
+const mixing = new Map();
+/** The art as big as it is shown, and, when asked, brighter: screened over itself, so pale
+    colors keep their tint, and every see-through spot stays as see-through as it was. */
+function sized(art, box, bright = false) {
+  const { naturalWidth: w, naturalHeight: h } = art;
+  const k = Math.min(1, Math.min(box.clientWidth / w, box.clientHeight / h) * (devicePixelRatio || 1));
+  const W = Math.round(w * k), H = Math.round(h * k), key = `${art.src} ${W} ${bright}`;
+  let cv = mixing.get(key);
+  if (cv) return cv;
+  cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
   const g = cv.getContext("2d", { colorSpace: "display-p3" });
-  const paint = (how, alpha) => { g.globalCompositeOperation = how; g.globalAlpha = alpha; g.drawImage(art, 0, 0, cv.width, cv.height); };
-  paint("source-over", 1);
-  paint("screen", 0.8);
+  g.imageSmoothingQuality = "high";
+  if (bright) {
+    const t = document.createElement("canvas");
+    t.width = W; t.height = H;
+    const tg = t.getContext("2d", { colorSpace: "display-p3", willReadFrequently: true });
+    tg.drawImage(sized(art, box), 0, 0);
+    const px = tg.getImageData(0, 0, W, H), d = px.data;
+    const up = Uint8ClampedArray.from({ length: 256 }, (_, v) => v + 0.8 * v * (1 - v / 255));
+    for (let i = 0; i < d.length; i += 4) { d[i] = up[d[i]]; d[i + 1] = up[d[i + 1]]; d[i + 2] = up[d[i + 2]]; }
+    g.putImageData(px, 0, 0);
+  } else g.drawImage(art, 0, 0, W, H);
+  mixing.set(key, cv);
+  if (mixing.size > 6) mixing.delete(mixing.keys().next().value);
   return cv;
 }
-function sparkle() {
-  const slide = band.querySelector(".hero-front"), art = topMon();
-  if (!art || still()) return;
-  // Light in the Pokémon's own shape, laid exactly over it.
-  for (const kind of ["glow", "sheen"]) {
-    const light = kind === "glow" ? glow(art) : document.createElement("i");
-    light.className = `shiny-light shiny-${kind}`;
-    light.style.setProperty("--art", `url("${art.src}")`);
-    light.addEventListener("animationend", () => light.remove());
-    slide.append(light);
+let mix = null;
+function endMix() {
+  if (!mix) return;
+  cancelAnimationFrame(mix.raf);
+  mix.cv.remove();
+  mix = null;
+}
+const ease = (x) => x * x * (3 - 2 * x);
+/** Turns the Pokémon on the stage into its other coloring. Pressed again on the way, it
+    simply turns around from where it is. `done` gets the picture it ends on. */
+function recolor(id, plain, shiny, on, done) {
+  if (mix?.id !== id) {
+    endMix();
+    const mark = topMon(), cv = document.createElement("canvas");
+    const a = sized(plain, mark), b = sized(shiny, mark);
+    cv.width = b.width; cv.height = b.height;
+    cv.className = "hero-mix";
+    mix = { id, cv, g: cv.getContext("2d", { colorSpace: "display-p3" }), a, b, light: null, pics: [plain, shiny],
+      at: on ? 0 : 1, glow: 0, hold: 0, sheen: 1, last: 0, box: mark };
+    draw();
+    mark.after(cv);
+    mark.style.visibility = "hidden";
+    mix.raf = requestAnimationFrame(tick);
   }
-  const a = art.getBoundingClientRect(), s = slide.getBoundingClientRect();
+  mix.on = on;
+  mix.done = done;
+  if (on) {
+    mix.light ??= sized(shiny, mix.box, true);
+    mix.hold = 400;
+    if (mix.sheen >= 1) mix.sheen = -0.35;   // it waits a moment, then crosses
+    stars();
+  } else mix.hold = 0;
+}
+function tick(now) {
+  const m = mix, dt = m.last ? Math.min(50, now - m.last) : 16;
+  m.last = now;
+  m.at = Math.max(0, Math.min(1, m.at + (m.on ? dt : -dt) / 280));
+  m.hold -= dt;
+  m.glow = Math.max(0, Math.min(1, m.glow + (m.hold > 0 ? dt / 225 : -dt / 495)));
+  m.sheen = Math.min(1, m.sheen + dt / 850);
+  if (m.at === (m.on ? 1 : 0) && !m.glow && m.sheen === 1) return m.done(m.pics[m.on ? 1 : 0]);
+  draw();
+  m.raf = requestAnimationFrame(tick);
+}
+function draw() {
+  const { g, cv, a, b, light, at, glow, sheen } = mix, k = ease(at), l = light ? k * ease(glow) : 0;
+  g.globalCompositeOperation = "source-over";
+  g.clearRect(0, 0, cv.width, cv.height);
+  g.globalCompositeOperation = "lighter";   // the shares add up to exactly one picture
+  for (const [pic, share] of [[a, 1 - k], [b, k - l], [light, l]])
+    if (share > 0) { g.globalAlpha = share; g.drawImage(pic, 0, 0, cv.width, cv.height); }
+  g.globalAlpha = 1;
+  if (sheen <= 0 || sheen >= 1) return;
+  const w = cv.width, h = cv.height, x = w * (-0.6 + 2.2 * ease(sheen)), r = 0.3 * w;
+  const band = g.createLinearGradient(x - 0.927 * r, h / 2 - 0.375 * r, x + 0.927 * r, h / 2 + 0.375 * r);
+  for (const [t, c] of [[0, "255, 246, 205, 0"], [0.22, "255, 246, 205, .55"], [0.44, "255, 255, 255, 1"], [0.56, "255, 255, 255, 1"], [0.78, "255, 246, 205, .55"], [1, "255, 246, 205, 0"]])
+    band.addColorStop(t, `rgba(${c})`);
+  g.globalCompositeOperation = "source-atop";   // only on the Pokémon
+  g.fillStyle = band;
+  g.fillRect(0, 0, w, h);
+}
+function stars() {
+  const pose = band.querySelector(".hero-pose"), art = mix.box;
+  if (pose.querySelector(".shiny-star")) return;
   const rand = (lo, hi) => lo + Math.random() * (hi - lo);
   for (let i = 0; i < 9; i++) {
     const star = document.createElement("span");
     star.className = "shiny-star";
     // Inside the art's box, away from its edges where it is mostly empty.
-    star.style.cssText = `left:${a.left - s.left + a.width * rand(0.15, 0.85)}px;top:${a.top - s.top + a.height * rand(0.15, 0.85)}px;animation-delay:${Math.round(rand(0, 450))}ms;scale:${rand(0.45, 1.1).toFixed(2)}`;
+    star.style.cssText = `left:${art.offsetLeft + art.clientWidth * rand(0.15, 0.85)}px;top:${art.offsetTop + art.clientHeight * rand(0.15, 0.85)}px;animation-delay:${Math.round(rand(0, 450))}ms;scale:${rand(0.45, 1.1).toFixed(2)}`;
     star.addEventListener("animationend", () => star.remove());
-    slide.append(star);
+    pose.append(star);
   }
 }
 
@@ -332,30 +401,54 @@ const topMon = () => [...band.querySelectorAll(".hero-mon")].at(-1);
 /** The front of the stage: the soft light, the shadow on the ground, and the Pokémon. */
 function frontOf(stage) {
   if (!stage.querySelector(".hero-front"))
-    stage.insertAdjacentHTML("beforeend", `<div class="hero-front"><i class="halo"></i><i class="ground"></i></div>`);
+    stage.insertAdjacentHTML("beforeend", `<div class="hero-front"><i class="halo"></i><i class="ground"></i><div class="hero-figure"><div class="hero-pose"></div></div></div>`);
   return stage.querySelector(".hero-front");
 }
-const settle = (el) => el.getAnimations().forEach((a) => a.cancel());
 
 /** The next Pokémon steps up: it takes the last one's place at once, already
     half there, so the two are never seen together and the stage is never empty. */
-const stepUp = (img) => {
-  img.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
-  img.animate([{ scale: 0.93 }, { scale: 1 }], { duration: 420, easing: "cubic-bezier(0.2, 1.3, 0.4, 1)" });
+const stepUp = (pose) => {
+  pose.getAnimations().forEach((a) => a.cancel());
+  pose.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+  pose.animate([{ scale: 0.94 }, { scale: 1 }], { duration: 420, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
 };
-/** The same Pokémon in other colors melts in over the last one, which it covers exactly. */
-const melt = (img, last) => {
-  const done = () => last !== topMon() && last.remove();
-  img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: "ease-out" }).finished.then(done, done);
-};
-/** Takes a covered picture away, once the one over it has surely been painted. */
-const unstack = (el) => requestAnimationFrame(() => requestAnimationFrame(() => el !== topMon() && el.remove()));
+/** Puts `img` in the place of whatever Pokémon is on the stage, within one drawn frame. */
+function stand(img) {
+  const pose = band.querySelector(".hero-pose");
+  endMix();
+  img.className = "hero-mon";
+  img.style.visibility = "";
+  pose.querySelectorAll(".hero-mon").forEach((m) => m !== img && m.remove());
+  if (!img.isConnected) pose.prepend(img);
+  return pose;
+}
+/** Trades the light copy for the sharp one, once the Pokémon stands still. */
+function sharpen(mon) {
+  clearTimeout(sharpening);
+  const mine = job, mark = topMon();
+  if (!mark?.src.includes("/full/")) sharpening = setTimeout(async () => {
+    const big = await heroArt(mon.id, bigArt);
+    if (big && big !== mark && mine === job && mark.isConnected && !mix) stand(big);
+  }, 460);
+}
+/** The Shiny button. */
+async function turnShiny(mon) {
+  // Not on the stage yet: it comes up in the right colors by itself.
+  if (band.querySelector(".hero-front")?.dataset.id !== mon.id) return place(mon);
+  const mine = ++job, on = state.shiny;
+  clearTimeout(sharpening);
+  const both = (file) => Promise.all([picture(file(mon.id)), picture(file(mon.id, true))]);
+  const [plain, shiny] = mix?.id === mon.id ? mix.pics : await Promise.race([both(bigArt), both(art)]);
+  if (mine !== job || !plain || !shiny) return;
+  if (still()) return void stand(on ? shiny : plain);
+  recolor(mon.id, plain, shiny, on, (pic) => { stand(pic); sharpen(mon); });
+}
 
 /** Puts a Pokémon on the stage. The last one stays until the next is ready to be
     drawn, so the stage is never empty. The next habitat washes in over the last
     and the Pokémon steps up, however fast the pages are turned.
     The light copy of the art stands in whenever the sharp one isn't ready yet. */
-async function place(mon, recolor = false) {
+async function place(mon) {
   const mine = ++job;
   // Turned quickly, the light copy of the art will do; the animations stay the same.
   const quick = performance.now() - lastTurn < 500;
@@ -379,6 +472,7 @@ async function place(mon, recolor = false) {
     slide.className = "hero-slide is-active";
     slide.dataset.photo = photo;
     slide.innerHTML = `<div class="hero-photo"></div>`;
+    slide.firstChild.style.translate = drifted(-16, -10);
     if (paint) paint.show(view, still() ? 0 : 1200);
     else if (view) slide.firstChild.append(view);
     front.before(slide);
@@ -396,27 +490,13 @@ async function place(mon, recolor = false) {
   }
 
   // The Pokémon, in front. The light behind it and its shadow belong to the stage and never move.
-  const mark = pic ?? new Image(), there = mark.isConnected;
-  settle(mark);
-  mark.className = "hero-mon";
-  const old = [...front.querySelectorAll(".hero-mon")].filter((m) => m !== mark);
   front.classList.remove("is-waiting");
-  front.append(mark);
-  const last = old.at(-1);
-  const same = recolor && last && !there && !still();
-  old.forEach((m) => same && m === last || m.remove());
-  if (same) { settle(last); melt(mark, last); }
-  else if (!still()) stepUp(mark);
+  const pose = stand(pic ?? new Image());
+  pose.querySelectorAll(".shiny-star").forEach((star) => star.remove());
+  if (!still()) stepUp(pose);
   front.dataset.species = mon.speciesId;
-  clearTimeout(sharpening);
-  if (!mark.src.includes("/full/")) sharpening = setTimeout(async () => {
-    const big = await heroArt(mon.id, bigArt);
-    if (!big || big === mark || mine !== job || !mark.isConnected) return;
-    big.className = "hero-mon";
-    settle(big);
-    mark.after(big);
-    unstack(mark);
-  }, 460);
+  front.dataset.id = mon.id;
+  sharpen(mon);
   return true;
 }
 
@@ -442,12 +522,11 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
 
   const shinyBtn = band.querySelector(".pill--shiny");
   shinyBtn.setAttribute("aria-pressed", String(state.shiny));
-  shinyBtn.onclick = async () => {
+  shinyBtn.onclick = () => {
     state.shiny = !state.shiny;
     saveShiny(state.shiny);
     shinyBtn.setAttribute("aria-pressed", String(state.shiny));
-    // Same Pokémon, other colors: one melts into the other, then the stars.
-    if (await place(mon, true) && state.shiny) sparkle();
+    turnShiny(mon);
   };
   band.querySelectorAll("[data-form]").forEach((b) =>
     (b.onclick = () => render(sid, Number(b.dataset.form))));
@@ -457,6 +536,11 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
     // The other coloring, ready for the Shiny button.
     const turn = job;
     setTimeout(() => turn === job && [art, bigArt].forEach((file) => picture(file(mon.id, !state.shiny))), 400);
+    // And its light, so the button answers at once.
+    setTimeout(async () => {
+      const shiny = await picture(bigArt(mon.id, true));
+      if (shiny && turn === job && !still()) (window.requestIdleCallback ?? setTimeout)(() => turn === job && topMon() && sized(shiny, topMon(), true));
+    }, 1300);
     // Have the next pages ready, further ahead in the direction of travel.
     const at = order.indexOf(sid), way = at < cameFrom ? -1 : 1;
     cameFrom = at;
@@ -473,15 +557,33 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
 }
 
 // The picture has a little depth: the habitat and the Pokémon slide apart as the
-// pointer moves.
+// pointer moves. They glide after it at one steady pace, rather than starting over with
+// every move of the mouse.
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const aim = { x: 0, y: 0 }, drift = { x: 0, y: 0, raf: 0, last: 0 };
+const drifted = (x, y) => `${(drift.x * x).toFixed(2)}px ${(drift.y * y).toFixed(2)}px`;
+function glide(now) {
+  const near = 1 - Math.exp(-(drift.last ? Math.min(50, now - drift.last) : 16) / 130);
+  drift.last = now;
+  drift.x += (aim.x - drift.x) * near;
+  drift.y += (aim.y - drift.y) * near;
+  const there = Math.abs(aim.x - drift.x) + Math.abs(aim.y - drift.y) < 0.004;
+  if (there) Object.assign(drift, aim);
+  band.querySelectorAll(".hero-wash, .hero-photo").forEach((el) => { el.style.translate = drifted(-16, -10); });
+  const figure = band.querySelector(".hero-figure");
+  if (figure) figure.style.translate = drifted(14, 6);
+  drift.raf = there ? 0 : requestAnimationFrame(glide);
+}
+function lean(x, y) {
+  Object.assign(aim, { x, y });
+  if (!drift.raf) { drift.last = 0; drift.raf = requestAnimationFrame(glide); }
+}
 band.addEventListener("pointermove", (e) => {
   if (e.pointerType !== "mouse" || still()) return;
   const b = band.getBoundingClientRect();
-  band.style.setProperty("--px", ((e.clientX - b.left) / b.width - 0.5).toFixed(3));
-  band.style.setProperty("--py", ((e.clientY - b.top) / b.height - 0.5).toFixed(3));
+  lean((e.clientX - b.left) / b.width - 0.5, (e.clientY - b.top) / b.height - 0.5);
 });
-band.addEventListener("pointerleave", () => { band.style.removeProperty("--px"); band.style.removeProperty("--py"); });
+band.addEventListener("pointerleave", () => lean(0, 0));
 
 // A slim bar that slides down once the big band is scrolled away, so the
 // previous / next Pokémon stay one click away while reading the entry.

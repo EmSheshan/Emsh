@@ -379,8 +379,6 @@ button.pill:hover {
 .hero-photo {
   background: none;
   scale: 1.03;
-  translate: calc(var(--px, 0) * -16px) calc(var(--py, 0) * -10px);
-  transition: translate 0.5s ease-out;
 }
 /* The painting itself (wash.js); the photo underneath is only for browsers without WebGL. */
 .hero-wash {
@@ -389,8 +387,6 @@ button.pill:hover {
   width: 100%;
   height: 100%;
   scale: 1.03;
-  translate: calc(var(--px, 0) * -16px) calc(var(--py, 0) * -10px);
-  transition: translate 0.5s ease-out;
 }
 .hero-photo img {
   width: 100%;
@@ -414,13 +410,23 @@ button.pill:hover {
 }
 .ground {
   top: calc(var(--mon-h) + 2%);
-  transition: top 0.3s ease-out;
   width: 48%;
   height: 9.5%;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(22, 32, 18, 0.44) 45%, rgba(22, 32, 18, 0.2) 75%, transparent);
 }
-.hero-mon {
+/* The figure leans with the pointer, the pose steps up; each moves in one way only. */
+.hero-figure,
+.hero-pose {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.hero-pose {
+  transform-origin: 50% calc(4% + var(--mon-h));
+}
+.hero-mon,
+.hero-mix {
   position: absolute;
   left: 7%;
   top: 4%;
@@ -428,13 +434,12 @@ button.pill:hover {
   height: var(--mon-h);
   object-fit: contain;
   object-position: center bottom;
-  opacity: 1;
-  translate: calc(var(--px, 0) * 14px) calc(var(--py, 0) * 6px);
-  transform-origin: 50% 100%;
-  transition: opacity 0.2s ease, translate 0.4s ease-out;
 }
 /* The next Pokémon is slow to load. */
-.hero-front.is-waiting .hero-mon {
+.hero-figure {
+  transition: opacity 0.2s ease;
+}
+.hero-front.is-waiting .hero-figure {
   opacity: 0;
 }
 .shiny-star {
@@ -448,40 +453,6 @@ button.pill:hover {
   mask: var(--star) center / contain no-repeat;
   pointer-events: none;
   animation: shiny-star 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-/* Shiny: light in the Pokémon's own shape, over it for a moment. */
-.shiny-light {
-  position: absolute;
-  z-index: 4;
-  left: 7%;
-  top: 4%;
-  width: 86%;
-  height: var(--mon-h);
-  pointer-events: none;
-  translate: calc(var(--px, 0) * 14px) calc(var(--py, 0) * 6px);
-  -webkit-mask: var(--art) center bottom / contain no-repeat;
-  mask: var(--art) center bottom / contain no-repeat;
-}
-/* The Pokémon itself, painted brighter (glow() in field-card.js): its lines stay dark. */
-.shiny-glow {
-  object-fit: contain;
-  object-position: center bottom;
-  -webkit-mask: none;
-  mask: none;
-  animation: shiny-glow 0.9s ease-out both;
-}
-@keyframes shiny-glow {
-  0% { opacity: 0; }
-  25%, 45% { opacity: 1; }
-  100% { opacity: 0; }
-}
-.shiny-sheen {
-  background: linear-gradient(112deg, transparent 41%, rgba(255, 246, 205, 0.55) 45%, #fff 49% 51%, rgba(255, 246, 205, 0.55) 55%, transparent 59%) 0 0 / 320% 100% no-repeat;
-  animation: shiny-sheen 0.85s 0.3s cubic-bezier(0.45, 0, 0.3, 1) both;
-}
-@keyframes shiny-sheen {
-  from { background-position: 100% 0; }
-  to { background-position: 0 0; }
 }
 .shiny-star:nth-of-type(odd) {
   background: var(--pop);
@@ -566,7 +537,7 @@ button.pill:hover {
 /* One designed spread: the habitat runs off the left edge, the stats off the
    right, the field notes overlap the picture, and the family closes it. */
 .spread {
-  --stage-h: clamp(400px, calc(100dvh - 272px), 860px);
+  --stage-h: clamp(400px, calc(100svh - 272px), 860px);
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-template-rows: auto auto 1fr auto;
@@ -1605,7 +1576,7 @@ a.mini-step { min-width: 44px; }
   .bar nav a { white-space: nowrap; }
   .spread { display: block; padding-bottom: 24px; }
   .stage {
-    height: min(96vw, 58dvh);
+    height: min(96vw, 58svh);   /* not dvh: the picture would change size as a phone's address bar slides away */
     min-height: 0;
     margin-inline: calc(var(--pad) * -1);
   }
@@ -1640,7 +1611,7 @@ a.mini-step { min-width: 44px; }
   /* Two in a family: there is room for a longer label. */
   .fam-tree:not(:has(.fam-step .fam-step, .fam-kids > :nth-child(2))) .fam-arrow.is-long { width: 132px; }
 
-  .banner { height: min(84vw, 52dvh); }
+  .banner { height: min(84vw, 52svh); }
   .scene { background-position: var(--look-small, 50% 50%); }
   .banner h1 { top: 3%; font-size: calc(17.4vw * var(--banner-fs, 1)); }
   /* Smaller, each coming in from its own edge, with the landscape open between them. */
@@ -1684,7 +1655,7 @@ a.mini-step { min-width: 44px; }
     top: 0;
     grid-area: 1 / 1 / 7 / 2;
     align-self: start;
-    height: calc(100dvh - var(--bar));
+    height: calc(100svh - var(--bar));
     min-height: 0;
     --s: 8px;
   }
@@ -1706,7 +1677,7 @@ a.mini-step { min-width: 44px; }
   .fam-arrow { width: 62px; padding: 0 3px; font-size: 0.8rem; }
   .fam-tree:not(:has(.fam-step .fam-step, .fam-kids > :nth-child(2))) .fam-arrow.is-long { width: 132px; }
   .fam-method { padding: 3px 8px; }
-  .banner { height: 64dvh; }
+  .banner { height: 64svh; }
   .finder { flex-wrap: wrap; }
   .tally { order: 0; }
   .banner h1 { font-size: calc(9.3vw * var(--banner-fs, 1)); top: var(--banner-top, 4%); }
