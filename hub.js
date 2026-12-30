@@ -135,20 +135,6 @@ for (const { key, count, html } of pages) {
 }
 fitPages();
 
-// ---------------------------------------------------------------- team maker: three Pokémon, new each visit
-
-{
-  const spot = document.querySelector(".toy-mons"), seen = new Set();
-  const all = pages.flatMap((r) => r.mons.map((p) => ({ ...p, r: r.key }))).sort(() => Math.random() - 0.5);
-  for (const p of all) {
-    if (seen.size == 3) break;
-    if (seen.has(p.types[0])) continue;
-    seen.add(p.types[0]);
-    const [one = "Normal", two = one] = p.types.map((t) => t.toLowerCase());
-    spot.insertAdjacentHTML("beforeend", `<span class="toy-mon" style="--c: var(--type-${one}); --w1: var(--wash-${one}); --w2: var(--wash-${two})"><span class="disc"></span><img src="${p.r}/data/pokemonArt/small/${p.id}.webp" alt="" onerror="this.parentNode.remove()"></span>`);
-  }
-}
-
 // ---------------------------------------------------------------- opening, closing, turning
 
 /* Opens a book into its dex, or with `back` plays all of that backwards. With `from` (coming home) the book fades in lying open, its

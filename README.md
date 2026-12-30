@@ -15,7 +15,7 @@ shared/                       code + styles used by every region
   pokeData.js, region.js      CSV loader; loads a region's data modules
   game.css                    the look of the dex and Pokémon pages, both regions
   field-card.js               the Pokémon page
-  field.js, tile.js           the A–Z index and region menu; one Pokémon in a grid
+  field.js, tile.js           the region menu and way home; one Pokémon in a grid
   gild.js, book/              live light on the covers' gold; the covers
   field.css, styles.css       base styles, now only for the team maker
   fonts.css                   typefaces

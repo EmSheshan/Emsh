@@ -23,7 +23,8 @@ const baseName = (p) => p.name.split("-")[0];
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const art = (id, shiny = false) => `data/pokemonArt/${id}${shiny ? "_shiny" : ""}.webp`;
 // The sharper copy, for the Pokémon on the stage.
-const bigArt = (id, shiny) => art(id, shiny).replace("pokemonArt/", "pokemonArt/full/");
+const phone = matchMedia("(max-width: 700px)").matches;   // the lighter copy is sharp enough there
+const bigArt = (id, shiny) => phone ? art(id, shiny) : art(id, shiny).replace("pokemonArt/", "pokemonArt/full/");
 
 // ---------------------------------------------------------------- data
 
