@@ -50,7 +50,7 @@ html[data-region="lacadia"] body,
   --num: #b1421a;                  /* the coral, dark enough to read on the page */
   --total: #ffcf7d;                /* gold on the deep teal */
   --edge: #218079;                 /* the stats block's inner stroke, and the light on it */
-  --sheen: #e6ba70;
+  --sheen: #d4be9c;
   --font: "Faculty Glyphic", Georgia, serif;  --w: 400;  --fs: 1.2;
   /* Its one weight is light: a line in the same colour thickens it. */
   --w-name: 400;  --name-line: 1.13em;  --w-title: 400;  --thick: 0.04em;  --track: 0;  --track-title: -0.015em;

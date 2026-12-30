@@ -721,7 +721,7 @@ body:has(#cardContent:empty) .footer {
   z-index: -1;
   --s: 8px;
   /* A thick stroke just inside its edge, a shade lighter, on which the light falls in two places. */
-  --glow: color-mix(in oklab, var(--sheen) 38%, var(--edge));   /* only a hint of gold */
+  --glow: color-mix(in oklab, var(--sheen) 27%, var(--edge));   /* only a hint of gold */
   background: linear-gradient(105deg in oklab, var(--edge) 6%, var(--glow) 21%, var(--edge) 37%, var(--edge) 58%, var(--glow) 74%, var(--edge) 90%);
 }
 .stats-bg i {
