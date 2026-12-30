@@ -1027,6 +1027,12 @@ a.fam-node:is(:hover, :focus-visible) .fam-name,
   pointer-events: none;
   will-change: transform;
 }
+/* Both stand outside <body> or inside a button, so they need its type set again. */
+.veil,
+.mini {
+  font: 400 1.0625rem/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
 .veil > div {
   background: var(--pap);
 }
@@ -1235,8 +1241,8 @@ html[data-arriving] *::after {
   width: var(--t);
   text-align: center;
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.35s ease var(--animation-delay, 0s), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) var(--animation-delay, 0s);
+  transform: translateY(64px);
+  transition: opacity 0.7s ease var(--animation-delay, 0s), transform 1.05s cubic-bezier(0.2, 0.7, 0.2, 1) var(--animation-delay, 0s);
 }
 .pokemon.slide-in {
   opacity: 1;
@@ -1254,6 +1260,18 @@ html[data-arriving] *::after {
   height: 96%;
   object-fit: contain;
 }
+/* Pointing at one: the Pokémon comes a little closer and its circle swells and
+   turns behind it, slowly and with no bounce. */
+.pokemon .disc,
+.pokemon-image {
+  transition: transform 0.6s cubic-bezier(0.25, 0.6, 0.3, 1);
+}
+@media (hover: hover) {
+  .pokemon:hover .disc { transform: scale(1.1) rotate(65deg); }
+  .pokemon:hover .pokemon-image { transform: scale(1.07); }
+}
+.pokemon:focus-visible .disc { transform: scale(1.1) rotate(65deg); }
+.pokemon:focus-visible .pokemon-image { transform: scale(1.07); }
 .pokemon-image.missing-art {
   visibility: hidden;
 }

@@ -84,7 +84,21 @@ html[data-closing="lacadia"] body {
   background: #0a3a40;
 }
 html[data-closing] body > * {
-  visibility: hidden;
+  opacity: 0;
+}
+/* Until then the browser goes on showing the page that was left; the attribute goes when
+   the book is ready (comeHome() in hub.js), and that picture fades into it. */
+html[data-closing]::view-transition-old(root) {
+  animation: hold 5s;
+}
+html[data-closing]::view-transition-new(root) {
+  animation: hold-off 5s;
+}
+@keyframes hold {
+  from, to { opacity: 1; }
+}
+@keyframes hold-off {
+  from, to { opacity: 0; }
 }
 
 .home > .logo .sign {
@@ -180,7 +194,7 @@ html[data-closing] body > * {
   background-size: 100% 100%;
   will-change: transform;
 }
-/* Nothing to see: these carry the pose of the body, the lid and the clasp. */
+/* Nothing to see: these carry the pose of the body, the lid and the latch. */
 .book > .drive {
   visibility: hidden;
   transform-origin: 50% 50%;
@@ -194,8 +208,17 @@ html[data-closing] body > * {
   width: calc(100% + 4px);
   height: calc(100% + 4px);
 }
+/* The book's ribbon, drawn by hub.js. */
+.ribbon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
 /* Clear space outside a plain piece lets its edge blend too. */
-.book > :is(.bk, .ly, .in, .plate, .under, .rim) {
+.book > :is(.bk, .ly, .in, .plate, .rim) {
   outline: 2px solid transparent;
 }
 .lit .book > :is(.cv, .sp, .top) {
@@ -341,30 +364,25 @@ html[data-closing] body > * {
 .pick[data-region=lacadia] .in::before {
   display: none;
 }
-/* Its clasp: a plate on the side of the body, and a flap hinged to the plate that
-   folds over the lid onto a magnet. */
-.book > :is(.plate, .under, .rim, .top) {
-  width: calc(var(--bh)*.088);
-  height: 16.67%;
-  border-radius: calc(var(--bh)*.026) 0 0 calc(var(--bh)*.026);
+/* Its latch: a thick piece that slides in a track in the lid, with a side that folds
+   down over the edge to hold the body. */
+.book > :is(.rim, .top) {
+  width: calc(var(--bh)*.07867);
+  height: 11.733%;
+  border-radius: calc(var(--bh)*.028) 0 0 calc(var(--bh)*.028);
 }
 .book > .plate {
-  width: calc(var(--T)*.8);
-  border-radius: 0 calc(var(--bh)*.02) calc(var(--bh)*.02) 0;
-  background: linear-gradient(90deg, #fff0c4, #edcb8c 12%, #b98a3d 30%, #e3bd74 60%, #a87a30);
+  width: calc(var(--T)*.5);
+  height: 11.733%;
+  border-radius: 0 calc(var(--bh)*.014) calc(var(--bh)*.014) 0;
+  background: #14877f;
+  box-shadow: inset 0 0 0 calc(var(--bh)*.006) #d9b061;
 }
 .rim {
-  background: #c1924a;
+  background: #b98a3d;
 }
 .top {
   background: #17a199;
-}
-/* The side that meets the lid, with the other half of the magnet. */
-.book > .under {
-  border-radius: 0 calc(var(--bh)*.026) calc(var(--bh)*.026) 0;
-  background:
-    radial-gradient(circle at 50% 50%, #f4f6f7 0 8%, #b9c0c5 calc(var(--bh)*.019), #6d767c calc(var(--bh)*.021), #edcb8c calc(var(--bh)*.0225) calc(var(--bh)*.027), transparent calc(var(--bh)*.0285)),
-    linear-gradient(80deg, #b98a3d, #f0d190 55%, #c99b4e);
 }
 
 /* ---------------------------------------------------------------- team maker */
@@ -445,4 +463,8 @@ html[data-closing] body > * {
     grid-template-columns: 1fr;
     gap: 14px;
   }
+}
+/* A phone on its side: the introduction moves up beside the logo, clear of the books. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .hello { top: 17px; }
 }

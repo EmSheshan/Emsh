@@ -49,7 +49,10 @@ function restoreScrollIfReturning() {
 addEventListener("popstate", (e) => {
   if (e.state?.emsh !== "home") return;
   try { sessionStorage.setItem("emsh:closing", document.documentElement.dataset.region); } catch {}
-  location.reload();
+  // Not reload(): the browser can keep this page on screen meanwhile only if the address differs.
+  const home = new URL(location.href);
+  home.searchParams.set("closing", "");
+  setTimeout(() => location.replace(home), 60);
 });
 
 const TYPE_ICON_PATH = `${SHARED}typeIcons/`;
@@ -301,15 +304,14 @@ function displayPokemonData(pokemonList, containerId, dex) {
     await ready(card);
     card.style.setProperty(
       "--animation-delay",
-      `${(Math.random() * 0.4).toFixed(2)}s`,
+      `${(Math.random() * 0.45).toFixed(2)}s`,
     );
     card.classList.add("slide-in");
     card.addEventListener(
       "transitionend",
-      () => {
-        card.style.setProperty("--animation-delay", "0s");
+      (e) => {
+        if (e.target === card) card.style.setProperty("--animation-delay", "0s");
       },
-      { once: true },
     );
   };
 
