@@ -926,7 +926,7 @@ export const abilities = {
   },
   Miasma: {
     description:
-      "When the Pokémon enters battle, it shrouds the field in miasma for the rest of the battle. Pokémon that aren't Poison- or Steel-type lose 1/16 of their max HP each turn, even if they're off the ground.",
+      "When the Pokémon enters battle, it shrouds the field in miasma. Pokémon that aren't Poison- or Steel-type lose 1/16 of their max HP each turn.",
     tag: "andela",
   },
   "Hit and Run": {
