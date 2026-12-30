@@ -31,7 +31,7 @@ const bigArt = (id, shiny) => phone ? art(id, shiny) : art(id, shiny).replace("p
 
 const [{ pokedex, megadex, canondex }, index] = await Promise.all([
   loadDex(),
-  fetch("data/backdrops/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+  window.emshScenes ?? {},   // asked for in the page's head, with this Pokémon's own pictures
 ]);
 const byId = { ...canondex, ...pokedex, ...megadex };
 
@@ -75,7 +75,7 @@ function bandHTML(mon, list, formIndex) {
   const step = (sid, dir) => {
     if (!sid) return "";
     const p = forms.get(sid)[0], n = p.num != null ? pad(p.num) : `<span class="pill-name">${baseName(p).split(" ").map(esc).join("<br>")}</span>`;   // Megas and Xenos have no number: their name, on two lines, as the pill never changes size
-    return `<a class="pill cut pill--${dir}" href="?pokemon=${sid}" data-go="${sid}" aria-label="${dir === "prev" ? "Previous" : "Next"}: ${esc(baseName(p))}">${n}</a>`;
+    return `<a class="pill cut pill--${dir}" href="?pokemon=${sid}" data-go="${sid}" aria-label="${dir === "prev" ? "Previous" : "Next"}: ${esc(baseName(p))}">${n}</a>${p.num != null ? `<span class="pill-tip pill-tip--${dir} cut" aria-hidden="true">${esc(baseName(p))}</span>` : ""}`;
   };
   return `${step(order[i - 1], "prev")}${step(order[i + 1], "next")}
     <button class="pill cut pill--shiny" type="button" aria-pressed="false"><span class="star" aria-hidden="true"></span>Shiny</button>
@@ -311,11 +311,12 @@ const content = document.getElementById("cardContent");
 /* Pictures wait here loaded *and* decoded, so one can go on the stage without a
    blank moment while the phone unpacks it. The last few are kept. */
 const shelf = new Map();
-function picture(src) {
+function picture(src, hurry = "auto") {
   let p = shelf.get(src);
   if (!p) {
     const img = new Image();
     img.alt = "";
+    img.fetchPriority = hurry;
     img.decoding = "sync";   // drawn in the same frame it is put on the page, never a frame late
     img.src = src;
     p = img.decode().then(() => img, () => (shelf.delete(src), null));
@@ -370,7 +371,7 @@ const readShiny = () => { try { return localStorage.getItem(SHINY_KEY) === "1"; 
 const saveShiny = (on) => { try { localStorage.setItem(SHINY_KEY, on ? "1" : "0"); } catch {} };
 /** The art to show: shiny when it's on and this Pokémon has shiny art, else normal.
     `file` picks the copy: `art` (light, quick to draw) or `bigArt` (sharp). */
-const heroArt = async (id, file) => (state.shiny && await picture(file(id, true))) || picture(file(id));
+const heroArt = async (id, file, hurry) => (state.shiny && await picture(file(id, true), hurry)) || picture(file(id), hurry);
 
 let state = { id: null, form: 0, shiny: readShiny() };
 
@@ -412,7 +413,7 @@ const topMon = () => [...band.querySelectorAll(".hero-mon")].at(-1);
 /** The front of the stage: the soft light, the shadow on the ground, and the Pokémon. */
 function frontOf(stage) {
   if (!stage.querySelector(".hero-front"))
-    stage.insertAdjacentHTML("beforeend", `<div class="hero-front"><i class="halo"></i><i class="ground"></i><div class="hero-figure"><div class="hero-pose"></div></div></div>`);
+    stage.insertAdjacentHTML("beforeend", `<div class="hero-front is-waiting"><i class="halo"></i><i class="ground"></i><div class="hero-figure"><div class="hero-pose"></div></div></div>`);
   return stage.querySelector(".hero-front");
 }
 
@@ -434,10 +435,12 @@ function stand(img) {
   return pose;
 }
 /** Trades the light copy for the sharp one, once the Pokémon stands still. */
-function sharpen(mon) {
+function sharpen(mon, soon) {
   clearTimeout(sharpening);
   const mine = job, mark = topMon();
-  if (!mark?.src.includes("/full/")) sharpening = setTimeout(async () => {
+  if (mark?.src.includes("/full/")) return;
+  if (soon) heroArt(mon.id, bigArt);   // on its way meanwhile
+  sharpening = setTimeout(async () => {
     const big = await heroArt(mon.id, bigArt);
     if (big && big !== mark && mine === job && mark.isConnected && !mix) stand(big);
   }, 460);
@@ -470,9 +473,10 @@ async function place(mon) {
   if (front.dataset.species !== mon.speciesId)
     late = setTimeout(() => front.classList.add("is-waiting"), 900);
   const photo = photoFor(mon.id);
-  const light = heroArt(mon.id, art);
-  const sharp = quick ? null : heroArt(mon.id, bigArt).then((p) => p ?? light);
-  const [pic, view] = await Promise.all([sharp ? Promise.race([sharp, light]) : light, photo && picture(photo)]);
+  const light = heroArt(mon.id, art, "high");
+  // The sharp copy is about twice the size and would only hold it up, unless it is here already.
+  const sharp = quick || !shelf.has(bigArt(mon.id, state.shiny)) ? null : heroArt(mon.id, bigArt).then((p) => p ?? light);
+  const [pic, view] = await Promise.all([sharp ? Promise.race([sharp, light]) : light, photo && picture(photo, "high")]);
   if (mine !== job) return false;
   clearTimeout(late);
 
@@ -507,7 +511,7 @@ async function place(mon) {
   if (!still()) stepUp(pose);
   front.dataset.species = mon.speciesId;
   front.dataset.id = mon.id;
-  sharpen(mon);
+  sharpen(mon, !quick);
   return true;
 }
 
@@ -550,7 +554,7 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
   if (await place(mon)) {
     // The other coloring, ready for the Shiny button.
     const turn = job;
-    setTimeout(() => turn === job && [art, bigArt].forEach((file) => picture(file(mon.id, !state.shiny))), 400);
+    setTimeout(() => turn === job && [art, bigArt].forEach((file) => picture(file(mon.id, !state.shiny), "low")), 400);
     // And its light, so the button answers at once.
     setTimeout(async () => {
       const shiny = await picture(bigArt(mon.id, true));
@@ -562,12 +566,12 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
     for (const n of [way, way * 2, -way]) {
       const p = forms.get(order[at + n])?.[0];
       if (!p) continue;
-      heroArt(p.id, art);
-      if (photoFor(p.id)) picture(photoFor(p.id));
+      heroArt(p.id, art, "low");
+      if (photoFor(p.id)) picture(photoFor(p.id), "low");
     }
     // Once the reader stays, the next page's sharp copy too.
     const next = forms.get(order[at + way])?.[0], here = job;
-    if (next) setTimeout(() => here === job && heroArt(next.id, bigArt), 500);
+    if (next) setTimeout(() => here === job && heroArt(next.id, bigArt, "low"), 500);
   }
 }
 

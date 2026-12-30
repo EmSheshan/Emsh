@@ -2,7 +2,7 @@
 <html lang="en" data-region="andela">
   <head>
     <meta charset="UTF-8" />
-    <script type="importmap">{"imports":{"./data/abilities.js":"./data/abilities.js?v=c14e3030","./data/moves.js":"./data/moves.js?v=c14e3030","./data/region.js":"./data/region.js?v=c14e3030","../hub.js":"../hub.js?v=c14e3030","../lacadia/data/abilities.js":"../lacadia/data/abilities.js?v=c14e3030","../lacadia/data/moves.js":"../lacadia/data/moves.js?v=c14e3030","../lacadia/data/region.js":"../lacadia/data/region.js?v=c14e3030","../shared/bloom.js":"../shared/bloom.js?v=c14e3030","../shared/field-card.js":"../shared/field-card.js?v=c14e3030","../shared/field.js":"../shared/field.js?v=c14e3030","../shared/gild.js":"../shared/gild.js?v=c14e3030","../shared/index.js":"../shared/index.js?v=c14e3030","../shared/leave.js":"../shared/leave.js?v=c14e3030","../shared/particles.js":"../shared/particles.js?v=c14e3030","../shared/pokeData.js":"../shared/pokeData.js?v=c14e3030","../shared/region.js":"../shared/region.js?v=c14e3030","../shared/tile.js":"../shared/tile.js?v=c14e3030","../shared/wash.js":"../shared/wash.js?v=c14e3030","../team.js":"../team.js?v=c14e3030"}}</script>
+    <script type="importmap">{"imports":{"./data/abilities.js":"./data/abilities.js?v=b253ee8a","./data/moves.js":"./data/moves.js?v=b253ee8a","./data/region.js":"./data/region.js?v=b253ee8a","../hub.js":"../hub.js?v=b253ee8a","../lacadia/data/abilities.js":"../lacadia/data/abilities.js?v=b253ee8a","../lacadia/data/moves.js":"../lacadia/data/moves.js?v=b253ee8a","../lacadia/data/region.js":"../lacadia/data/region.js?v=b253ee8a","../shared/bloom.js":"../shared/bloom.js?v=b253ee8a","../shared/field-card.js":"../shared/field-card.js?v=b253ee8a","../shared/field.js":"../shared/field.js?v=b253ee8a","../shared/gild.js":"../shared/gild.js?v=b253ee8a","../shared/index.js":"../shared/index.js?v=b253ee8a","../shared/leave.js":"../shared/leave.js?v=b253ee8a","../shared/particles.js":"../shared/particles.js?v=b253ee8a","../shared/pokeData.js":"../shared/pokeData.js?v=b253ee8a","../shared/region.js":"../shared/region.js?v=b253ee8a","../shared/tile.js":"../shared/tile.js?v=b253ee8a","../shared/wash.js":"../shared/wash.js?v=b253ee8a","../team.js":"../team.js?v=b253ee8a"}}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Andela Pokédex</title>
 
@@ -46,17 +46,37 @@
       rel="icon"
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' shape-rendering='crispEdges'><path d='M2 0h1v1h1v1h1v1H4v1H3v1H2V4H1V3H0V2h1V1h1zM2 2v1h1V2z' fill='%23d8b95f' fill-rule='evenodd'/></svg>"
     />
+    <!-- This Pokémon's art and habitat are asked for first, before any code has run (place() in shared/field-card.js). -->
+    <script>
+      {
+        const id = new URLSearchParams(location.search).get("pokemon") ?? "";
+        const first = (href) => document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as: "image", fetchPriority: "high", href }));
+        let shiny = false;
+        try { shiny = localStorage.getItem("emsh:shiny") === "1"; } catch {}
+        if (/^[\w-]+$/.test(id)) first(`data/pokemonArt/${id}${shiny ? "_shiny" : ""}.webp`);
+        window.emshScenes = fetch("data/backdrops/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+        emshScenes.then((all) => all[id] && first(`../environments/painted/${all[id].replace(/\.jpg$/, "")}.webp`));
+      }
+    </script>
     <link rel="preload" href="../shared/assets/fonts/rP2Hp2ywxg089UriCZOIHQ.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="../shared/assets/fonts/8vIH7w4qzmVxm2BL9A.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="../shared/fonts.css?v=c14e3030" />
-    <link rel="stylesheet" href="../shared/game.css?v=c14e3030" />
-    <link rel="stylesheet" href="data/region.css?v=c14e3030" />
-    <script src="../shared/field.js?v=c14e3030" type="module"></script>
-    <script src="../shared/field-card.js?v=c14e3030" type="module"></script>
-    <link rel="modulepreload" href="../shared/pokeData.js?v=c14e3030" />
-    <link rel="modulepreload" href="../shared/region.js?v=c14e3030" />
-    <link rel="modulepreload" href="../shared/particles.js?v=c14e3030" />
+    <link rel="stylesheet" href="../shared/fonts.css?v=b253ee8a" />
+    <link rel="stylesheet" href="../shared/game.css?v=b253ee8a" />
+    <link rel="stylesheet" href="data/region.css?v=b253ee8a" />
+    <script src="../shared/field.js?v=b253ee8a" type="module"></script>
+    <script src="../shared/field-card.js?v=b253ee8a" type="module"></script>
+    <link rel="modulepreload" href="../shared/pokeData.js?v=b253ee8a" />
+    <link rel="modulepreload" href="../shared/region.js?v=b253ee8a" />
+    <link rel="modulepreload" href="../shared/particles.js?v=b253ee8a" />
+    <link rel="modulepreload" href="../shared/tile.js?v=b253ee8a" />
+    <link rel="modulepreload" href="../shared/wash.js?v=b253ee8a" />
+    <link rel="modulepreload" href="../shared/leave.js?v=b253ee8a" />
+    <link rel="modulepreload" href="data/region.js?v=b253ee8a" />
+    <link rel="modulepreload" href="data/abilities.js?v=b253ee8a" />
+    <link rel="modulepreload" href="data/moves.js?v=b253ee8a" />
     <link rel="preload" href="data/pokedex.csv" as="fetch" crossorigin />
+    <link rel="preload" href="data/megadex.csv" as="fetch" crossorigin />
+    <link rel="preload" href="data/canondex.csv" as="fetch" crossorigin />
   </head>
   <body>
     <a class="skip-link" href="#cardContent">Skip to the entry</a>
@@ -85,7 +105,7 @@
     <footer class="footer">
       <p>
         Fan-made project, not affiliated with or endorsed by Pokémon, Nintendo,
-        Game Freak, or The Pokémon Company. Art &copy; @EmSheshan. Habitats
+        Game Freak, or The Pokémon Company. Art &copy; <a href="https://www.instagram.com/emsheshan/" target="_blank" rel="noopener">@EmSheshan</a>. Habitats
         are painted over photos from Unsplash.
       </p>
     </footer>

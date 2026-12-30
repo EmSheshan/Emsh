@@ -438,10 +438,10 @@ button.pill:hover {
   object-position: center bottom;
 }
 /* The next Pokémon is slow to load. */
-.hero-figure {
+.hero-front > * {
   transition: opacity 0.2s ease;
 }
-.hero-front.is-waiting .hero-figure {
+.hero-front.is-waiting > * {   /* no light or shadow without a Pokémon */
   opacity: 0;
 }
 .shiny-star {
@@ -589,6 +589,28 @@ body:has(#cardContent:empty) .footer {
 .pill--prev .pill-name { text-align: left; }
 .pill--prev { left: var(--pad); top: 18px; }
 .pill--next { right: 44px; top: 18px; }
+/* Who is there, when a mouse rests on the button (or the keyboard is on it). */
+.pill-tip {
+  position: absolute;
+  z-index: 5;
+  top: 62px;
+  padding: 8px 12px;
+  --s: 2px;
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.pill-tip--prev { left: var(--pad); }
+.pill-tip--next { right: 44px; }
+.pill:focus-visible + .pill-tip { opacity: 1; }
+@media (hover: hover) {
+  .pill:hover + .pill-tip { opacity: 1; }
+}
 .pill--shiny { right: 44px; bottom: 48px; }
 
 .who {
@@ -710,7 +732,7 @@ body:has(#cardContent:empty) .footer {
   padding: 18px var(--pad) 20px 72px;
   color: var(--on);
   /* Laid a little over the picture, floating: a hairline and one wide, faint shadow. */
-  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--deep) 8%, transparent)) drop-shadow(0 22px 40px color-mix(in srgb, #000 22%, transparent));
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--deep) 7%, transparent)) drop-shadow(0 22px 40px color-mix(in srgb, #000 15%, transparent));
 }
 .panel {
   isolation: isolate;
@@ -890,6 +912,7 @@ body:has(#cardContent:empty) .footer {
   padding: 18px 26px 22px;
   --plate: var(--pop);
   color: var(--pop-ink);
+  --lift: drop-shadow(0 1px 1px color-mix(in srgb, var(--deep) 9%, transparent)) drop-shadow(0 6px 10px color-mix(in srgb, var(--deep) 11%, transparent));   /* softer than the rest */
 }
 /* One gap all the way down: title, first entry, second entry, measured from the
    letters themselves where the browser can. */
@@ -1259,7 +1282,10 @@ html[data-arriving] *::after {
 }
 /* The finder: a deep band under the landscape, like the stats on a Pokémon's page. */
 .finder {
-  position: relative;
+  position: sticky;   /* it stays in reach while browsing (followFinder() in index.js) */
+  top: 0;
+  z-index: 15;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   display: flex;
   align-items: center;
   gap: 14px clamp(18px, 2.4vw, 40px);
@@ -1269,6 +1295,10 @@ html[data-arriving] *::after {
   border-top: 4px solid var(--pop);
   color: var(--on);
 }
+.dex.is-filtered { min-height: 100svh; }
+.finder.is-tucked { transform: translateY(calc(-100% - 28px)); }
+:is(.mini, .veil) .finder { position: relative; }
+.pokemon { scroll-margin-top: 96px; }   /* not under it when reached with the keyboard */
 .search-input {
   flex: none;   /* the count beside it changes; the field doesn't */
   width: min(100%, 300px);
@@ -1559,6 +1589,14 @@ html[data-arriving] *::after {
 .footer p {
   max-width: 78ch;
 }
+.footer a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.footer a:hover {
+  color: var(--pop);
+}
 
 .back-to-top {
   position: fixed;
@@ -1673,6 +1711,9 @@ a.mini-step { min-width: 44px; }
   .stage .hero-photo { right: -40px; }
   .pill--prev { left: 12px; top: 12px; }
   .pill--next { right: 12px; top: 12px; }
+  .pill-tip { top: 56px; }
+  .pill-tip--prev { left: 12px; }
+  .pill-tip--next { right: 12px; }
   .pill--shiny { right: 12px; bottom: 14px; }
   .who { padding-top: 16px; }
   .who h1 { font-size: 15.5vw; }
@@ -1750,6 +1791,8 @@ a.mini-step { min-width: 44px; }
   #cardContent > * { grid-area: auto / 2; margin-top: 0; }
   .pill--prev { left: var(--pad); top: 12px; }
   .pill--next { right: 30px; top: 12px; }
+  .pill-tip { top: 56px; }
+  .pill-tip--next { right: 30px; }
   .pill--shiny { right: 30px; bottom: 32px; }
   .form-tabs { left: 14px; bottom: 32px; transform: none; padding: 3px; gap: 0; }
   .form-tabs button { min-height: 36px; padding: 0 9px; }

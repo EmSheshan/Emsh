@@ -13,9 +13,7 @@ export const ART_EXT = ".webp";
 export let region, abilities, moves;
 /** Reads them for the region the page is in now: the home page can turn into either dex, more than once (hub.js). */
 export async function loadRegion() {
-  ({ region } = await import(here("data/region.js")));
-  ({ abilities } = await import(here("data/abilities.js")));
-  ({ moves } = await import(here("data/moves.js")));
+  [{ region }, { abilities }, { moves }] = await Promise.all(["region", "abilities", "moves"].map((f) => import(here(`data/${f}.js`))));
 }
 await loadRegion();
 // Which of the dex's scripts this page has run already; those are started again, not loaded (hub.js).
