@@ -420,7 +420,9 @@ button.pill:hover {
 .hero-pose {
   position: absolute;
   inset: 0;
-  will-change: transform;
+}
+@media (hover: hover) {   /* a phone would keep it blurry when zoomed into */
+  .hero-figure { will-change: transform; }
 }
 .hero-pose {
   transform-origin: 50% calc(4% + var(--mon-h));
@@ -722,7 +724,7 @@ body:has(#cardContent:empty) .footer {
 }
 .stats-head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   margin-bottom: 6px;
 }

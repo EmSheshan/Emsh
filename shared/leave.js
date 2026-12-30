@@ -60,13 +60,40 @@ export function snapshot() {
   };
 }
 
+/** Ends a pinch zoom, and tells what it showed. */
+export async function unpinch(at) {
+  const v = window.visualViewport, meta = document.querySelector("meta[name=viewport]");
+  if (!v || !meta || v.scale < 1.01) return null;
+  const was = meta.content, pinch = { s: v.scale, x: v.offsetLeft, y: v.offsetTop };
+  // Browsers only look at the new rule when they next lay the page out: this makes them, so
+  // that the zoom ends in the very frame in which the copy takes it over.
+  const rule = (text) => {
+    const speck = document.createElement("i");
+    speck.style.cssText = "position:fixed;width:9px;height:9px";
+    meta.content = text;
+    document.documentElement.append(speck);
+    speck.offsetHeight;
+    speck.remove();
+    document.documentElement.offsetHeight;
+  };
+  await new Promise(requestAnimationFrame);
+  rule("width=device-width, initial-scale=1, maximum-scale=1");
+  at?.(pinch);
+  for (let i = 0; i < 30 && v.scale > 1.01; i++) await new Promise(requestAnimationFrame);
+  await new Promise((ok) => setTimeout(ok, 60));
+  rule(was);   // the next page can be zoomed again
+  return pinch;
+}
+/** Room below the screen's foot, for when the address bar slides away on the way. */
+export const SPARE = 120;
+
 /** Lays the copy over the page, where it can't be told from the page itself. */
 export async function cover(snap) {
   const veil = document.createElement("div"), inner = document.createElement("div"), page = snap.build();
   veil.className = "veil";
   veil.dataset.region = snap.region;
   veil.inert = true;
-  veil.style.cssText = `opacity:0;width:${snap.width}px;height:${innerHeight}px`;
+  veil.style.cssText = `opacity:0;width:${snap.width}px;height:${innerHeight + SPARE}px`;
   veil.view = snap;
   inner.append(page);
   veil.append(inner);
@@ -90,6 +117,8 @@ export async function cover(snap) {
   await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
   veil.style.opacity = 1;
   await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+  // A page that was zoomed into with two fingers zooms out from there.
+  snap.pinch = await unpinch(({ s, x, y }) => { veil.style.transform = `translate(${-x * s}px,${-y * s}px) scale(${s})`; });
   return veil;
 }
 

@@ -24,6 +24,8 @@
 
 .home {
   position: relative;
+  /* Everything here is measured in svh, which a phone's address bar doesn't change as it comes and goes:
+     the books must not move while one opens or closes. Only the backdrop fills what the bar leaves. */
   min-height: 100dvh;
   overflow: hidden;
   background: var(--wall);
@@ -91,16 +93,16 @@
   justify-content: center;
   align-items: flex-end;
   gap: clamp(60px,12vw,210px);
-  --h: min(63dvh,44vw);
-  --fl: calc(100dvh - 82dvh);
-  padding-bottom: 9dvh;
-  background: var(--grain), radial-gradient(90% 70% at 50% 34%, #fffaf0, transparent) , linear-gradient(var(--wall) 82dvh, color-mix(in srgb, var(--floor) 90%, #8a6a35) 82dvh, var(--floor) 88dvh);
+  --h: min(63svh,44vw);
+  --fl: calc(100svh - 82svh);
+  padding-bottom: 9svh;
+  background: var(--grain), radial-gradient(90% 70% at 50% 34%, #fffaf0, transparent) , linear-gradient(var(--wall) 82svh, color-mix(in srgb, var(--floor) 90%, #8a6a35) 82svh, var(--floor) 88svh);
 }
 .pick {
   position: relative;
   display: grid;
   justify-items: center;
-  gap: 5.5dvh;
+  gap: 5.5svh;
   color: #1b2a1f;
 }
 .pick[data-region=andela] {
@@ -149,7 +151,7 @@ html[data-closing] .wait-ball {
 .hello {
   position: absolute;
   z-index: 1;
-  top: clamp(58px, 8.4dvh, 92px);
+  top: clamp(58px, 8.4svh, 92px);
   left: 0;
   right: 0;
   text-align: center;
@@ -518,26 +520,26 @@ html:not(.lit) .book canvas {
     justify-content: flex-start;
     gap: 0;
     padding: 0;
-    --h: min(33dvh,84vw);
-    padding-top: 3dvh;
-    background: var(--grain), linear-gradient(var(--wall) 46dvh, var(--floor) 46dvh 51dvh, var(--wall) 51dvh 94dvh, var(--floor) 94dvh);
+    --h: min(33svh,84vw);
+    padding-top: 3svh;
+    background: var(--grain), linear-gradient(var(--wall) 46svh, var(--floor) 46svh 51svh, var(--wall) 51svh 94svh, var(--floor) 94svh);
   }
   .pick {
-    height: 48dvh;
+    height: 48svh;
     align-content: end;
     gap: 0;
-    grid-template-rows: auto 5dvh;
+    grid-template-rows: auto 5svh;
     align-items: center;
   }
   .pick .slot {
-    margin-bottom: -1dvh;
+    margin-bottom: -1svh;
   }
   .hello {
     top: 54px;
     font-size: 1.1rem;
   }
   .lab {
-    padding-top: 1dvh;
+    padding-top: 1svh;
     font-size: 16px;
   }
   .toy {
