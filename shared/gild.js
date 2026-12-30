@@ -55,25 +55,31 @@ void main(){
   float d=length(max(h,0.))+min(max(h.x,h.y),0.)-q,o1=clamp(.5-d/E,0.,1.)*texture(C,f).a;
   o=vec4(pow(c*.5,vec3(1./2.2))*o1,o1);
 }`;
-let gl,cv,un={},tex={},ok=false;
+let gl,cv,un={},tex={},ok=false,aniso,dir,asked={};
 const load=async s=>createImageBitmap(await(await fetch(s)).blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'});
-const mk=i=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);gl.generateMipmap(gl.TEXTURE_2D);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
+// a slope picture is grey, so it is kept as one channel; the unpacked picture is let go at once
+const mk=(i,grey)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);if(grey)gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,i);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);i.close();gl.generateMipmap(gl.TEXTURE_2D);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
 export const GILD={
   get ok(){return ok},
   fine:true,
   has(key){return key in tex},
-  /* `later` holds faces that aren't seen at first; they load once the others are lit. */
-  async start(dir,faces,later=[]){
-    if(cv)return;cv=document.createElement('canvas');gl=cv.getContext('webgl2',{alpha:true,antialias:false,preserveDrawingBuffer:true});if(!gl)return;
+  async start(from,faces){
+    if(cv)return;dir=from;cv=document.createElement('canvas');gl=cv.getContext('webgl2',{alpha:true,antialias:false});if(!gl)return;
     const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(h));return}gl.attachShader(p,h)}
     gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);gl.useProgram(p);for(const k of['C','N','M','S','P','L','Q','R','B','K','E','F'])un[k]=gl.getUniformLocation(p,k);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.uniform1i(un.C,0);gl.uniform1i(un.N,1);
-    const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
-    const get=async k=>{const[a,b]=await Promise.all(['color','slope'].map(n=>load(`${dir}${k}-${n}.webp`)));tex[k]=[mk(a),mk(b)];if(aniso)for(const t of tex[k]){gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,8)}};
-    for(const k of faces)await get(k);
-    cv.addEventListener('webglcontextlost',()=>{ok=false});ok=true;
-    for(const k of later)await get(k);
+    aniso=gl.getExtension('EXT_texture_filter_anisotropic');
+    // if the graphics card gives up, the plain pictures take over
+    cv.addEventListener('webglcontextlost',()=>{ok=false;gl=null;tex={};document.documentElement.classList.remove('lit');document.querySelectorAll('.lit-face').forEach(e=>e.classList.remove('lit-face'))});
+    for(const k of faces)await this.need(k);ok=!!gl;
   },
+  /* Loads one face's pictures, once. The insides wait until their book is about to open. */
+  need(k){
+    return asked[k]??=(async()=>{const t=[];for(const[i,n]of['color','slope'].entries()){const pic=await load(`${dir}${k}-${n}.webp`);if(!gl){pic.close();return}
+      t.push(mk(pic,i));if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,8)}tex[k]=t})().catch(()=>{});
+  },
+  /* Gives all of it back, once the page has turned into a dex. */
+  stop(){if(!gl)return;const g=gl;ok=false;gl=null;tex={};g.getExtension('WEBGL_lose_context')?.loseContext();cv.width=cv.height=1},
   /* el: a 2D canvas on the face; m: DOMMatrix of the face; at: its centre and L: the light, both in book heights.
      pad: clear pixels left around the face; round: its corner radii, left and right, negative for a side that joins another face; soft: canvas pixels to a screen pixel; high: its height in book heights */
   face(el,key,m,at,L,pad,round,high=1,soft=1){

@@ -21,9 +21,8 @@
     <script>{ const u = new URL(location.href); if (u.searchParams.has("closing")) { u.searchParams.delete("closing"); history.replaceState(null, "", u); } }</script>
     <script>{ const r = history.state?.emsh; if (r == "lacadia" || r == "andela") location.replace(r + "/index.html"); }</script>
     <!-- Coming from a dex: hold still until its book is ready to close (hub.js). -->
-    <script>try { const r = sessionStorage.getItem("emsh:closing"); if (r && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.dataset.closing = r; } catch {}</script>
-    <!-- blocking: the page before stays on screen until this one is ready to be seen. -->
-    <script src="hub.js" type="module" blocking="render"></script>
+    <script>try { const r = sessionStorage.getItem("emsh:closing"); if (r && !matchMedia("(prefers-reduced-motion: reduce)").matches) { document.documentElement.dataset.closing = r; document.write('<style id="hold">@view-transition { navigation: auto; }</style>'); } } catch {}</script>
+    <script src="hub.js" type="module"></script>
     <!-- The dex pages' parts, fetched ahead so opening one is seamless. -->
     <link rel="modulepreload" href="shared/index.js" />
     <link rel="modulepreload" href="shared/field.js" />
@@ -32,6 +31,8 @@
   <body>
     <main>
       <section class="home">
+        <!-- Until the models are ready (hub.js). -->
+        <div class="wait" role="status" aria-label="Loading"><i class="wait-ball"><i></i></i></div>
         <h1 class="logo"><span class="sign" aria-hidden="true"></span>emsh</h1>
         <p class="hello">The Pokémon worlds of Emsh</p>
         <a class="home-link" href="team.html">Team maker</a>

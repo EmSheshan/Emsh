@@ -12,8 +12,10 @@ document.addEventListener("click", (e) => {
   document.querySelectorAll(".switch[open]").forEach((d) => d.contains(e.target) || (d.open = false));
 });
 
-// Going home closes this region's book (hub.js).
+// Going home closes this region's book (hub.js), and this page stays in view until it can.
+// Only then: between other pages the browser would hold two whole pages as pictures at once.
 document.querySelector(".bar .logo")?.addEventListener("click", () => {
+  document.head.insertAdjacentHTML("beforeend", "<style>@view-transition { navigation: auto; }</style>");
   try { sessionStorage.setItem("emsh:closing", document.documentElement.dataset.region); } catch {}
 });
 

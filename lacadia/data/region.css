@@ -74,8 +74,8 @@ html[data-region="lacadia"] body,
 
 /* The banner: the name in ivory against the aurora. */
 [data-region="lacadia"] .banner {
-  --dusk: #8a84d8;
-  --spirit: 0.42;
+  --dusk: rgba(52, 38, 130, 0.42);
+  --spirit: 0.72;
   --banner-ink: var(--on);
   --banner-fs: 1.66;
   --banner-top: 1%;
@@ -83,11 +83,8 @@ html[data-region="lacadia"] body,
 }
 [data-region="lacadia"] .banner::after {
   inset: -30% -20% 20%;
-  background:
-    linear-gradient(97deg, transparent 8%, rgba(90, 235, 165, 0.5) 17%, transparent 27%, transparent 42%, rgba(255, 130, 205, 0.36) 51%, transparent 61%, transparent 70%, rgba(90, 225, 235, 0.42) 79%, transparent 90%);
-  -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 55%, transparent);
-  mask-image: linear-gradient(transparent, #000 35%, #000 55%, transparent);
-  mix-blend-mode: screen;
+  background: url(../../environments/painted/aurora.webp) 0 0 / 100% 100%;
+  will-change: transform, opacity;
   animation: aurora 13s ease-in-out infinite alternate;
 }
 @keyframes aurora {

@@ -107,8 +107,8 @@ html[data-region="andela"] body,
 
 /* The banner: the name in deep green against a pale sky. */
 [data-region="andela"] .banner {
-  --dusk: #62aabd;
-  --spirit: 0.55;
+  --dusk: rgba(18, 84, 112, 0.5);
+  --spirit: 0.82;
   --banner-ink: var(--deep);
   --lean: -50deg;
 }
@@ -125,7 +125,8 @@ html[data-region="andela"] body,
   top: -4%;
   width: 240vw;
   height: 62%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='300' viewBox='0 0 1600 300'%3E%3Cfilter id='f' x='-10%25' y='-40%25' width='120%25' height='180%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.014 .03' numOctaves='4' seed='8'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='58' xChannelSelector='R' yChannelSelector='G'/%3E%3CfeGaussianBlur stdDeviation='4'/%3E%3C/filter%3E%3Cg filter='url(%23f)' fill='%23fff'%3E%3Cg opacity='.75'%3E%3Cellipse cx='230' cy='120' rx='150' ry='30'/%3E%3Cellipse cx='290' cy='96' rx='80' ry='30'/%3E%3Cellipse cx='900' cy='70' rx='120' ry='20'/%3E%3Cellipse cx='1290' cy='150' rx='170' ry='30'/%3E%3Cellipse cx='1230' cy='122' rx='80' ry='30'/%3E%3C/g%3E%3Cg opacity='.45'%3E%3Cellipse cx='600' cy='190' rx='130' ry='16'/%3E%3Cellipse cx='1020' cy='200' rx='100' ry='14'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0 / 120vw 100% repeat-x;
+  background: url(../../environments/painted/clouds.webp) 0 50% / 120vw auto repeat-x;
+  will-change: transform;
   opacity: 0.8;
   animation: clouds 150s linear infinite;
 }

@@ -71,7 +71,7 @@ function bandHTML(mon, list, formIndex) {
   const i = order.indexOf(mon.speciesId);
   const step = (sid, dir) => {
     if (!sid) return "";
-    const p = forms.get(sid)[0], n = p.num != null ? pad(p.num) : esc(baseName(p));
+    const p = forms.get(sid)[0], n = p.num != null ? pad(p.num) : esc(baseName(p).split(" ")[0]);   // "Mega": the pill never changes size
     return `<a class="pill cut pill--${dir}" href="?pokemon=${sid}" data-go="${sid}" aria-label="${dir === "prev" ? "Previous" : "Next"}: ${esc(baseName(p))}">${n}</a>`;
   };
   return `${step(order[i - 1], "prev")}${step(order[i + 1], "next")}
@@ -228,7 +228,7 @@ function picture(src) {
   }
   shelf.delete(src);
   shelf.set(src, p);
-  if (shelf.size > 20) shelf.delete(shelf.keys().next().value);
+  if (shelf.size > 11) shelf.delete(shelf.keys().next().value);
   return p;
 }
 
@@ -446,7 +446,7 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
     // Have the next pages ready, further ahead in the direction of travel.
     const at = order.indexOf(sid), way = at < cameFrom ? -1 : 1;
     cameFrom = at;
-    for (const n of [way, way * 2, way * 3, -way]) {
+    for (const n of [way, way * 2, -way]) {
       const p = forms.get(order[at + n])?.[0];
       if (!p) continue;
       heroArt(p.id, art);

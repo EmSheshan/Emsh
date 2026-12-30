@@ -31,7 +31,48 @@
   grid-template-rows: auto 1fr;
   --wall: #f7eeda;
   --floor: #e9d9b9;
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35 .5' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .38 0 0 0 0 .14 0 0 0 .9 -.36'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23g)' opacity='.22'/%3E%3C/svg%3E");
+  --grain: url(environments/painted/grain.webp) 0 0 / 420px;
+}
+/* While the models load: a ball that rocks, as if something is about to come out. */
+.wait {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: var(--wall);
+  transition: opacity .35s;
+}
+.ready .wait {
+  opacity: 0;
+  pointer-events: none;
+}
+.wait-ball {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border: 5px solid #1b3324;
+  border-radius: 50%;
+  background: linear-gradient(#c9302b 0 45%, #1b3324 45% 55%, #fffaf0 55%);
+  transform-origin: 50% 100%;
+  animation: rock 1.5s ease-in-out infinite;
+}
+.wait-ball i {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 22px;
+  height: 22px;
+  border: 5px solid #1b3324;
+  border-radius: 50%;
+  background: #e9b949;
+}
+@keyframes rock {
+  0%, 46%, 100% { transform: none; }
+  10% { transform: translateX(-7px) rotate(-17deg); }
+  22% { transform: translateX(7px) rotate(17deg); }
+  32% { transform: translateX(-4px) rotate(-9deg); }
+  40% { transform: translateX(2px) rotate(4deg); }
 }
 .home>.logo {
   position: absolute;
@@ -207,6 +248,11 @@ html[data-closing]::view-transition-new(root) {
   inset: -2px;
   width: calc(100% + 4px);
   height: calc(100% + 4px);
+}
+.pick.shut .book > :is(.wall, .bed, .sheet, .leaf, .slab, .stem, .nubs, .in),
+.pick.shut .mini,
+html:not(.lit) .book canvas {
+  display: none;
 }
 /* The book's ribbon, drawn by hub.js. */
 .ribbon {

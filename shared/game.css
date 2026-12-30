@@ -36,9 +36,6 @@
   --pad: clamp(16px, 2.6vw, 44px);
   --s: 7px;                     /* one step of a cut corner */
 }
-@view-transition {
-  navigation: auto;
-}
 
 *,
 *::before,
@@ -587,6 +584,7 @@ body:has(#cardContent:empty) .footer {
   z-index: 4;
   pointer-events: none;
 }
+.pill:is(.pill--prev, .pill--next) { width: 96px; padding: 0; justify-content: center; font-variant-numeric: tabular-nums; }
 .pill--prev { left: var(--pad); top: 18px; }
 .pill--next { right: 44px; top: 18px; }
 .pill--shiny { right: 44px; bottom: 48px; }
@@ -1145,13 +1143,12 @@ html[data-arriving] *::after {
   content: "";
   position: absolute;
   inset: 0;
-  mix-blend-mode: multiply;
   background:
     radial-gradient(ellipse 34% 95% at var(--dusk-l, 13%) 34%, var(--dusk) 25%, transparent),
     radial-gradient(ellipse 34% 95% at var(--dusk-r, 87%) 34%, var(--dusk) 25%, transparent);
 }
 /* The region's two box legends, not standing there but felt: huge, faint shapes
-   of light over sky and land alike, dissolving at their edges. */
+   of prismatic light over sky and land alike (painted by tools/light-legends.py). */
 .spirit {
   position: absolute;
   z-index: 3;
@@ -1162,11 +1159,7 @@ html[data-arriving] *::after {
   max-width: none;
   pointer-events: none;
   user-select: none;
-  mix-blend-mode: var(--spirit-blend, screen);
-  opacity: var(--spirit, 0.6);
-  filter: var(--spirit-light, none);
-  -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
+  opacity: var(--spirit, 0.9);
 }
 
 .dex {

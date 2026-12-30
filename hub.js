@@ -80,7 +80,8 @@ function solid(k,held){
     const leaf=at(W*.008,H*.013,T/2+.5).multiply(mat(drive(k,'leaf'))),w=W*.974;put('.leaf.front',leaf);put('.leaf.back',leaf.multiply(M(w,0,0)).rotate(0,180,0));
     k.querySelector('.book').style.setProperty('--bend',Math.abs(leaf.m13).toFixed(3));
   }
-  if(shut)for(const el of all('.pg,.wall,.bed,.sheet,.leaf,.slab,.stem'))el.style.visibility='hidden';
+  // While it is closed the insides aren't laid out or painted at all, which saves a lot of memory.
+  k.classList.toggle('shut',shut);if(shut)k.querySelector('.pg').style.visibility='hidden';
   if(latch){put('.plate',latch.multiply(M(H*LATCH.w,0,t)).rotate(0,90,0));
     k.querySelectorAll('.rim').forEach((el,i)=>put(el,latch.multiply(M(0,0,t*(.25+i*.27)))));put('.top',latch.multiply(M(0,0,t)))}
   book.classList.add('solid');k._body=body;
@@ -157,7 +158,7 @@ const SLIDE=a=>`translate3d(0,${a*6.4}%,0)`;
 function turn(r,from){
   // The Pokédex's screen switches on once its lid is open, so its page grows later.
   const screen=r=='lacadia',Z=screen?1900:1520,TOTAL=Z+750;
-  running=true;const k=document.querySelector(`.pick[data-r="${r}"]`),q=s=>k.querySelector(s),book=drive(k,'book'),cv=drive(k,'lid'),pg=q('.pg'),S=q('.slot').getBoundingClientRect(),W=innerWidth,H=innerHeight,small=W<700;
+  reach(r);running=true;const k=document.querySelector(`.pick[data-r="${r}"]`),q=s=>k.querySelector(s),book=drive(k,'book'),cv=drive(k,'lid'),pg=q('.pg'),S=q('.slot').getBoundingClientRect(),W=innerWidth,H=innerHeight,small=W<700;
   const rest=from?`translate3d(0,0,0) rotateX(0deg) rotateY(${REST[r]}deg) scale3d(1,1,1)`:getComputedStyle(book).transform,shut=from?'rotateY(0deg)':getComputedStyle(cv).transform;
   const s=Math.min(H*.88/S.height,W*(small?.84:.45)/S.width),dx=W/2-S.left-S.width/2+(small?0:S.width*s/2),dy=H/2-S.top-S.height/2,end=`translate3d(${dx}px,${dy}px,0) rotateX(0deg) rotateY(0deg) scale3d(${s},${s},${s})`;
   solid(k,new DOMMatrix(`translate3d(${dx}px,${dy}px,0) scale3d(${s},${s},${s})`));const P=pg.getBoundingClientRect();solid(k);
@@ -196,13 +197,15 @@ function unclasp(p,near){
   if(p.slip<0||p.slip>1){p.slip=p.slip<0?0:1;p.v=0}   // it stops dead against the end of its track
 }
 let was=0,pace=16,slow=0,tick=false;
+/* The insides are only loaded for a book someone reaches for. */
+const INSIDE={lacadia:['lacadia-in','lacadia-nubs','lacadia-bed'],andela:['andela-in']},reach=r=>Promise.all(INSIDE[r].map(f=>GILD.need(f)));
 function light(now){
   if(left)return;requestAnimationFrame(light);const ks=document.querySelectorAll('.pick');if(!ks.length)return;
   // A slow machine gets a lighter drawing of the foil; at rest it is lit on every other frame.
-  if(was&&now-was<200&&(pace+=(now-was-pace)*.05)>21&&slow<2){slow++;pace=16;GILD.fine=false}
-  was=now;const rest=!running&&!ptr.on&&(tick=!tick);
+  if(was&&now-was<200&&(pace+=(now-was-pace)*.08)>21&&slow<2){slow++;pace=16;GILD.fine=false}
+  was=now;const rest=(slow>1||!running&&!ptr.on)&&(tick=!tick);
   const t=(now-t0)/1000,lx=ptr.lx=(ptr.lx||0)+((ptr.x-(ptr.lx||0))*.08),ly=ptr.ly=(ptr.ly||0)+((ptr.y-(ptr.ly||0))*.08);
-  ks.forEach((k,i)=>{const r=k.dataset.r,p=pose[r],book=drive(k,'book'),cv=drive(k,'lid'),latch=drive(k,'latch'),leaf=drive(k,'leaf'),hot=ptr.on==r;
+  ks.forEach((k,i)=>{if(running&&!k.classList.contains('act'))return;const r=k.dataset.r,p=pose[r],book=drive(k,'book'),cv=drive(k,'lid'),latch=drive(k,'latch'),leaf=drive(k,'leaf'),hot=ptr.on==r;
     if(!running){
       const b=k._b||(k._b=k.querySelector('.slot').getBoundingClientRect()),mx=hot?Math.max(-1,Math.min(1,(ptr.px-b.left-b.width/2)/(b.width*.62))):0,my=hot?Math.max(-1,Math.min(1,(ptr.py-b.top-b.height/2)/(b.height*.6))):0;
       const sway=calm?0:1,gy=hot?mx*34:REST[r]+gyro.y+(i?-1:1)*sway*Math.sin(t*.8)*7*Math.min(1,t),gx=hot?-my*13:gyro.x;
@@ -210,17 +213,17 @@ function light(now){
       if(latch)unclasp(p,near);else p.lid=p.o;
       book.style.transform=`translate3d(0,${-2.2*p.o}%,0) rotateX(${p.x}deg) rotateY(${p.y}deg) scale3d(1,1,1)`;cv.style.transform=`rotateY(${-15*p.lid}deg)`;if(latch)latch.style.transform=SLIDE(p.slip);if(leaf)leaf.style.transform=`rotateY(${-5*p.lid}deg)`;
     }
-    solid(k);ribbon(k,now);if(rest)return;const d=Math.min(devicePixelRatio||1,2),q=slow?d:2;
+    solid(k);ribbon(k,now);if(rest)return;const d=Math.min(devicePixelRatio||1,2),q=slow>1?1:slow?Math.min(d,1.5):Math.max(d,1.5);
     k.style.setProperty('--gl',(50+p.y*1.5+p.x*2+lx*20)+'%');
-    if(!GILD.ok)return;const H=k.querySelector('.slot').offsetHeight,W=k.querySelector('.slot').offsetWidth,zoom=running&&k.classList.contains('act')?1.4:1;
+    if(!GILD.ok)return;const H=k.querySelector('.slot').offsetHeight,W=k.querySelector('.slot').offsetWidth,zoom=running&&!slow?1.4:1;
     k.querySelectorAll('canvas').forEach(c=>{const key=c.dataset.k,face=c.parentNode,f=face._m;if(!f||face.style.visibility!='visible'||!GILD.has(r+'-'+key))return;face.classList.add('lit-face');
       // PAD: the canvas is that much larger than its face all round (hub.css), so the outline can be soft
       const cw=Math.round((face.offsetWidth+2*PAD)*q*zoom),ch=Math.round((face.offsetHeight+2*PAD)*q*zoom);if(c.width!=cw||c.height!=ch){c.width=cw;c.height=ch}
       GILD.face(c,r+'-'+key,f,key=='cover'?[0,0,0]:key=='clasp'?[W/H/2-.03,.093,0]:[-W/H/2,0,0],[lx,ly],PAD*q*zoom,key=='clasp'?[.028,-1]:key=='spine'?[0,-1]:r=='lacadia'?[.045,.045]:key=='in'?[.013,-1]:[-1,.013],face.offsetHeight/H,q*zoom/Math.min(devicePixelRatio||1,2))})});
   if(GILD.ok)document.documentElement.classList.add('lit');
 }
-GILD.start('shared/book/',['andela-cover','andela-spine','lacadia-cover','lacadia-clasp'],['lacadia-in','lacadia-nubs','lacadia-bed','andela-in']);if(calm){setTimeout(()=>{requestAnimationFrame(light)},0)}else requestAnimationFrame(light);
-addEventListener('pointermove',e=>{ptr.x=e.clientX/innerWidth*2-1;ptr.y=e.clientY/innerHeight*2-1;ptr.px=e.clientX;ptr.py=e.clientY;const k=e.target.closest&&e.target.closest('.pick');if(e.pointerType=='mouse')ptr.on=k?k.dataset.r:null;else if(drag){if(Math.abs(e.clientX-drag.x)>8)drag.moved=true;ptr.on=drag.r}},{passive:true});
+const models=GILD.start('shared/book/',['andela-cover','andela-spine','lacadia-cover','lacadia-clasp']);if(calm){setTimeout(()=>{requestAnimationFrame(light)},0)}else requestAnimationFrame(light);
+addEventListener('pointermove',e=>{ptr.x=e.clientX/innerWidth*2-1;ptr.y=e.clientY/innerHeight*2-1;ptr.px=e.clientX;ptr.py=e.clientY;const k=e.target.closest&&e.target.closest('.pick');if(e.pointerType=='mouse'){ptr.on=k?k.dataset.r:null;if(ptr.on&&!left)reach(ptr.on)}else if(drag){if(Math.abs(e.clientX-drag.x)>8)drag.moved=true;ptr.on=drag.r}},{passive:true});
 addEventListener('pointerdown',e=>{const k=e.target.closest('.pick');if(k&&e.pointerType!='mouse')drag={r:k.dataset.r,x:e.clientX}});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerType!='mouse'){const d=drag;ptr.on=null;ptr.x=ptr.y=0;setTimeout(()=>{if(drag==d)drag=null},60)}});
 document.addEventListener('pointerleave',()=>{ptr.on=null});
@@ -240,13 +243,12 @@ async function go(r){
     const page=new DOMParser().parseFromString(pages.find(p=>p.key==r).whole,'text/html');
     page.querySelectorAll('body script').forEach(e=>e.remove());
     const sheets=[...document.querySelectorAll('link[rel=stylesheet]')],icon=document.querySelector('link[rel=icon]');
-    left=true;document.documentElement.dataset.arriving='';
+    left=true;document.documentElement.dataset.arriving='';GILD.stop();
     // From here on this is the dex page, address included; Back closes the book again.
     history.replaceState({emsh:'home'},'');
     // Inside a frame (the draft's viewer) the address is left as it is, and only links are read from the dex's folder.
     if(self!==top){
       document.head.insertAdjacentHTML('afterbegin',`<base href="${url}">`);
-      addEventListener('pageswap',e=>{if(!sessionStorage.getItem(CLOSING))e.viewTransition?.skipTransition()});
     }
     history.pushState({emsh:r},'',self===top?url:location.href);
     document.documentElement.dataset.region=r;document.title=page.title;icon.href=page.querySelector('link[rel=icon]').href;
@@ -266,7 +268,7 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!ru
 
 /* Home from a dex: the page shrinks back into its book, which closes. */
 async function comeHome(r){
-  document.querySelectorAll('.veil').forEach(v=>v.remove());document.getAnimations().forEach(a=>a.cancel());
+  document.querySelector('.wait')?.remove();document.querySelectorAll('.veil').forEach(v=>v.remove());document.getAnimations().forEach(a=>a.cancel());
   document.querySelector('.home').classList.remove('busy');document.querySelectorAll('.pick').forEach(k=>k.classList.remove('act'));
   running=false;
   // the first picture is the dex page itself, so its fonts and pictures have to be there
@@ -274,13 +276,16 @@ async function comeHome(r){
     const pics=[...pickOf(r).querySelectorAll('.mini img')].slice(0,60).map(i=>{i.loading='eager';return i.decode().catch(()=>{})});
     const scenes=[...pickOf(r).querySelectorAll('.mini .scene')].map(el=>getComputedStyle(el).backgroundImage.match(/url\("?(.+?)"?\)/)?.[1]).filter(Boolean).map(src=>{const i=new Image();i.src=src;return i.decode().catch(()=>{})});
     const fonts=['500 16px "DM Sans"','700 16px "DM Sans"','700 40px "Syne"','400 40px "Faculty Glyphic"'].map(f=>document.fonts.load(f).catch(()=>{}));
-    await Promise.race([Promise.all([...pics,...scenes,...fonts]),new Promise(ok=>setTimeout(ok,1500))]);
+    await Promise.race([Promise.all([reach(r),...pics,...scenes,...fonts]),new Promise(ok=>setTimeout(ok,1500))]);
   }
-  const shown=()=>{delete document.documentElement.dataset.closing};
+  const shown=()=>{delete document.documentElement.dataset.closing;setTimeout(()=>document.getElementById('hold')?.remove(),1200)};
   if(!(REGIONS.includes(r)&&!calm))shown();
   if(REGIONS.includes(r)&&!calm){scrollTo(0,0);turn(r,{y:0});shown()}else settle();
 }
 const taken=()=>{try{const r=sessionStorage.getItem(CLOSING);sessionStorage.removeItem(CLOSING);return r}catch{return null}};
 const back=taken();if(back)await comeHome(back);
+/* The shelf shows once its models are lit and its type is there, all at once. */
+await Promise.race([Promise.all([models,document.fonts.ready,...['700 24px "Syne"','500 16px "DM Sans"'].map(f=>document.fonts.load(f).catch(()=>{}))]),new Promise(ok=>setTimeout(ok,8000))]);
+requestAnimationFrame(()=>requestAnimationFrame(()=>{const w=document.querySelector('.wait');if(!w)return;document.documentElement.classList.add('ready');w.addEventListener('transitionend',()=>w.remove(),{once:true});setTimeout(()=>w.remove(),900)}));
 /* The browser's Back button can bring this page back exactly as it was left: open. */
 addEventListener('pageshow',e=>{if(e.persisted&&!left){const v=document.querySelector('.veil');comeHome(taken()||v?.dataset.region)}});
