@@ -9,6 +9,7 @@
 // re-renders in place, and the next habitat washes in over the last (wash.js).
 
 import { loadDex } from "./pokeData.js";
+import { paints } from "./tile.js";
 import { abilities, moves, region } from "./region.js";
 import { setParticles } from "./particles.js";
 import { washes } from "./wash.js";
@@ -57,7 +58,7 @@ const habitatOf = (id) => index[id]?.replace(/\.jpg$/, "");
 const photoFor = (id) => (index[id] ? `../environments/painted/${habitatOf(id)}.webp` : null);
 
 const typeVar = (t) => `var(--type-${(t ?? "Normal").toLowerCase()})`;
-const typeColors = (p) => `--c: ${typeVar(p.types?.[0])}; --c2: ${typeVar(p.types?.[1] ?? p.types?.[0])}`;
+const typeColors = (p) => Object.entries(paints(p.types?.[0] ?? "Normal", p.types?.[1] ?? p.types?.[0] ?? "Normal")).map(([k, v]) => `${k}: ${v}`).join("; ");
 const typeChip = (t) => `<span class="type cut" style="--c: ${typeVar(t)}"><img src="${SHARED}typeIcons/${t}.png" alt="" class="type-icon">${t}</span>`;
 
 // ---------------------------------------------------------------- page parts

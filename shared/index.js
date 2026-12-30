@@ -428,7 +428,8 @@ function ready(card) {
 async function arrive() {
   const root = document.documentElement;
   if (!("arriving" in root.dataset)) return;
-  const urls = [...document.querySelectorAll(".scene")].map((el) => getComputedStyle(el).backgroundImage.match(/url\("?(.+?)"?\)/)?.[1]).filter(Boolean);
+  const urls = [...document.querySelectorAll(".scene")].map((el) => getComputedStyle(el).backgroundImage.match(/url\("?(.+?)"?\)/)?.[1]).filter(Boolean)
+    .concat(["wash", "wash-bleed"].map((w) => `../environments/painted/${w}.webp`));
   const first = [...document.querySelectorAll(".pokemon")].filter((el) => el.getBoundingClientRect().top < innerHeight);
   first.forEach((el) => el.classList.add("slide-in"));
   await Promise.race([

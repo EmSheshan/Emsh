@@ -145,7 +145,7 @@ fitPages();
     if (seen.has(p.types[0])) continue;
     seen.add(p.types[0]);
     const [one = "Normal", two = one] = p.types.map((t) => t.toLowerCase());
-    spot.insertAdjacentHTML("beforeend", `<span class="toy-mon" style="--c: var(--type-${one}); --c2: var(--type-${two})"><span class="disc"></span><img src="${p.r}/data/pokemonArt/small/${p.id}.webp" alt="" onerror="this.parentNode.remove()"></span>`);
+    spot.insertAdjacentHTML("beforeend", `<span class="toy-mon" style="--c: var(--type-${one}); --w1: var(--wash-${one}); --w2: var(--wash-${two})"><span class="disc"></span><img src="${p.r}/data/pokemonArt/small/${p.id}.webp" alt="" onerror="this.parentNode.remove()"></span>`);
   }
 }
 
@@ -281,7 +281,7 @@ async function comeHome(r){
   // nothing shows until everything in the first picture is there
   if(REGIONS.includes(r)&&!calm){
     const pics=r=='lacadia'?[]:[...pickOf(r).querySelectorAll('.mini img')].slice(0,60).map(i=>{i.loading='eager';return i.decode().catch(()=>{})});
-    const scenes=[...pickOf(r).querySelectorAll('.mini .scene')].map(el=>getComputedStyle(el).backgroundImage.match(/url\("?(.+?)"?\)/)?.[1]).filter(Boolean).map(src=>{const i=new Image();i.src=src;return i.decode().catch(()=>{})});
+    const scenes=[...pickOf(r).querySelectorAll('.mini .scene')].map(el=>getComputedStyle(el).backgroundImage.match(/url\("?(.+?)"?\)/)?.[1]).filter(Boolean).concat(['wash','wash-bleed'].map(w=>`environments/painted/${w}.webp`)).map(src=>{const i=new Image();i.src=src;return i.decode().catch(()=>{})});
     const fonts=['500 16px "DM Sans"','700 16px "DM Sans"','700 40px "Syne"','400 40px "Faculty Glyphic"'].map(f=>document.fonts.load(f).catch(()=>{}));
     await Promise.race([Promise.all([models,reach(r),...pics,...scenes,...fonts]),new Promise(ok=>setTimeout(ok,800))]);
   }

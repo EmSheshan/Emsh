@@ -5,6 +5,8 @@
 // The box legendaries, and Megalocyte: set larger than everyone else.
 const LEGENDS = new Set(["khamathos", "dwemaldos", "megalocyte", "albythos", "xerasige", "jeneosis"]);
 const typeVar = (t) => `var(--type-${t.toLowerCase()})`;
+/** Its two types' paint, for .disc in game.css: the plain colour and the two washes. */
+export const paints = (one, two = one) => ({ "--c": typeVar(one), "--w1": `var(--wash-${one.toLowerCase()})`, "--w2": `var(--wash-${two.toLowerCase()})` });
 
 /** Fills `card` (an <a>) for `p`. `data` is the region's data folder, `shared` the shared one. */
 export function fillTile(card, p, { data = "data/", shared = "../shared/", page = "cardPage.html", eager = false } = {}) {
@@ -20,11 +22,10 @@ export function fillTile(card, p, { data = "data/", shared = "../shared/", page 
   const pick = (from, to) => { seed = (seed * 1664525 + 1013904223) >>> 0; return from + (to - from) * (seed / 2 ** 32); };
   for (const [name, value] of [
     ["disc-size", pick(1.03, 1.1)], ["disc-x", `${pick(-2, 2)}%`], ["disc-y", `${pick(-3, 1)}%`], ["disc-time", `${pick(0.55, 0.9)}s`],
-    ["glow-x", `${pick(8, 38)}%`], ["glow-y", `${pick(-4, 34)}%`], ["two-x", `${pick(86, 104)}%`], ["two-y", `${pick(38, 92)}%`],
+    ["mirror", `${pick(0, 1) < 0.5 ? -1 : 1} ${pick(0, 1) < 0.5 ? -1 : 1}`],
     ["art-size", pick(1.05, 1.14)], ["art-time", `${pick(0.5, 0.8)}s`], ["art-wait", `${pick(0.07, 0.18)}s`],
   ]) card.style.setProperty(`--${name}`, typeof value === "number" ? value.toFixed(3) : value.replace(/\.(\d\d)\d+/, ".$1"));
-  card.style.setProperty("--c", typeVar(one));
-  card.style.setProperty("--c2", typeVar(two));
+  for (const [name, value] of Object.entries(paints(one, two))) card.style.setProperty(name, value);
   card.innerHTML = `
     <span class="pokemon-art">
       <span class="disc"></span>

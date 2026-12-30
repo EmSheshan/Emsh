@@ -30,7 +30,7 @@ const warm = () => {
     "environments/painted/grain.webp", "shared/assets/fonts/FacultyGlyphic-latin.woff2",
     ...["andela-cover", "andela-spine", "andela-print", "lacadia-cover", "lacadia-bed-side", "lacadia-nubs-side", ...lit].map((f) => `shared/book/${f}.webp`),
     ...["lacadia", "andela"].flatMap((r) => [`${r}/index.html`, `${r}/data/pokedex.csv`, `${r}/data/region.js`, `${r}/data/region.css`]),
-    ...["lake", "lake-front", "houses", "houses-front"].map((b) => `environments/painted/banner-${b}.webp`),
+    ...["banner-lake", "banner-lake-front", "banner-houses", "banner-houses-front", "wash", "wash-bleed"].map((b) => `environments/painted/${b}.webp`),
   ];
   for (const f of new Set(files)) {
     const l = document.createElement("link");

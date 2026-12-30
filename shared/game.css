@@ -7,6 +7,26 @@
 
 :root {
   color-scheme: light;
+  /* where each type's paint is in the sheets of tools/paint-washes.py, shown a little (5%) large so
+     that the next one never peeks in */
+  --wash-normal: 0.472% 1.163%;
+  --wash-fire: 20.283% 1.163%;
+  --wash-water: 40.094% 1.163%;
+  --wash-electric: 59.906% 1.163%;
+  --wash-grass: 79.717% 1.163%;
+  --wash-ice: 99.528% 1.163%;
+  --wash-fighting: 0.472% 50.0%;
+  --wash-poison: 20.283% 50.0%;
+  --wash-ground: 40.094% 50.0%;
+  --wash-flying: 59.906% 50.0%;
+  --wash-psychic: 79.717% 50.0%;
+  --wash-bug: 99.528% 50.0%;
+  --wash-rock: 0.472% 98.837%;
+  --wash-ghost: 20.283% 98.837%;
+  --wash-dragon: 40.094% 98.837%;
+  --wash-dark: 59.906% 98.837%;
+  --wash-steel: 79.717% 98.837%;
+  --wash-fairy: 99.528% 98.837%;
   --type-normal: #cdc9c4;
   --type-grass: #83c18b;
   --type-fire: #ed8163;
@@ -323,12 +343,15 @@ button.pill:hover {
   background: var(--pop);
   color: var(--pop-ink);
 }
-/* A Pokémon's circle: its two type colours, melting together. */
+/* Behind a Pokémon: a watercolour wash of its type, the second type's running into it. */
 .disc {
   position: absolute;
   inset: 13%;
   border-radius: 50%;
-  background: radial-gradient(circle at 26% 22%, color-mix(in oklab, var(--c), white 34%), transparent 58%), linear-gradient(115deg in oklab, var(--c) 28%, var(--c2, var(--c)) 72%);
+  background:
+    url(../environments/painted/wash-bleed.webp) var(--w2) / 630% 315%,
+    url(../environments/painted/wash.webp) var(--w1) / 630% 315%,
+    var(--c);
   box-shadow: var(--float);
 }
 
@@ -940,11 +963,8 @@ body:has(#cardContent:empty) .footer {
 }
 .fam-node .disc {
   inset: 9%;
-  /* paler, but solid, so the line passing behind doesn't show through */
-  background: linear-gradient(115deg in oklab, color-mix(in srgb, var(--c) 75%, var(--bg)) 28%, color-mix(in srgb, var(--c2, var(--c)) 75%, var(--bg)) 72%);
 }
 .fam-node.is-current .disc {
-  background: radial-gradient(circle at 26% 22%, color-mix(in oklab, var(--c), white 34%), transparent 58%), linear-gradient(115deg in oklab, var(--c) 28%, var(--c2, var(--c)) 72%);
   box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--pop);
 }
 a.fam-node:is(:hover, :focus-visible) .fam-name,
@@ -1315,7 +1335,7 @@ html[data-arriving] *::after {
   height: 100%;
   object-fit: contain;
 }
-/* A tile of its type colours, its corners cut the region's way (region.css, --k: their size).
+/* A tile of watercolour in its type colours, its corners cut the region's way (region.css, --k: their size).
    The Pokémon stands taller than it. The cut would trim a shadow, so that has its own box. */
 .pokemon {
   --k: calc(var(--t) * 0.13);
@@ -1324,13 +1344,7 @@ html[data-arriving] *::after {
   inset: 24% 5% 1%;
   border-radius: 0;
   box-shadow: none;
-  /* soft blobs melting into each other: a light one, the second type's, a deeper one. Where
-     they sit differs for each Pokémon (tile.js). */
-  background:
-    radial-gradient(ellipse 62% 66% at var(--glow-x) var(--glow-y), color-mix(in oklab, var(--c), white 62%), transparent),
-    radial-gradient(ellipse 64% 62% at calc(100% - var(--glow-x)) 104%, color-mix(in oklab, var(--c2), black 10%), transparent),
-    radial-gradient(ellipse 88% 105% at var(--two-x) var(--two-y), var(--c2) 32%, transparent),
-    var(--c);
+  scale: var(--mirror, 1 1);   /* four ways round, so neighbours of one type differ */
 }
 .pokemon-art::before {
   content: "";
