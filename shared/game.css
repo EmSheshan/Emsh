@@ -1589,6 +1589,8 @@ a.mini-step { min-width: 44px; }
   .fam-arrow { width: clamp(40px, 13vw, 100px); padding: 0 2px; font-size: 0.8rem; }
   .fam-method { padding: 3px 6px; }
   .fam-kids:has(> :nth-child(2)) .fam-arrow { width: 96px; }
+  /* Two in a family: there is room for a longer label. */
+  .fam-tree:not(:has(.fam-step .fam-step, .fam-kids > :nth-child(2))) .fam-arrow.is-long { width: 132px; }
 
   .banner { height: min(84vw, 52dvh); }
   .scene { background-position: var(--look-small, 50% 50%); }
@@ -1653,6 +1655,7 @@ a.mini-step { min-width: 44px; }
   .fam-tree { --d: 74px; }
   .fam-node { width: calc(var(--d) + 8px); }
   .fam-arrow { width: 62px; padding: 0 3px; font-size: 0.8rem; }
+  .fam-tree:not(:has(.fam-step .fam-step, .fam-kids > :nth-child(2))) .fam-arrow.is-long { width: 132px; }
   .fam-method { padding: 3px 8px; }
   .banner { height: 64dvh; }
   .finder { flex-wrap: wrap; }

@@ -107,14 +107,14 @@ html[data-region="andela"] body,
 
 /* The banner: the name in deep green against a pale sky. */
 [data-region="andela"] .banner {
-  --dusk: rgba(18, 84, 112, 0.34);
+  --dusk: rgba(18, 70, 112, 0.46);
   --spirit: 0.7;
   --banner-ink: var(--deep);
   --lean: -50deg;
 }
 [data-region="andela"] .scene {
-  background-image: url(../../environments/painted/banner-towers.webp);
+  background-image: url(../../environments/painted/banner-houses.webp);
 }
 [data-region="andela"] .scene--front {
-  background-image: url(../../environments/painted/banner-towers-front.webp);
+  background-image: url(../../environments/painted/banner-houses-front.webp);
 }
