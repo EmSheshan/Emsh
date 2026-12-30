@@ -1111,11 +1111,11 @@ html[data-arriving] *::after {
     radial-gradient(ellipse 34% 95% at var(--dusk-l, 13%) 34%, var(--dusk) 25%, transparent),
     radial-gradient(ellipse 34% 95% at var(--dusk-r, 87%) 34%, var(--dusk) 25%, transparent);
 }
-/* The region's two box legends, not standing there but felt: huge shapes of light
-   in the sky, screened over it, dissolving where the land begins. */
+/* The region's two box legends, not standing there but felt: huge, faint shapes
+   of light over sky and land alike, dissolving at their edges. */
 .spirit {
   position: absolute;
-  z-index: 0;
+  z-index: 3;
   left: var(--x);
   top: var(--y);
   height: var(--h);
@@ -1536,8 +1536,8 @@ a.mini-step { min-width: 44px; }
   .banner { height: min(84vw, 52dvh); --sink: 0; --deepen: 100%; }
   .scene { left: 0; transform: translateX(var(--pan, -52%)); }
   .banner h1 { top: 3%; font-size: calc(17.4vw * var(--banner-fs, 1)); }
-  /* Too little sky here: they rise over the land instead, under the name. */
-  .spirit { height: 82%; left: var(--mx); top: 20%; z-index: 3; opacity: calc(var(--spirit) * 0.75); }
+  /* Too narrow for them side by side: they overlap in the middle, under the name. */
+  .spirit { height: 100%; left: var(--mx); top: 16%; }
   .finder { flex-wrap: wrap; padding-block: 12px; }
   .finder { column-gap: 12px; }
   .search-input { width: 53%; }

@@ -92,7 +92,7 @@ function ribbon(k,now){
     return[0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t))};
   const pts=[];for(let i=0;i<n-1;i++)for(let t=0;t<5;t++)pts.push(on(i,t/5));pts.push(line[n-1]);
   const twist=i=>Math.sin(i*.16+now/1500),end=pts.length-1;
-  pts.forEach((q,i)=>{const a=pts[Math.max(i-1,0)],c=pts[Math.min(i+1,end)],nx=c[1]-a[1],ny=a[0]-c[0],l=(Math.hypot(nx,ny)||1)/(wide/2*(.86+.14*twist(i)));left.push([q[0]-nx/l,q[1]-ny/l]);right.unshift([q[0]+nx/l,q[1]+ny/l])});
+  pts.forEach((q,i)=>{const a=pts[Math.max(i-1,0)],c=pts[Math.min(i+1,end)],nx=c[1]-a[1],ny=a[0]-c[0],l=(Math.hypot(nx,ny)||1)/(wide/2);left.push([q[0]-nx/l,q[1]-ny/l]);right.unshift([q[0]+nx/l,q[1]+ny/l])});
   const f=q=>q[0].toFixed(1)+' '+q[1].toFixed(1);
   svg.querySelector('path').setAttribute('d','M'+[...left,pts[end-3],...right].map(f).join('L')+'z');
   const g=svg.querySelector('linearGradient'),y0=pts[0][1],y1=pts[end][1];g.setAttribute('y1',y0);g.setAttribute('y2',y1);

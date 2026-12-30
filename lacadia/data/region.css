@@ -75,7 +75,7 @@ html[data-region="lacadia"] body,
 /* The banner: the name in ivory against the aurora. */
 [data-region="lacadia"] .banner {
   --dusk: #8a84d8;
-  --spirit: 0.85;
+  --spirit: 0.42;
   --banner-ink: var(--on);
   --banner-fs: 1.66;
   --banner-top: 1%;
