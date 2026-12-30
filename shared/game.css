@@ -756,7 +756,7 @@ button.pill:hover {
 .powers p,
 .notes p {
   font-size: 1rem;
-  line-height: 1.42;
+  line-height: 1.25;
 }
 .abilities {
   display: grid;
@@ -872,7 +872,7 @@ button.pill:hover {
   text-transform: uppercase;
 }
 .notes p + p {
-  margin-top: 7px;
+  margin-top: 17px;
 }
 
 /* The family: circles on one gold line. */
@@ -1490,7 +1490,8 @@ a.mini-step { min-width: 44px; }
   .stats { margin-top: 13px; padding-block: 10px 12px; }
   .stats-total { font-size: calc(2.3rem * var(--fs)); }
   .powers { gap: 9px; padding-top: 11px; }
-  .powers p, .notes p { font-size: 0.97rem; line-height: 1.36; }
+  .powers p { font-size: 0.97rem; line-height: 1.36; }
+  .notes p { font-size: 0.97rem; }
   .stat-track { height: 11px; }
 }
 
