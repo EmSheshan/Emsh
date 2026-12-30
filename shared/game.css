@@ -1173,7 +1173,7 @@ html[data-arriving] *::after {
 .spirit--r img:last-child { animation-delay: -3.2s; }
 @keyframes gleam {
   0%, 100% { opacity: 0; }
-  50% { opacity: var(--gleam, 0.6); }
+  50% { opacity: var(--gleam, 1); }
 }
 
 .dex {
@@ -1587,7 +1587,7 @@ a.mini-step { min-width: 44px; }
   .scene { background-position: var(--look-small, 50% 50%); }
   .banner h1 { top: 3%; font-size: calc(17.4vw * var(--banner-fs, 1)); }
   /* Smaller, each coming in from its own edge, with the landscape open between them. */
-  .spirit { height: 80%; top: 23%; --spirit: 0.85; --gleam: 0.75; }
+  .spirit { height: 80%; top: 23%; --spirit: 0.85; }
   .spirit--l { left: -15%; }
   .spirit--r { left: auto; right: -15%; }
   .finder { flex-wrap: wrap; padding-block: 12px; }
