@@ -4,7 +4,7 @@ import { loadDex, groupFamilies } from "./pokeData.js";
 import { region, loadRegion, SHARED } from "./region.js";
 import { fillTile } from "./tile.js";
 import { goHome } from "./leave.js";
-import "./swirl.js";
+import "./bloom.js";
 
 // Region name (from data/region.js) drives the page title and heading.
 document.title = `${region.name} Pokédex`;
