@@ -323,12 +323,12 @@ button.pill:hover {
   background: var(--pop);
   color: var(--pop-ink);
 }
-/* A Pokémon's circle: its two type colours, split. */
+/* A Pokémon's circle: its two type colours, melting together. */
 .disc {
   position: absolute;
   inset: 13%;
   border-radius: 50%;
-  background: linear-gradient(115deg, var(--c) 50%, var(--c2, var(--c)) 50.2%);
+  background: radial-gradient(circle at 26% 22%, color-mix(in oklab, var(--c), white 34%), transparent 58%), linear-gradient(115deg in oklab, var(--c) 28%, var(--c2, var(--c)) 72%);
   box-shadow: var(--float);
 }
 
@@ -636,7 +636,7 @@ body:has(#cardContent:empty) .footer {
 }
 .size {
   display: grid;
-  grid-template-columns: 7rem 7rem;
+  grid-template-columns: 7rem 8.1rem;
   margin: 0;
   line-height: 1;
 }
@@ -941,10 +941,10 @@ body:has(#cardContent:empty) .footer {
 .fam-node .disc {
   inset: 9%;
   /* paler, but solid, so the line passing behind doesn't show through */
-  background: linear-gradient(115deg, color-mix(in srgb, var(--c) 75%, var(--bg)) 50%, color-mix(in srgb, var(--c2, var(--c)) 75%, var(--bg)) 50.2%);
+  background: linear-gradient(115deg in oklab, color-mix(in srgb, var(--c) 75%, var(--bg)) 28%, color-mix(in srgb, var(--c2, var(--c)) 75%, var(--bg)) 72%);
 }
 .fam-node.is-current .disc {
-  background: linear-gradient(115deg, var(--c) 50%, var(--c2, var(--c)) 50.2%);
+  background: radial-gradient(circle at 26% 22%, color-mix(in oklab, var(--c), white 34%), transparent 58%), linear-gradient(115deg in oklab, var(--c) 28%, var(--c2, var(--c)) 72%);
   box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--pop);
 }
 a.fam-node:is(:hover, :focus-visible) .fam-name,
@@ -1587,7 +1587,7 @@ a.mini-step { min-width: 44px; }
   .pill--shiny { right: 12px; bottom: 14px; }
   .who { padding-top: 16px; }
   .who h1 { font-size: 15.5vw; }
-  .size { grid-template-columns: 6.4rem 6.4rem; font-size: 0.9375rem; }
+  .size { grid-template-columns: 6.2rem 7.5rem; font-size: 0.9375rem; }
   .form-tabs { left: 12px; bottom: 14px; transform: none; padding: 3px; gap: 0; --s: 3px; }
   .tab-mark { top: 3px; bottom: 3px; }
   .form-tabs button { min-height: 38px; padding: 0 10px; }

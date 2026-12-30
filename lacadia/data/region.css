@@ -89,7 +89,7 @@ html[data-region="lacadia"] body,
 /* Faculty Glyphic hangs lower than Syne. */
 [data-region="lacadia"] .who h1 {
   line-height: 1.24;
-  margin-bottom: 0.06em;
+  margin-bottom: 0.22em;
 }
 [data-region="lacadia"] .scene {
   background-image: url(../../environments/painted/banner-lake.webp);
