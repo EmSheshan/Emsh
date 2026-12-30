@@ -70,7 +70,7 @@ export const GILD={
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.uniform1i(un.C,0);gl.uniform1i(un.N,1);
     aniso=gl.getExtension('EXT_texture_filter_anisotropic');
     // if the graphics card gives up, the plain pictures take over
-    cv.addEventListener('webglcontextlost',()=>{ok=false;gl=null;tex={};document.documentElement.classList.remove('lit');document.querySelectorAll('.lit-face').forEach(e=>e.classList.remove('lit-face'))});
+    const mine=cv;cv.addEventListener('webglcontextlost',()=>{if(cv!=mine)return;ok=false;gl=null;tex={};document.documentElement.classList.remove('lit');document.querySelectorAll('.lit-face').forEach(e=>e.classList.remove('lit-face'))});
     for(const k of faces)await this.need(k);ok=!!gl;
   },
   /* Loads one face's pictures, once. The insides wait until their book is about to open. */
@@ -79,7 +79,7 @@ export const GILD={
       t.push(mk(pic,i));if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,8)}tex[k]=t})().catch(()=>{});
   },
   /* Gives all of it back, once the page has turned into a dex. */
-  stop(){if(!gl)return;const g=gl;ok=false;gl=null;tex={};g.getExtension('WEBGL_lose_context')?.loseContext();cv.width=cv.height=1},
+  stop(){if(!gl){cv=null;asked={};return}const g=gl;ok=false;gl=null;tex={};asked={};g.getExtension('WEBGL_lose_context')?.loseContext();cv.width=cv.height=1;cv=null},
   /* el: a 2D canvas on the face; m: DOMMatrix of the face; at: its centre and L: the light, both in book heights.
      pad: clear pixels left around the face; round: its corner radii, left and right, negative for a side that joins another face; soft: canvas pixels to a screen pixel; high: its height in book heights */
   face(el,key,m,at,L,pad,round,high=1,soft=1){

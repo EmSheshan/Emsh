@@ -19,7 +19,7 @@ document.addEventListener("click", (e) => {
 // moment you arrive.
 let warmed = false;
 const warm = () => {
-  if (warmed || navigator.connection?.saveData) return;
+  if (warmed || window.emshHome || navigator.connection?.saveData) return;
   warmed = true;
   const here = document.documentElement.dataset.region;
   const lit = ["andela-cover", "andela-spine", "lacadia-cover", "lacadia-clasp",
@@ -44,41 +44,46 @@ const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(warm, 
 if (document.readyState === "complete") idle();
 else addEventListener("load", idle, { once: true });
 
-// Going home closes this region's book (hub.js).
-document.querySelector(".bar .logo")?.addEventListener("click", (e) => {
-  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-  e.preventDefault();
-  warm();
-  goHome(e.currentTarget.href);
-});
+async function start() {
+  // Going home closes this region's book (hub.js).
+  document.querySelector(".bar .logo")?.addEventListener("click", (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    if (!window.emshHome) warm();
+    goHome(e.currentTarget.href);
+  });
 
-const air = document.querySelector(".banner-air");
-if (air) setParticles(air, air.dataset.habitat);
+  const air = document.querySelector(".banner-air");
+  if (air) setParticles(air, air.dataset.habitat);
 
-const { pokedex, megadex } = await loadDex();
+  const { pokedex, megadex } = await loadDex();
 
-// Regions with no Megas/Xenos drop that whole section, heading included.
-if (!Object.keys(megadex).length) document.querySelector(".mega-title")?.remove();
+  // Regions with no Megas/Xenos drop that whole section, heading included.
+  if (!Object.keys(megadex).length) document.querySelector(".mega-title")?.remove();
 
-// ---------------------------------------------------------------- A–Z index
+  // ---------------------------------------------------------------- A–Z index
 
-const entries = [...Object.values(pokedex).filter((p) => !p.isForme), ...Object.values(megadex)]
-  .map((p) => ({ id: p.speciesId ?? p.id, name: displayName(p), num: p.num }))
-  .sort((a, b) => a.name.localeCompare(b.name));
+  const entries = [...Object.values(pokedex).filter((p) => !p.isForme), ...Object.values(megadex)]
+    .map((p) => ({ id: p.speciesId ?? p.id, name: displayName(p), num: p.num }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 
-const az = document.getElementById("azIndex");
-let letter = "";
-for (const e of entries) {
-  const first = e.name[0].toUpperCase();
-  if (first !== letter) {
-    letter = first;
-    const h = document.createElement("p");
-    h.className = "az-letter";
-    h.textContent = letter;
-    az.append(h);
+  const az = document.getElementById("azIndex");
+  let letter = "";
+  for (const e of entries) {
+    const first = e.name[0].toUpperCase();
+    if (first !== letter) {
+      letter = first;
+      const h = document.createElement("p");
+      h.className = "az-letter";
+      h.textContent = letter;
+      az.append(h);
+    }
+    const a = document.createElement("a");
+    a.href = `cardPage.html?pokemon=${e.id}`;
+    a.innerHTML = `${e.name}${e.num != null ? `<span class="az-num">${pad(e.num)}</span>` : ""}`;
+    az.append(a);
   }
-  const a = document.createElement("a");
-  a.href = `cardPage.html?pokemon=${e.id}`;
-  a.innerHTML = `${e.name}${e.num != null ? `<span class="az-num">${pad(e.num)}</span>` : ""}`;
-  az.append(a);
 }
+await start();
+/** The home page has turned into a dex once more (hub.js). */
+export const again = start;

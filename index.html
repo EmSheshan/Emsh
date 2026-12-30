@@ -18,10 +18,10 @@
     <link rel="stylesheet" href="andela/data/region.css" />
     <link rel="stylesheet" href="hub.css" />
     <!-- This entry was turned into a dex in place (go() in hub.js), and is being loaded again. -->
-    <script>{ const u = new URL(location.href); if (u.searchParams.has("closing")) { u.searchParams.delete("closing"); history.replaceState(null, "", u); } }</script>
+    <script>{ const u = new URL(location.href); if (u.searchParams.has("closing")) { window.emshClosing = u.searchParams.get("closing"); u.searchParams.delete("closing"); history.replaceState(null, "", u); } }</script>
     <script>{ const r = history.state?.emsh; if (r == "lacadia" || r == "andela") location.replace(r + "/index.html"); }</script>
     <!-- Coming from a dex: hold still until its book is ready to close (hub.js). -->
-    <script>try { const r = sessionStorage.getItem("emsh:closing"); if (r && !matchMedia("(prefers-reduced-motion: reduce)").matches) { document.documentElement.dataset.closing = r; } } catch {}</script>
+    <script>try { let r = window.emshClosing; try { r ||= sessionStorage.getItem("emsh:closing"); } catch {} if (r && !matchMedia("(prefers-reduced-motion: reduce)").matches) { document.documentElement.dataset.closing = r; } } catch {}</script>
     <script src="hub.js" type="module"></script>
     <!-- The dex pages' parts, fetched ahead so opening one is seamless. -->
     <link rel="modulepreload" href="shared/index.js" />

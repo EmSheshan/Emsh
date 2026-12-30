@@ -1,7 +1,7 @@
 // index.js — loads and displays Pokémon data on the main page
 
 import { loadDex, groupFamilies } from "./pokeData.js";
-import { region, SHARED } from "./region.js";
+import { region, loadRegion, SHARED } from "./region.js";
 import { fillTile } from "./tile.js";
 import { goHome } from "./leave.js";
 
@@ -48,12 +48,14 @@ function restoreScrollIfReturning() {
 // The home page turns into this one without loading it (hub.js), so Back to it
 // arrives here as a popstate: load it, and let its book close.
 addEventListener("popstate", (e) => {
-  if (e.state?.emsh !== "home") return;
+  if (e.state?.emsh !== "home" || !document.getElementById("pokedex")) return;
   // Not reload(): the address has to differ for the home page's own scripts to run afresh.
   const home = new URL(location.href);
   home.searchParams.set("closing", "");
   goHome(home, true);
 });
+
+let scrolling = new AbortController();
 
 const TYPE_ICON_PATH = `${SHARED}typeIcons/`;
 
@@ -122,6 +124,8 @@ async function loadPokemonData() {
       const phone = matchMedia("(max-width: 640px)");
       let lastY = window.scrollY;
       let hide;
+      scrolling.abort();
+      scrolling = new AbortController();
       window.addEventListener("scroll", () => {
         const y = window.scrollY;
         const up = y < lastY;
@@ -129,7 +133,7 @@ async function loadPokemonData() {
         backToTopBtn.classList.toggle("visible", y > 400 && (up || !phone.matches));
         clearTimeout(hide);
         if (phone.matches) hide = setTimeout(() => backToTopBtn.classList.remove("visible"), 1800);
-      }, { passive: true });
+      }, { passive: true, signal: scrolling.signal });
       backToTopBtn.addEventListener("click", () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
@@ -451,7 +455,13 @@ if ("serviceWorker" in navigator) {
 }
 
 // Load Pokémon data on page load
-loadPokemonData().catch((err) => {
+const start = () => loadPokemonData().catch((err) => {
   console.error("Failed to load Pokédex data:", err);
   delete document.documentElement.dataset.arriving;
 });
+start();
+/** The home page has turned into a dex once more (hub.js): fill in the new page. */
+export async function again() {
+  await loadRegion();
+  start();
+}
