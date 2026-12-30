@@ -100,6 +100,11 @@ html[data-region="andela"] body,
   clip-path: polygon(0px calc(var(--s) * 3), calc(var(--s) * 1) calc(var(--s) * 3), calc(var(--s) * 1) calc(var(--s) * 2), calc(var(--s) * 2) calc(var(--s) * 2), calc(var(--s) * 2) calc(var(--s) * 1), calc(var(--s) * 3) calc(var(--s) * 1), calc(var(--s) * 3) 0px, calc(100% - var(--s) * 3) 0px, calc(100% - var(--s) * 3) calc(var(--s) * 1), calc(100% - var(--s) * 2) calc(var(--s) * 1), calc(100% - var(--s) * 2) calc(var(--s) * 2), calc(100% - var(--s) * 1) calc(var(--s) * 2), calc(100% - var(--s) * 1) calc(var(--s) * 3), 100% calc(var(--s) * 3), 100% calc(100% - var(--s) * 3), calc(100% - var(--s) * 1) calc(100% - var(--s) * 3), calc(100% - var(--s) * 1) calc(100% - var(--s) * 2), calc(100% - var(--s) * 2) calc(100% - var(--s) * 2), calc(100% - var(--s) * 2) calc(100% - var(--s) * 1), calc(100% - var(--s) * 3) calc(100% - var(--s) * 1), calc(100% - var(--s) * 3) 100%, calc(var(--s) * 3) 100%, calc(var(--s) * 3) calc(100% - var(--s) * 1), calc(var(--s) * 2) calc(100% - var(--s) * 1), calc(var(--s) * 2) calc(100% - var(--s) * 2), calc(var(--s) * 1) calc(100% - var(--s) * 2), calc(var(--s) * 1) calc(100% - var(--s) * 3), 0px calc(100% - var(--s) * 3));
 }
 
+/* Pills are small: two steps at each corner instead of three. */
+[data-region="andela"] .pill.cut {
+  clip-path: polygon(0px calc(var(--s) * 2), var(--s) calc(var(--s) * 2), var(--s) var(--s), calc(var(--s) * 2) var(--s), calc(var(--s) * 2) 0px, calc(100% - var(--s) * 2) 0px, calc(100% - var(--s) * 2) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) calc(var(--s) * 2), 100% calc(var(--s) * 2), 100% calc(100% - var(--s) * 2), calc(100% - var(--s)) calc(100% - var(--s) * 2), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--s) * 2) calc(100% - var(--s)), calc(100% - var(--s) * 2) 100%, calc(var(--s) * 2) 100%, calc(var(--s) * 2) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--s) * 2), 0px calc(100% - var(--s) * 2));
+}
+
 /* The banner: the name in deep green against a pale sky. */
 [data-region="andela"] .banner {
   --dusk: #62aabd;

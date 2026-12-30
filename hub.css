@@ -218,7 +218,7 @@ html[data-closing]::view-transition-new(root) {
   pointer-events: none;
 }
 /* Clear space outside a plain piece lets its edge blend too. */
-.book > :is(.bk, .ly, .in, .plate, .rim) {
+.book > :is(.bk, .ly, .slab, .sheet, .leaf, .in, .plate, .rim) {
   outline: 2px solid transparent;
 }
 .lit .book > :is(.cv, .sp, .top) {
@@ -271,19 +271,44 @@ html[data-closing]::view-transition-new(root) {
   border-radius: 2px 7px 7px 2px;
 }
 .in {
-  box-sizing: border-box;
-  background: var(--end);
-  border: calc(var(--bh)*.012) solid var(--deep);
   border-radius: 7px 2px 2px 7px;
+  background-image: url(shared/book/andela-in-color.webp);
 }
-.in::before {
+/* The edge of a cover board. */
+.slab {
+  background: #142c1f;
+  border-radius: 2px 7px 7px 2px;
+}
+/* The pages under the first one, and the shade where it bends into the spine. */
+.book > .sheet {
+  width: 97.4%;
+  height: 97.4%;
+  background: linear-gradient(90deg, #cfc4a6, #efe8d3 60%, #f7f1df 98.6%, #b9ab88);
+  box-shadow: inset 0 -1px 0 #b9ab88;
+}
+.glass {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(48, 30, 8, .5), rgba(48, 30, 8, .2) 2.6%, rgba(48, 30, 8, .07) 7%, transparent 11%, transparent 90%, rgba(48, 30, 8, .1));
+}
+/* The first leaf: patterned like the inside of the cover on one side, printed on the
+   other. It darkens as it stands on edge (--bend, hub.js). */
+.book > .leaf {
+  width: 97.4%;
+  height: 97.4%;
+}
+.leaf::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--em);
-  opacity: .42;
-  -webkit-mask: var(--sign) 0 0/calc(var(--bh)*.085);
-  mask: var(--sign) 0 0/calc(var(--bh)*.085);
+  background: #2a1a06;
+  opacity: calc(var(--bend, 0) * .42);
+}
+.leaf.front {
+  background: linear-gradient(90deg, rgba(8, 14, 50, .6), rgba(8, 14, 50, .12) 6%, transparent 13%), url(shared/book/andela-in-color.webp) 40% 50% / 128% 114%;
+}
+.leaf.back {
+  background-image: url(shared/book/andela-print.webp);
 }
 .lab {
   font: 500 17px/1.3 "DM Sans",sans-serif;
@@ -331,11 +356,10 @@ html[data-closing]::view-transition-new(root) {
   background: #b32721;
 }
 .pick[data-region=lacadia] .pg {
-  width: 180%;
-  height: 183.2%;
+  width: 172%;
+  height: 168%;
   border-radius: calc(var(--bh)*.04);
   outline: calc(var(--bh)*.03) solid #0a161b;
-  box-shadow: 0 0 0 calc(var(--bh)*.044) #e9c06a;
 }
 /* Its screen is off until it opens: dark glass, then a bright line that spreads
    into the picture (hub.js). */
@@ -343,8 +367,7 @@ html[data-closing]::view-transition-new(root) {
   background: radial-gradient(120% 90% at 30% 12%, #17475a, #08212c 60%);
 }
 .crt,
-.flash,
-.glass {
+.flash {
   position: absolute;
   inset: 0;
 }
@@ -357,23 +380,32 @@ html[data-closing]::view-transition-new(root) {
   background: #e9fffb;
 }
 /* The pane over it: fine scan lines, darker corners and the room's light across it. */
-.glass {
+.pick[data-region=lacadia] .glass {
   border-radius: calc(var(--bh)*.04);
   background:
     linear-gradient(112deg, rgba(225, 250, 255, .3) 0 17%, rgba(225, 250, 255, .1) 30%, transparent 30.2% 36%, rgba(225, 250, 255, .13) 36.2% 41%, transparent 41.2%),
     repeating-linear-gradient(rgba(4, 24, 32, .13) 0 2px, transparent 2px 5px);
   box-shadow: inset 0 0 calc(var(--bh)*.1) rgba(3, 20, 28, .55), inset 0 0 0 calc(var(--bh)*.004) rgba(170, 230, 240, .4);
 }
-.pick[data-region=lacadia] :is(.cv, .in) {
+.pick[data-region=lacadia] :is(.cv, .in, .slab) {
   border-radius: calc(var(--bh)*.045);
 }
 .pick[data-region=lacadia] .in {
-  border: 0;
-  background: url(shared/book/panel.svg) center/100% 100%;
+  background-image: url(shared/book/lacadia-in-color.webp);
 }
-.pick[data-region=lacadia] .in::before {
-  display: none;
+.pick[data-region=lacadia] .slab {
+  background: #8f1c1a;
 }
+/* The frame round its screen and the controls on its lid, each a stack of slices. */
+.wall, .bed { border-radius: calc(var(--bh)*.045); }
+.wall { background-image: url(shared/book/lacadia-bed-side.webp); }
+.bed { background-image: url(shared/book/lacadia-bed-color.webp); }
+.stem { background-image: url(shared/book/lacadia-nubs-side.webp); }
+.nubs { background-image: url(shared/book/lacadia-nubs-color.webp); }
+.book > .lit-face {
+  background: none !important;
+}
+
 /* Its latch: a thick piece that slides in a track in the lid, with a side that folds
    down over the edge to hold the body. */
 .book > :is(.rim, .top) {

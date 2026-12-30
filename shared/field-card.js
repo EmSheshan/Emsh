@@ -65,7 +65,7 @@ const typeChip = (t) => `<span class="type cut" style="--c: ${typeVar(t)}"><img 
 /** What lies over the habitat: previous and next in its top corners, shiny, and its forms under the Pokémon. */
 function bandHTML(mon, list, formIndex) {
   const formTabs = list.length > 1
-    ? `<div class="form-tabs" role="tablist" aria-label="Forms"><span class="plate cut" aria-hidden="true"></span>${list.map((f, k) =>
+    ? `<div class="form-tabs" role="tablist" aria-label="Forms"><span class="plate cut" aria-hidden="true"></span><i class="tab-mark" aria-hidden="true"></i>${list.map((f, k) =>
         `<button role="tab" aria-selected="${k === formIndex}" data-form="${k}">${esc(f.forme || f.name.split("-")[1] || "Base")}</button>`).join("")}</div>`
     : "";
   const i = order.indexOf(mon.speciesId);
@@ -152,7 +152,7 @@ function statsHTML(mon) {
   const bst = rows.reduce((t, [k]) => t + (mon.baseStats[k] ?? 0), 0);
   return `
     <section class="stats panel"><span class="stats-bg cut" aria-hidden="true"></span>
-      <div class="stats-head"><h2>Base stats</h2><p class="stats-total" aria-label="Total ${bst}">${bst}</p></div>
+      <div class="stats-head"><h2>Stats</h2><p class="stats-total" aria-label="Total ${bst}">${bst}</p></div>
       ${rows.map(([k, label]) => {
         const v = mon.baseStats[k] ?? 0, wide = Math.min(100, (v / 180) * 100);
         return `<div class="stat"><span>${label}</span><span class="stat-track"><span class="stat-fill" style="--v: ${wide}%; background: var(--${k})"></span></span><b>${v}</b></div>`;
@@ -190,7 +190,7 @@ function familyHTML(p, current, viewing) {
   if (!kids.length) return `<div class="fam-branch">${nodeHTML(p, current, viewing)}</div>`;
   return `<div class="fam-branch">${nodeHTML(p, current, viewing)}
     <div class="fam-kids">${kids.map((k) => `
-      <div class="fam-step"><span class="fam-arrow">${methodFor(k, viewing) ? `<span class="fam-method cut">${esc(methodFor(k, viewing)).replace(/ (?=\d)/g, "\u00a0")}</span>` : ""}</span>${familyHTML(k, current, viewing)}</div>`).join("")}
+      <div class="fam-step"><span class="fam-arrow${(methodFor(k, viewing) ?? "").length > 20 ? " is-long" : ""}">${methodFor(k, viewing) ? `<span class="fam-method cut">${esc(methodFor(k, viewing)).replace(/ (?=\d)/g, "\u00a0")}</span>` : ""}</span>${familyHTML(k, current, viewing)}</div>`).join("")}
     </div></div>`;
 }
 
@@ -247,11 +247,28 @@ function sync(a, b) {
     if (!now) return a.append(next);
     if (now.nodeName !== next.nodeName || (now.nodeName === "IMG" && now.getAttribute("src") !== next.getAttribute("src"))) return now.replaceWith(next);
     if (now.nodeType !== 1) { if (now.data !== next.data) now.data = next.data; return; }
-    for (const { name } of [...now.attributes]) if (!next.hasAttribute(name)) now.removeAttribute(name);
+    // The form pill keeps its place, so it slides on from where it is (markTab()).
+    for (const { name } of [...now.attributes]) if (!next.hasAttribute(name) && !now.classList.contains("tab-mark")) now.removeAttribute(name);
     for (const { name, value } of next.attributes) if (now.getAttribute(name) !== value) now.setAttribute(name, value);
     sync(now, next);
   });
 }
+
+/** Lays the pill under the chosen form. Within one Pokémon it slides there; a different
+    Pokémon starts with it already in place. */
+let tabsOf = null;
+function markTab(sid) {
+  const tabs = band.querySelector(".form-tabs"), on = tabs?.querySelector('[aria-selected="true"]');
+  if (on) {
+    const mark = tabs.querySelector(".tab-mark");
+    mark.classList.toggle("is-still", tabsOf !== sid);
+    mark.style.width = `${on.offsetWidth}px`;
+    mark.style.transform = `translateX(${on.offsetLeft}px)`;
+  }
+  tabsOf = on ? sid : null;
+}
+new ResizeObserver(() => { const sid = tabsOf; tabsOf = null; markTab(sid); }).observe(document.documentElement);
+document.fonts.ready.then(() => { const sid = tabsOf; tabsOf = null; markTab(sid); });
 
 // Shiny stays on (or off) across Pokémon and visits.
 const SHINY_KEY = "emsh:shiny";
@@ -403,6 +420,7 @@ async function render(sid, formIndex = 0, { scroll = false } = {}) {
   document.documentElement.style.setProperty("--t1", `var(--type-${(mon.types[0] ?? "Normal").toLowerCase()})`);
 
   patch(band.querySelector(".band-chrome"), bandHTML(mon, list, formIndex));
+  markTab(mon.speciesId);
   stickyNav(mon);
   patch(content, whoHTML(mon) + statsHTML(mon) + powersHTML(mon) + notesHTML(mon) + evoHTML(mon));
   fitName(content.querySelector("h1"));

@@ -23,7 +23,7 @@ async function firstPage(key) {
   const dex = buildDex(parseCSV(csv), { start });
   const list = Object.values(dex).filter((p) => !p.isForme);
   const grid = page.getElementById("pokedex");
-  for (const family of groupFamilies(list, dex).slice(0, 10)) {
+  for (const family of groupFamilies(list, dex).slice(0, 14)) {
     const run = document.createElement("div");
     run.className = "family-run";
     for (const p of family) {
@@ -58,15 +58,29 @@ function solid(k,held){
   const lid=body.multiply(M(0,0,T/2+1)).multiply(mat(drive(k,'lid'))),slide=drive(k,'latch');
   // the latch rides on the lid: a thick piece in its track that folds over the lid's edge
   const latch=slide&&lid.multiply(M(W*LATCH.x,H*LATCH.y,0)).multiply(mat(slide));
-  const put=(sel,m)=>{const el=typeof sel=='string'?k.querySelector(sel):sel;if(!el)return;
-    const seen=m.m31*(W/2-m.m41)+m.m32*(H/2-m.m42)+m.m33*(2400-m.m43)>0;el.style.transform=m.toString();el.style.visibility=seen?'visible':'hidden';el._m=m};
+  const put=(sel,m,both)=>{const el=typeof sel=='string'?k.querySelector(sel):sel;if(!el)return;
+    const seen=m.m31*(W/2-m.m41)+m.m32*(H/2-m.m42)+m.m33*(2400-m.m43)>0;el.style.transform=m.toString();el.style.visibility=seen||both?'visible':'hidden';el._m=m};
   const at=(x,y,z)=>body.multiply(M(x,y,z));
   put('.bk',at(0,0,-T/2));k.querySelectorAll('.ly').forEach((el,i)=>put(el,at(0,0,T*(i/11-.5)-(i==11?1:0))));
   put('.sp',at(0,0,-T/2).rotate(0,-90,0));put('.eg.r',at(W*.982,H*.013,T/2-3).rotate(0,90,0));
   put('.eg.t',at(W*.008,H*.013,-T/2+3).rotateAxisAngle(1,0,0,90));put('.eg.b',at(W*.008,H*.987,T/2-3).rotateAxisAngle(1,0,0,-90));
-  put('.pg',(latch?at(W*.05,H*.042,T/2):at(W*.008,H*.013,T/2-1)).scale(.5));
-  if(Math.abs(lid.m13-body.m13)+Math.abs(lid.m11-body.m11)<.004)k.querySelector('.pg').style.visibility='hidden';   // the lid is shut
-  put('.in',lid.multiply(M(W,0,0)).rotate(0,180,0));put('.cv',lid);
+  put('.pg',(latch?at(W*.07,H*.055,T/2):at(W*.008,H*.013,T/2-1)).scale(.5));
+  // The lid is a board with some thickness: its outside, slices of its edge, and its inside.
+  const turn=mat(drive(k,'lid')),open=Math.atan2(-turn.m13,turn.m11)*180/Math.PI,shut=Math.abs(open)<.12,thick=H*(latch?.022:.011),all=s=>[...k.querySelectorAll(s)];
+  const inside=lid.multiply(M(W,0,-thick)).rotate(0,180,0),away=Math.abs(open)>90;
+  all('.slab').forEach((el,i,a)=>put(el,away?lid.multiply(M(W,0,-thick*(i+.5)/a.length)).rotate(0,180,0):lid.multiply(M(0,0,-thick*(1-(i+.5)/a.length))),true));
+  put('.in',inside);put('.cv',lid);
+  if(latch){
+    // the frame stands up round the screen, and the controls stand up off the lid
+    const rise=H*.013,tall=H*.021;all('.wall').forEach((el,i)=>put(el,at(0,0,T/2+rise*i/4)));put('.bed',at(0,0,T/2+rise));
+    all('.stem').forEach((el,i)=>put(el,inside.multiply(M(0,0,tall*i/6))));put('.nubs',inside.multiply(M(0,0,tall)));
+  }else{
+    // more pages show under the first as the book is laid open, and its first leaf follows the cover over
+    const lie=Math.min(1,Math.abs(open)/170)**2;all('.sheet').forEach((el,i)=>put(el,at(W*(.008+(4-i)*.0032*lie),H*(.013+(4-i)*.0009*lie),T/2-1.4+i*.3)));
+    const leaf=at(W*.008,H*.013,T/2+.5).multiply(mat(drive(k,'leaf'))),w=W*.974;put('.leaf.front',leaf);put('.leaf.back',leaf.multiply(M(w,0,0)).rotate(0,180,0));
+    k.querySelector('.book').style.setProperty('--bend',Math.abs(leaf.m13).toFixed(3));
+  }
+  if(shut)for(const el of all('.pg,.wall,.bed,.sheet,.leaf,.slab,.stem'))el.style.visibility='hidden';
   if(latch){put('.plate',latch.multiply(M(H*LATCH.w,0,t)).rotate(0,90,0));
     k.querySelectorAll('.rim').forEach((el,i)=>put(el,latch.multiply(M(0,0,t*(.25+i*.27)))));put('.top',latch.multiply(M(0,0,t)))}
   book.classList.add('solid');k._body=body;
@@ -142,7 +156,7 @@ let running=false;
 const SLIDE=a=>`translate3d(0,${a*6.4}%,0)`;
 function turn(r,from){
   // The Pokédex's screen switches on once its lid is open, so its page grows later.
-  const screen=r=='lacadia',Z=screen?1900:1300,TOTAL=Z+750;
+  const screen=r=='lacadia',Z=screen?1900:1520,TOTAL=Z+750;
   running=true;const k=document.querySelector(`.pick[data-r="${r}"]`),q=s=>k.querySelector(s),book=drive(k,'book'),cv=drive(k,'lid'),pg=q('.pg'),S=q('.slot').getBoundingClientRect(),W=innerWidth,H=innerHeight,small=W<700;
   const rest=from?`translate3d(0,0,0) rotateX(0deg) rotateY(${REST[r]}deg) scale3d(1,1,1)`:getComputedStyle(book).transform,shut=from?'rotateY(0deg)':getComputedStyle(cv).transform;
   const s=Math.min(H*.88/S.height,W*(small?.84:.45)/S.width),dx=W/2-S.left-S.width/2+(small?0:S.width*s/2),dy=H/2-S.top-S.height/2,end=`translate3d(${dx}px,${dy}px,0) rotateX(0deg) rotateY(0deg) scale3d(${s},${s},${s})`;
@@ -155,16 +169,17 @@ function turn(r,from){
     go(book,[{transform:rest},{transform:end}],0,1050,'cubic-bezier(.45,0,.15,1)'),
     go(cv,[{transform:shut},{transform:'rotateY(-179deg)'}],screen?300:430,screen?850:950,'cubic-bezier(.5,0,.25,1)'),
     go(tint,[{opacity:0},{opacity:1}],0,800),
+    // the glass over the screen, or the shade of the page's fold, clears as the picture leaves it
+    go(q('.glass'),[{opacity:1},{opacity:0}],Z-180,180),
     go(veil,[{opacity:0},{opacity:1}],from?Z-40:Z,from?100:60),
     go(veil,[{transform:`translate(${P.left}px,${P.top}px) scale(${z})`,clipPath:`inset(0 0 ${vh-ph}px 0)`},{transform:'none',clipPath:`inset(0 0 ${vh-H}px 0)`}],Z+60,690,'cubic-bezier(.6,0,.2,1)')];
+  if(!screen)list.push(go(drive(k,'leaf'),[{transform:from?'rotateY(0deg)':getComputedStyle(drive(k,'leaf')).transform},{transform:'rotateY(-177deg)'}],700,780,'cubic-bezier(.5,0,.3,1)'));
   if(screen)list.push(
     // the latch slides free before the lid moves; coming home it snaps back up last
     go(drive(k,'latch'),[{transform:from?SLIDE(0):getComputedStyle(drive(k,'latch')).transform},{transform:SLIDE(1)}],0,from?340:260,from?'cubic-bezier(.1,.7,.6,1)':'cubic-bezier(.4,0,.2,1)'),
     // a line, then the whole picture; and the white of it, which dips, blinks once more and clears
     go(q('.crt'),[{clipPath:'inset(49.6% 50% 49.6% 50%)'},{clipPath:'inset(49.6% 3% 49.6% 3%)',offset:.34},{clipPath:'inset(49.6% 0% 49.6% 0%)',offset:.48,easing:'cubic-bezier(.3,0,.1,1)'},{clipPath:'inset(0% 0% 0% 0%)'}],1010,330),
-    go(q('.flash'),[{opacity:1},{opacity:1,offset:.45},{opacity:.12,offset:.66},{opacity:.6,offset:.76},{opacity:0}],1010,600),
-    // its glass and scan lines clear as the picture leaves the screen
-    go(q('.glass'),[{opacity:1},{opacity:0}],Z-180,180));
+    go(q('.flash'),[{opacity:1},{opacity:1,offset:.45},{opacity:.12,offset:.66},{opacity:.6,offset:.76},{opacity:0}],1010,600));
   document.querySelectorAll('.pick').forEach(o=>o!=k&&list.push(go(o,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(6%)'}],0,450)));
   if(from&&from.y)list.push(go(inner,[{transform:'none'},{transform:`translateY(${-from.y}px)`}],Z+60,690,'cubic-bezier(.6,0,.2,1)'));
   if(from)list.forEach(a=>{a.pause();a.currentTime=TOTAL;a.playbackRate=-1;a.play()});
@@ -187,24 +202,24 @@ function light(now){
   if(was&&now-was<200&&(pace+=(now-was-pace)*.05)>21&&slow<2){slow++;pace=16;GILD.fine=false}
   was=now;const rest=!running&&!ptr.on&&(tick=!tick);
   const t=(now-t0)/1000,lx=ptr.lx=(ptr.lx||0)+((ptr.x-(ptr.lx||0))*.08),ly=ptr.ly=(ptr.ly||0)+((ptr.y-(ptr.ly||0))*.08);
-  ks.forEach((k,i)=>{const r=k.dataset.r,p=pose[r],book=drive(k,'book'),cv=drive(k,'lid'),latch=drive(k,'latch'),hot=ptr.on==r;
+  ks.forEach((k,i)=>{const r=k.dataset.r,p=pose[r],book=drive(k,'book'),cv=drive(k,'lid'),latch=drive(k,'latch'),leaf=drive(k,'leaf'),hot=ptr.on==r;
     if(!running){
       const b=k._b||(k._b=k.querySelector('.slot').getBoundingClientRect()),mx=hot?Math.max(-1,Math.min(1,(ptr.px-b.left-b.width/2)/(b.width*.62))):0,my=hot?Math.max(-1,Math.min(1,(ptr.py-b.top-b.height/2)/(b.height*.6))):0;
       const sway=calm?0:1,gy=hot?mx*34:REST[r]+gyro.y+(i?-1:1)*sway*Math.sin(t*.8)*7*Math.min(1,t),gx=hot?-my*13:gyro.x;
       p.y+=(gy-p.y)*.11;p.x+=(gx-p.x)*.11;const near=hot&&!drag;p.o+=((near?1:0)-p.o)*.1;
       if(latch)unclasp(p,near);else p.lid=p.o;
-      book.style.transform=`translate3d(0,${-2.2*p.o}%,0) rotateX(${p.x}deg) rotateY(${p.y}deg) scale3d(1,1,1)`;cv.style.transform=`rotateY(${-15*p.lid}deg)`;if(latch)latch.style.transform=SLIDE(p.slip);
+      book.style.transform=`translate3d(0,${-2.2*p.o}%,0) rotateX(${p.x}deg) rotateY(${p.y}deg) scale3d(1,1,1)`;cv.style.transform=`rotateY(${-15*p.lid}deg)`;if(latch)latch.style.transform=SLIDE(p.slip);if(leaf)leaf.style.transform=`rotateY(${-5*p.lid}deg)`;
     }
     solid(k);ribbon(k,now);if(rest)return;const d=Math.min(devicePixelRatio||1,2),q=slow?d:2;
     k.style.setProperty('--gl',(50+p.y*1.5+p.x*2+lx*20)+'%');
     if(!GILD.ok)return;const H=k.querySelector('.slot').offsetHeight,W=k.querySelector('.slot').offsetWidth,zoom=running&&k.classList.contains('act')?1.4:1;
-    k.querySelectorAll('canvas').forEach(c=>{const key=c.dataset.k,face=c.parentNode,f=face._m;if(!f||face.style.visibility!='visible')return;
+    k.querySelectorAll('canvas').forEach(c=>{const key=c.dataset.k,face=c.parentNode,f=face._m;if(!f||face.style.visibility!='visible'||!GILD.has(r+'-'+key))return;face.classList.add('lit-face');
       // PAD: the canvas is that much larger than its face all round (hub.css), so the outline can be soft
       const cw=Math.round((face.offsetWidth+2*PAD)*q*zoom),ch=Math.round((face.offsetHeight+2*PAD)*q*zoom);if(c.width!=cw||c.height!=ch){c.width=cw;c.height=ch}
-      GILD.face(c,r+'-'+key,f,key=='cover'?[0,0,0]:key=='clasp'?[W/H/2-.03,.093,0]:[-W/H/2,0,0],[lx,ly],PAD*q*zoom,key=='clasp'?[.028,-1]:key=='spine'?[0,-1]:r=='lacadia'?[.045,.045]:[-1,.013],face.offsetHeight/H,q*zoom/Math.min(devicePixelRatio||1,2))})});
+      GILD.face(c,r+'-'+key,f,key=='cover'?[0,0,0]:key=='clasp'?[W/H/2-.03,.093,0]:[-W/H/2,0,0],[lx,ly],PAD*q*zoom,key=='clasp'?[.028,-1]:key=='spine'?[0,-1]:r=='lacadia'?[.045,.045]:key=='in'?[.013,-1]:[-1,.013],face.offsetHeight/H,q*zoom/Math.min(devicePixelRatio||1,2))})});
   if(GILD.ok)document.documentElement.classList.add('lit');
 }
-GILD.start('shared/book/',['andela-cover','andela-spine','lacadia-cover','lacadia-clasp']);if(calm){setTimeout(()=>{requestAnimationFrame(light)},0)}else requestAnimationFrame(light);
+GILD.start('shared/book/',['andela-cover','andela-spine','lacadia-cover','lacadia-clasp'],['lacadia-in','lacadia-nubs','lacadia-bed','andela-in']);if(calm){setTimeout(()=>{requestAnimationFrame(light)},0)}else requestAnimationFrame(light);
 addEventListener('pointermove',e=>{ptr.x=e.clientX/innerWidth*2-1;ptr.y=e.clientY/innerHeight*2-1;ptr.px=e.clientX;ptr.py=e.clientY;const k=e.target.closest&&e.target.closest('.pick');if(e.pointerType=='mouse')ptr.on=k?k.dataset.r:null;else if(drag){if(Math.abs(e.clientX-drag.x)>8)drag.moved=true;ptr.on=drag.r}},{passive:true});
 addEventListener('pointerdown',e=>{const k=e.target.closest('.pick');if(k&&e.pointerType!='mouse')drag={r:k.dataset.r,x:e.clientX}});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerType!='mouse'){const d=drag;ptr.on=null;ptr.x=ptr.y=0;setTimeout(()=>{if(drag==d)drag=null},60)}});

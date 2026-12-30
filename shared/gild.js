@@ -52,7 +52,7 @@ void main(){
   // the face's own rounded outline, softened over one screen pixel (E), with clear space around it;
   // a side whose radius is negative meets another face, so it isn't softened
   vec2 e=(f-.5)*S;float q=e.x<0.?R.x:R.y,join=step(q,-.0001);q=max(q,0.);vec2 h=abs(e)-S*.5+q;h.x-=join*E;
-  float d=length(max(h,0.))+min(max(h.x,h.y),0.)-q,o1=clamp(.5-d/E,0.,1.);
+  float d=length(max(h,0.))+min(max(h.x,h.y),0.)-q,o1=clamp(.5-d/E,0.,1.)*texture(C,f).a;
   o=vec4(pow(c*.5,vec3(1./2.2))*o1,o1);
 }`;
 let gl,cv,un={},tex={},ok=false;
@@ -61,14 +61,18 @@ const mk=i=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texIm
 export const GILD={
   get ok(){return ok},
   fine:true,
-  async start(dir,faces){
+  has(key){return key in tex},
+  /* `later` holds faces that aren't seen at first; they load once the others are lit. */
+  async start(dir,faces,later=[]){
     if(cv)return;cv=document.createElement('canvas');gl=cv.getContext('webgl2',{alpha:true,antialias:false,preserveDrawingBuffer:true});if(!gl)return;
     const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(h));return}gl.attachShader(p,h)}
     gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);gl.useProgram(p);for(const k of['C','N','M','S','P','L','Q','R','B','K','E','F'])un[k]=gl.getUniformLocation(p,k);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.uniform1i(un.C,0);gl.uniform1i(un.N,1);
     const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
-    for(const k of faces){const[a,b]=await Promise.all(['color','slope'].map(n=>load(`${dir}${k}-${n}.webp`)));tex[k]=[mk(a),mk(b)];if(aniso)for(const t of tex[k]){gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,8)}}
+    const get=async k=>{const[a,b]=await Promise.all(['color','slope'].map(n=>load(`${dir}${k}-${n}.webp`)));tex[k]=[mk(a),mk(b)];if(aniso)for(const t of tex[k]){gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,8)}};
+    for(const k of faces)await get(k);
     cv.addEventListener('webglcontextlost',()=>{ok=false});ok=true;
+    for(const k of later)await get(k);
   },
   /* el: a 2D canvas on the face; m: DOMMatrix of the face; at: its centre and L: the light, both in book heights.
      pad: clear pixels left around the face; round: its corner radii, left and right, negative for a side that joins another face; soft: canvas pixels to a screen pixel; high: its height in book heights */

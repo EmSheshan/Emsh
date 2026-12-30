@@ -552,6 +552,14 @@ button.pill:hover {
 #cardContent {
   display: contents;
 }
+/* Until the entry arrives, the page holds a full screen and the footer waits out of
+   sight, so nothing below the picture jumps when the entry fills in. */
+.spread:has(#cardContent:empty) {
+  min-height: 100dvh;
+}
+body:has(#cardContent:empty) .footer {
+  visibility: hidden;
+}
 .stage {
   position: relative;
   grid-area: 1 / 1 / 4 / 8;
@@ -673,10 +681,24 @@ button.pill:hover {
   font-weight: 700;
   white-space: nowrap;
   color: var(--on);
+  position: relative;
+  transition: color 0.3s ease;
 }
 .form-tabs button[aria-selected="true"] {
-  background: var(--pop);
   color: var(--pop-ink);
+}
+/* The pill behind the chosen form; it slides from one to the next (markTab() in field-card.js). */
+.tab-mark {
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  border-radius: var(--tab-round, 0);
+  background: var(--pop);
+  transition: transform 0.42s cubic-bezier(0.3, 0, 0.15, 1), width 0.42s cubic-bezier(0.3, 0, 0.15, 1);
+}
+.tab-mark.is-still {
+  transition: none;
 }
 
 /* Base stats: a deep panel that runs off the page's right edge. */
@@ -684,9 +706,11 @@ button.pill:hover {
   position: relative;
   z-index: 2;
   grid-column: 8 / 13;
-  margin: 18px calc(var(--pad) * -1) 0 -44px;
-  padding: 14px var(--pad) 18px 44px;
+  margin: 18px calc(var(--pad) * -1) 0 -72px;
+  padding: 14px var(--pad) 18px 72px;
   color: var(--on);
+  /* Laid a little over the picture, floating: a hairline and one wide, faint shadow. */
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--deep) 8%, transparent)) drop-shadow(0 22px 40px color-mix(in srgb, #000 22%, transparent));
 }
 .panel {
   isolation: isolate;
@@ -857,11 +881,15 @@ button.pill:hover {
   --plate: var(--pop);
   color: var(--pop-ink);
 }
-.notes h2 {
-  margin-bottom: 4px;
-}
-.notes p + p {
+/* One gap all the way down: title, first entry, second entry, measured from the
+   letters themselves where the browser can. */
+.notes p {
   margin-top: 17px;
+}
+@supports (text-box: trim-both cap alphabetic) {
+  .notes { padding-block: 26px 28px; }
+  .notes :is(h2, p) { text-box: trim-both cap alphabetic; }
+  .notes p { margin-top: 24px; }
 }
 
 /* The family: circles on one gold line. */
@@ -870,6 +898,8 @@ button.pill:hover {
   padding-top: 14px;
 }
 .fam-tree {
+  --d: clamp(96px, 9.4vw, 158px);
+  isolation: isolate;
   display: flex;
   justify-content: safe center;
   overflow-x: auto;
@@ -889,7 +919,6 @@ button.pill:hover {
   gap: 8px;
 }
 .fam-node {
-  --d: clamp(96px, 9.4vw, 158px);
   position: relative;
   z-index: 1;
   flex: none;
@@ -913,10 +942,11 @@ button.pill:hover {
 }
 .fam-node .disc {
   inset: 9%;
-  opacity: 0.75;
+  /* paler, but solid, so the line passing behind doesn't show through */
+  background: linear-gradient(115deg, color-mix(in srgb, var(--c) 75%, var(--bg)) 50%, color-mix(in srgb, var(--c2, var(--c)) 75%, var(--bg)) 50.2%);
 }
 .fam-node.is-current .disc {
-  opacity: 1;
+  background: linear-gradient(115deg, var(--c) 50%, var(--c2, var(--c)) 50.2%);
   box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--pop);
 }
 a.fam-node:is(:hover, :focus-visible) .fam-name,
@@ -935,43 +965,63 @@ a.fam-node:is(:hover, :focus-visible) .fam-name,
   line-height: 1.15;
 }
 /* Two ways to evolve: the line forks. */
-.fam-tree:has(.fam-kids > :nth-child(2)) .fam-node {
+.fam-tree:has(.fam-kids > :nth-child(2)) {
   --d: clamp(74px, 6.6vw, 118px);
 }
 .fam-kids:has(> :nth-child(2)) {
   position: relative;
 }
-.fam-kids:has(> :nth-child(2))::before {
+.fam-kids:has(> :nth-child(2))::before,
+.fam-kids:has(> :nth-child(2))::after {
   content: "";
   position: absolute;
-  left: -16px;
+  z-index: 0;
+  left: 6px;
   top: calc(25% - 17px);
   bottom: calc(25% + 13px);
   width: 4px;
   background: var(--pop);
 }
-/* The line runs behind the circles, with the way to evolve written on it. */
+.fam-kids:has(> :nth-child(2))::after {
+  left: calc(var(--d) / -2 - 7px);
+  top: calc(50% - 16px);
+  bottom: auto;
+  width: calc(var(--d) / 2 + 15px);
+  height: 4px;
+}
+/* One line runs from the middle of a circle to the middle of the next, underneath them
+   both; only the selected Pokémon's ring stops it. The way to evolve is written on it,
+   in the clear space between two Pokémon. */
 .fam-arrow {
   position: relative;
-  flex: 1 1 auto;
-  width: clamp(70px, 8.4vw, 132px);
-  z-index: 2;
-  margin: 0 -14px;
-  padding: 0 20px;
+  z-index: 0;
+  flex: 1 0 auto;
+  width: clamp(76px, 7.4vw, 124px);
+  min-width: min-content;
+  padding: 0 4px;
   translate: 0 -14px;
   text-align: center;
   font-size: 0.95rem;
   line-height: 1.15;
 }
+@media (min-width: 1100px) {
+  .fam-arrow.is-long { width: 164px; }
+}
 .fam-arrow::before {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
+  left: calc(var(--d) / -2 - 7px);
+  right: calc(var(--d) / -2 - 7px);
   top: 50%;
   height: 4px;
   margin-top: -2px;
   background: var(--pop);
+}
+.fam-kids:has(> :nth-child(2)) > .fam-step > .fam-arrow {
+  padding-left: 16px;
+}
+.fam-kids:has(> :nth-child(2)) > .fam-step > .fam-arrow::before {
+  left: 6px;
 }
 .fam-method {
   position: relative;
@@ -1508,6 +1558,7 @@ a.mini-step { min-width: 44px; }
   .who h1 { font-size: 15.5vw; }
   .size { grid-template-columns: 6.4rem 6.4rem; font-size: 0.9375rem; }
   .form-tabs { left: 12px; bottom: 14px; transform: none; padding: 3px; gap: 0; --s: 3px; }
+  .tab-mark { top: 3px; bottom: 3px; }
   .form-tabs button { min-height: 38px; padding: 0 10px; }
   .stats { margin: 20px calc(var(--pad) * -1) 0; padding-left: var(--pad); }
   .stats-bg { inset: 0 -40px 0 -40px; }
@@ -1516,11 +1567,12 @@ a.mini-step { min-width: 44px; }
   .notes { margin: 0 -4px; padding: 20px 22px 24px; }
   .notes p { font-size: 1.0625rem; }
   .family { padding-top: 26px; }
-  .fam-tree { margin-inline: calc(var(--pad) * -1); padding-inline: 8px; }
-  .fam-node { --d: clamp(84px, 24vw, 150px); width: calc(var(--d) + 4px); }
-  .fam-arrow { width: clamp(44px, 14.5vw, 100px); margin: 0 -9px; padding: 0 8px; font-size: 0.85rem; }
-  .fam-method { padding: 3px 7px; }
-  .fam-kids:has(> :nth-child(2)) .fam-arrow { width: 104px; }
+  .fam-tree { margin-inline: calc(var(--pad) * -1); padding-inline: 5px; }
+  .fam-tree { --d: clamp(58px, 17.6vw, 150px); }
+  .fam-node { width: calc(var(--d) + 6px); }
+  .fam-arrow { width: clamp(40px, 13vw, 100px); padding: 0 2px; font-size: 0.8rem; }
+  .fam-method { padding: 3px 6px; }
+  .fam-kids:has(> :nth-child(2)) .fam-arrow { width: 96px; }
 
   .banner { height: min(84vw, 52dvh); --sink: 0; --deepen: 100%; }
   .scene { left: 0; transform: translateX(var(--pan, -52%)); }
@@ -1573,14 +1625,16 @@ a.mini-step { min-width: 44px; }
   .pill--shiny { right: 30px; bottom: 32px; }
   .form-tabs { left: 14px; bottom: 32px; transform: none; padding: 3px; gap: 0; }
   .form-tabs button { min-height: 36px; padding: 0 9px; }
+  .tab-mark { top: 3px; bottom: 3px; }
   .who { padding-top: 10px; }
   .who h1 { font-size: 6.4vw; }
   #cardContent > .stats { margin: 12px calc(var(--pad) * -1) 0 0; padding: 10px var(--pad) 12px 22px; }
   .stat { height: 25px; }
   .powers { padding-bottom: 18px; }
   .notes { padding: 16px 20px 20px; }
-  .fam-node { --d: 86px; }
-  .fam-arrow { width: 74px; }
+  .fam-tree { --d: 74px; }
+  .fam-node { width: calc(var(--d) + 8px); }
+  .fam-arrow { width: 62px; padding: 0 3px; font-size: 0.8rem; }
   .fam-method { padding: 3px 8px; }
   .banner { height: 64dvh; }
   .finder { flex-wrap: wrap; }
