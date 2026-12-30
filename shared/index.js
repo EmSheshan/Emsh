@@ -92,6 +92,10 @@ async function loadPokemonData() {
     // Update count badge initially
     updateResultCount();
 
+    scrolling.abort();
+    scrolling = new AbortController();
+    followFinder(scrolling.signal);
+
     // Back to top button
     const backToTopBtn = document.getElementById("backToTop");
     if (backToTopBtn) {
@@ -100,8 +104,6 @@ async function loadPokemonData() {
       const phone = matchMedia("(max-width: 640px)");
       let lastY = window.scrollY;
       let hide;
-      scrolling.abort();
-      scrolling = new AbortController();
       window.addEventListener("scroll", () => {
         const y = window.scrollY;
         const up = y < lastY;
@@ -225,30 +227,68 @@ function filterCards() {
 
   updateResultCount(visibleCount);
 
-  // Show no-results message if needed
-  ["pokedex", "megadex"].forEach((id) => {
-    const container = document.getElementById(id);
-    if (!container) return;
-    let noResults = container.querySelector(".no-results");
-    const hasVisible = [...container.querySelectorAll(".pokemon")].some(
-      (c) => !c.classList.contains("hidden"),
-    );
-    if (!hasVisible) {
-      if (!noResults) {
-        noResults = document.createElement("div");
-        noResults.className = "no-results";
-        noResults.innerHTML = `
-                    <div class="no-results-mark">◆</div>
-                    <p class="no-results-title">Nothing in the archive</p>
-                    <p class="no-results-sub">No Pokémon match that search. Try a different name, or clear the type filters.</p>
-                `;
-        container.appendChild(noResults);
-      }
-    } else if (noResults) {
-      noResults.remove();
-    }
+  // Xenos & Megas leave the page, heading and all, when none of them match.
+  const found = (id) => !!document.querySelector(`#${id} .pokemon:not(.hidden)`);
+  const megas = found("megadex"), mains = found("pokedex");
+  ["mega-heading", "megadex"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.hidden = !megas;
   });
+  // Few results would make the page too short to hold the finder where it is.
+  document.querySelector(".dex").classList.toggle("is-filtered", !!searchText || activeTypes.length > 0);
+  toResults();
+
+  // Nothing anywhere: say so, once.
+  const grid = document.getElementById("pokedex");
+  grid.hidden = !mains && megas;
+  grid.querySelector(".no-results")?.remove();
+  if (!mains && !megas) grid.insertAdjacentHTML("beforeend", `
+    <div class="no-results">
+      <div class="no-results-mark">◆</div>
+      <p class="no-results-title">Nothing in the archive</p>
+      <p class="no-results-sub">No Pokémon match that search. Try a different name, or clear the type filters.</p>
+    </div>`);
 }
+
+/* The finder stays at the top of the screen while the grid scrolls under it (.finder in
+   game.css). Used from further down, the results start right below it. */
+const finderTop = () => document.querySelector(".dex").getBoundingClientRect().top + scrollY;
+function toResults() {
+  const top = finderTop();
+  if (scrollY > top) window.scrollTo({ top, behavior: "instant" });
+}
+/* On a small screen it would cover a lot: it slips away while scrolling down and is back
+   with the first scroll up. */
+const small = matchMedia("(max-width: 900px) and (orientation: portrait), (max-width: 640px), (max-height: 520px)");
+function followFinder(signal) {
+  const finder = document.querySelector(".finder");
+  if (!finder) return;
+  let last = scrollY;
+  addEventListener("scroll", () => {
+    const y = scrollY, step = y - last;
+    if (y > finderTop() + finder.offsetHeight && small.matches) {
+      if (Math.abs(step) < 6) return;
+      finder.classList.toggle("is-tucked", step > 0 && !finder.contains(document.activeElement?.closest("input")));
+    } else finder.classList.remove("is-tucked");
+    last = y;
+  }, { passive: true, signal });
+}
+
+/* A Pokémon someone reaches for: its page's first two pictures start loading at once. */
+const scenes = new Map(), asked = new Set();
+async function fetchAhead(e) {
+  const card = e.target.closest?.(".pokemon");
+  if (!card || asked.has(card.href) || navigator.connection?.saveData) return;
+  asked.add(card.href);
+  const id = new URL(card.href).searchParams.get("pokemon"), data = new URL("data/", document.baseURI).href;
+  if (!scenes.has(data)) scenes.set(data, fetch(`${data}backdrops/index.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+  let shiny = false;
+  try { shiny = localStorage.getItem("emsh:shiny") === "1"; } catch {}
+  new Image().src = `${data}pokemonArt/${id}${shiny ? "_shiny" : ""}.webp`;
+  const scene = (await scenes.get(data))[id];
+  if (scene) new Image().src = `${data}../../environments/painted/${scene.replace(/\.jpg$/, "")}.webp`;
+}
+for (const on of ["pointerover", "pointerdown", "focusin"]) document.addEventListener(on, fetchAhead, { passive: true });
 
 /**
  * Updates the result count badge with the number of visible Pokémon cards.

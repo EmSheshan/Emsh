@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <script type="importmap">{"imports":{"./andela/data/abilities.js":"./andela/data/abilities.js?v=c14e3030","./andela/data/moves.js":"./andela/data/moves.js?v=c14e3030","./andela/data/region.js":"./andela/data/region.js?v=c14e3030","./hub.js":"./hub.js?v=c14e3030","./lacadia/data/abilities.js":"./lacadia/data/abilities.js?v=c14e3030","./lacadia/data/moves.js":"./lacadia/data/moves.js?v=c14e3030","./lacadia/data/region.js":"./lacadia/data/region.js?v=c14e3030","./shared/bloom.js":"./shared/bloom.js?v=c14e3030","./shared/field-card.js":"./shared/field-card.js?v=c14e3030","./shared/field.js":"./shared/field.js?v=c14e3030","./shared/gild.js":"./shared/gild.js?v=c14e3030","./shared/index.js":"./shared/index.js?v=c14e3030","./shared/leave.js":"./shared/leave.js?v=c14e3030","./shared/particles.js":"./shared/particles.js?v=c14e3030","./shared/pokeData.js":"./shared/pokeData.js?v=c14e3030","./shared/region.js":"./shared/region.js?v=c14e3030","./shared/tile.js":"./shared/tile.js?v=c14e3030","./shared/wash.js":"./shared/wash.js?v=c14e3030","./team.js":"./team.js?v=c14e3030"}}</script>
+    <script type="importmap">{"imports":{"./andela/data/abilities.js":"./andela/data/abilities.js?v=b253ee8a","./andela/data/moves.js":"./andela/data/moves.js?v=b253ee8a","./andela/data/region.js":"./andela/data/region.js?v=b253ee8a","./hub.js":"./hub.js?v=b253ee8a","./lacadia/data/abilities.js":"./lacadia/data/abilities.js?v=b253ee8a","./lacadia/data/moves.js":"./lacadia/data/moves.js?v=b253ee8a","./lacadia/data/region.js":"./lacadia/data/region.js?v=b253ee8a","./shared/bloom.js":"./shared/bloom.js?v=b253ee8a","./shared/field-card.js":"./shared/field-card.js?v=b253ee8a","./shared/field.js":"./shared/field.js?v=b253ee8a","./shared/gild.js":"./shared/gild.js?v=b253ee8a","./shared/index.js":"./shared/index.js?v=b253ee8a","./shared/leave.js":"./shared/leave.js?v=b253ee8a","./shared/particles.js":"./shared/particles.js?v=b253ee8a","./shared/pokeData.js":"./shared/pokeData.js?v=b253ee8a","./shared/region.js":"./shared/region.js?v=b253ee8a","./shared/tile.js":"./shared/tile.js?v=b253ee8a","./shared/wash.js":"./shared/wash.js?v=b253ee8a","./team.js":"./team.js?v=b253ee8a"}}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>emsh — Pokédex</title>
     <meta
@@ -13,21 +13,21 @@
       rel="icon"
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='22' y='22' width='56' height='56' fill='%23d8b95f' transform='rotate(45 50 50)'/></svg>"
     />
-    <link rel="stylesheet" href="shared/fonts.css?v=c14e3030" />
-    <link rel="stylesheet" href="shared/game.css?v=c14e3030" />
-    <link rel="stylesheet" href="lacadia/data/region.css?v=c14e3030" />
-    <link rel="stylesheet" href="andela/data/region.css?v=c14e3030" />
-    <link rel="stylesheet" href="hub.css?v=c14e3030" />
+    <link rel="stylesheet" href="shared/fonts.css?v=b253ee8a" />
+    <link rel="stylesheet" href="shared/game.css?v=b253ee8a" />
+    <link rel="stylesheet" href="lacadia/data/region.css?v=b253ee8a" />
+    <link rel="stylesheet" href="andela/data/region.css?v=b253ee8a" />
+    <link rel="stylesheet" href="hub.css?v=b253ee8a" />
     <!-- This entry was turned into a dex in place (go() in hub.js), and is being loaded again. -->
     <script>{ const u = new URL(location.href); if (u.searchParams.has("closing")) { window.emshClosing = u.searchParams.get("closing"); u.searchParams.delete("closing"); history.replaceState(null, "", u); } }</script>
     <script>{ const r = history.state?.emsh; if (r == "lacadia" || r == "andela") location.replace(r + "/index.html"); }</script>
     <!-- Coming from a dex: hold still until its book is ready to close (hub.js). -->
     <script>try { let r = window.emshClosing; try { r ||= sessionStorage.getItem("emsh:closing"); } catch {} if (r && !matchMedia("(prefers-reduced-motion: reduce)").matches) { document.documentElement.dataset.closing = r; } } catch {}</script>
-    <script src="hub.js?v=c14e3030" type="module"></script>
+    <script src="hub.js?v=b253ee8a" type="module"></script>
     <!-- The dex pages' parts, fetched ahead so opening one is seamless. -->
-    <link rel="modulepreload" href="shared/index.js?v=c14e3030" />
-    <link rel="modulepreload" href="shared/field.js?v=c14e3030" />
-    <link rel="modulepreload" href="shared/particles.js?v=c14e3030" />
+    <link rel="modulepreload" href="shared/index.js?v=b253ee8a" />
+    <link rel="modulepreload" href="shared/field.js?v=b253ee8a" />
+    <link rel="modulepreload" href="shared/particles.js?v=b253ee8a" />
   </head>
   <body>
     <main>
@@ -54,7 +54,7 @@
     <footer class="footer">
       <p>
         Fan-made project, not affiliated with or endorsed by Pokémon, Nintendo,
-        Game Freak, or The Pokémon Company. Art &copy; @EmSheshan. Habitats
+        Game Freak, or The Pokémon Company. Art &copy; <a href="https://www.instagram.com/emsheshan/" target="_blank" rel="noopener">@EmSheshan</a>. Habitats
         are painted over photos from Unsplash.
       </p>
     </footer>

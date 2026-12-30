@@ -32,7 +32,7 @@ export function snapshot() {
       if (node.getAttribute("src")) el.src = new URL(node.getAttribute("src"), folder);   // whole, as the page's address changes, or just has
     } else if (node.localName === "input") el.setAttribute("value", node.value);
     if (node.matches(".pokemon")) el.classList.add("slide-in");   // the book shows further down than the screen did
-    if (node.matches(".stage, .mini-nav")) pairs.push([node.getBoundingClientRect(), el]);
+    if (node.matches(".stage, .mini-nav, .finder")) pairs.push([node.getBoundingClientRect(), el]);
     for (const child of node.childNodes) {
       const c = copy(child, pairs);
       if (c) el.append(c);

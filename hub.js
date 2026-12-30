@@ -219,7 +219,7 @@ function turn(r,from,back){
   }
   if(back)list.forEach(a=>{a.currentTime=TOTAL});   // or one frame of it is drawn from its start, a flicker
   if(back)return play(list,TOTAL,-1.25).then(shutAgain);
-  return play(list,TOTAL,1).then(()=>{running=false});
+  return play(list,TOTAL,4/3).then(()=>{running=false});   // a quarter shorter than the times above say
 }
 /* Books turn toward the pointer, a dragging finger or a tilted phone; left alone they sway a little so the foil keeps catching light. */
 const PAD=2,pose={},ptr={x:0,y:0,on:null},gyro={x:0,y:0};let t0=0,lit=0,drag=null;
