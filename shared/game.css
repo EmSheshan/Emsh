@@ -462,13 +462,17 @@ button.pill:hover {
   -webkit-mask: var(--art) center bottom / contain no-repeat;
   mask: var(--art) center bottom / contain no-repeat;
 }
-.shiny-flare {
-  background: #fffdf0;
-  animation: shiny-flare 0.62s ease-out both;
+/* The Pokémon itself, painted brighter (glow() in field-card.js): its lines stay dark. */
+.shiny-glow {
+  object-fit: contain;
+  object-position: center bottom;
+  -webkit-mask: none;
+  mask: none;
+  animation: shiny-glow 0.9s ease-out both;
 }
-@keyframes shiny-flare {
+@keyframes shiny-glow {
   0% { opacity: 0; }
-  16%, 30% { opacity: 0.96; }
+  25%, 45% { opacity: 1; }
   100% { opacity: 0; }
 }
 .shiny-sheen {

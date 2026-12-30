@@ -123,14 +123,26 @@ function powersHTML(mon) {
     </section>`;
 }
 
-// The games' shiny moment: the Pokémon flares white, a band of light crosses it,
+// The games' shiny moment: the Pokémon brightens, a band of light crosses it,
 // and stars pop at random spots over it.
+/** The art on a canvas, brighter: screened over itself, so pale colors keep their tint and never turn white. */
+function glow(art) {
+  const box = art.getBoundingClientRect(), { naturalWidth: w, naturalHeight: h } = art;
+  const k = Math.min(1, Math.min(box.width / w, box.height / h) * Math.min(2, devicePixelRatio || 1));
+  const cv = document.createElement("canvas");
+  cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+  const g = cv.getContext("2d", { colorSpace: "display-p3" });
+  const paint = (how, alpha) => { g.globalCompositeOperation = how; g.globalAlpha = alpha; g.drawImage(art, 0, 0, cv.width, cv.height); };
+  paint("source-over", 1);
+  paint("screen", 0.8);
+  return cv;
+}
 function sparkle() {
   const slide = band.querySelector(".hero-front"), art = topMon();
   if (!art || still()) return;
   // Light in the Pokémon's own shape, laid exactly over it.
-  for (const kind of ["flare", "sheen"]) {
-    const light = document.createElement("i");
+  for (const kind of ["glow", "sheen"]) {
+    const light = kind === "glow" ? glow(art) : document.createElement("i");
     light.className = `shiny-light shiny-${kind}`;
     light.style.setProperty("--art", `url("${art.src}")`);
     light.addEventListener("animationend", () => light.remove());
