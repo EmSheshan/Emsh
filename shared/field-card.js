@@ -257,24 +257,35 @@ function nodeHTML(p, current, viewing = null) {
     : `<a class="${cls}" style="${typeColors(shown)}" href="?pokemon=${p.speciesId}" data-go="${p.speciesId}">${inner}</a>`;
 }
 
-/** How `p` evolves; formes can each have their own way (Yakoyza's four inks). */
-const methodFor = (p, viewing) => (viewing?.speciesId === p.id && viewing.evoMethod) || p.evoMethod;
-
-/** The ways to get a family's other formes, which have no tile of their own. */
-function formeMethodsHTML(p, viewing) {
-  const list = forms.get(p.id) ?? [];
-  const shown = viewing?.speciesId === p.id ? viewing.id : p.id;
-  const others = list.some((f) => f.isForme && f.evoMethod) ? list.filter((f) => f.id !== shown && f.evoMethod) : [];
-  return others.map((f) => `<li><b>${esc(f.name.replace("-", " "))}</b> ${esc(f.evoMethod)}</li>`).join("")
-    + children(p).map((k) => formeMethodsHTML(k, viewing)).join("");
+/** One Pokémon that grows into several formes, each in its own way (Nokoi's four inks):
+    what the ways share is on the trunk, what sets each apart on its branch. */
+function splitHTML(p, list, current, viewing) {
+  const ways = list.map((f) => f.evoMethod.split(" "));
+  let same = 0;
+  while (ways.every((w) => w.length > same + 1 && w[same] === ways[0][same])) same++;
+  const label = (words) => `<span class="fam-method cut">${esc(words.join(" ")).replace(/ (?=\d)/g, "\u00a0")}</span>`;
+  return `<div class="fam-split">${nodeHTML(p, current, viewing)}
+    <span class="fam-trunk">${same ? label(ways[0].slice(0, same)) : ""}</span>
+    <div class="fam-fork">${list.map((f, i) => `<div class="fam-way">${label(ways[i].slice(same))}${formeNode(f, viewing)}</div>`).join("")}</div></div>`;
+}
+function formeNode(f, viewing) {
+  const here = viewing?.id === f.id;
+  const inner = `
+    <span class="fam-art"><span class="disc"></span><img src="${art(f.id).replace("pokemonArt/", "pokemonArt/small/")}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
+    <span class="fam-name">${esc(f.name).replace("-", "-<wbr>")}</span>`;
+  return here
+    ? `<span class="fam-node is-current" style="${typeColors(f)}" aria-current="page">${inner}</span>`
+    : `<a class="fam-node" style="${typeColors(f)}" href="?pokemon=${f.id}" data-go="${f.id}">${inner}</a>`;
 }
 
 function familyHTML(p, current, viewing) {
   const kids = children(p);
   if (!kids.length) return `<div class="fam-branch">${nodeHTML(p, current, viewing)}</div>`;
+  const formes = kids.length === 1 ? (forms.get(kids[0].id) ?? []).filter((f) => f.evoMethod) : [];
+  if (formes.length > 1) return splitHTML(p, formes, current, viewing);
   return `<div class="fam-branch">${nodeHTML(p, current, viewing)}
     <div class="fam-kids">${kids.map((k) => `
-      <div class="fam-step"><span class="fam-arrow${(methodFor(k, viewing) ?? "").length > 20 ? " is-long" : ""}">${methodFor(k, viewing) ? `<span class="fam-method cut">${esc(methodFor(k, viewing)).replace(/ (?=\d)/g, "\u00a0")}</span>` : ""}</span>${familyHTML(k, current, viewing)}</div>`).join("")}
+      <div class="fam-step"><span class="fam-arrow${(k.evoMethod ?? "").length > 20 ? " is-long" : ""}">${k.evoMethod ? `<span class="fam-method cut">${esc(k.evoMethod).replace(/ (?=\d)/g, "\u00a0")}</span>` : ""}</span>${familyHTML(k, current, viewing)}</div>`).join("")}
     </div></div>`;
 }
 
@@ -289,9 +300,8 @@ function evoHTML(mon) {
       <div class="fam-tree">${nodeHTML(top, mon.speciesId)}<p class="fam-note">${esc(baseName(mon))} transforms from ${esc(baseName(top))}.</p></div></section>`;
   }
   const solo = !children(top).length;
-  const formes = formeMethodsHTML(top, mon);
   return `<section class="family"><h2 class="visually-hidden">Evolution</h2>
-    <div class="fam-tree">${familyHTML(top, mon.speciesId, mon)}${solo ? '<p class="fam-note">Does not evolve.</p>' : ""}</div>${formes ? `<ul class="fam-formes">${formes}</ul>` : ""}</section>`;
+    <div class="fam-tree">${familyHTML(top, mon.speciesId, mon)}${solo ? '<p class="fam-note">Does not evolve.</p>' : ""}</div></section>`;
 }
 
 // ---------------------------------------------------------------- render
@@ -504,7 +514,11 @@ async function place(mon) {
 let cameFrom = -1;
 async function render(sid, formIndex = 0, { scroll = false } = {}) {
   // Accept a forme's own id too (e.g. ?pokemon=sedimentalbloom).
-  if (!forms.has(sid) && byId[sid]) sid = byId[sid].speciesId;
+  if (!forms.has(sid) && byId[sid]) {
+    const id = sid;
+    sid = byId[id].speciesId;
+    formIndex = Math.max(0, forms.get(sid)?.findIndex((f) => f.id === id) ?? 0);
+  }
   const list = forms.get(sid) ?? forms.get(order[0]);
   sid = list[0].speciesId;
   formIndex = Math.min(formIndex, list.length - 1);
@@ -615,8 +629,10 @@ document.addEventListener("click", (e) => {
   const a = e.target.closest("a[data-go], #azIndex a");
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
   const sid = a.dataset.go ?? new URL(a.href).searchParams.get("pokemon");
-  if (!sid || !forms.has(sid)) return;
+  if (!sid || !(forms.has(sid) || forms.has(byId[sid]?.speciesId))) return;
   e.preventDefault();
+  // Another form of the Pokémon on the page: the same as pressing its name on the picture.
+  if (byId[sid].speciesId === state.id) return void render(sid);
   go(sid, !a.hasAttribute("data-stay"));
 });
 window.addEventListener("popstate", (e) => {
