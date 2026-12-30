@@ -1143,17 +1143,8 @@ html[data-arriving] *::after {
   white-space: nowrap;
   color: var(--banner-ink);
 }
-/* Dusk gathering round each legend, so their light has something to shine against. */
-.scene:not(.scene--front)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 34% 95% at var(--dusk-l, 13%) 34%, var(--dusk) 25%, transparent),
-    radial-gradient(ellipse 34% 95% at var(--dusk-r, 87%) 34%, var(--dusk) 25%, transparent);
-}
-/* The region's two box legends, not standing there but felt: huge, faint shapes
-   of prismatic light over sky and land alike (painted by tools/light-legends.py). */
+/* The region's two box legends: huge, pale, see-through figures with dark lines,
+   over sky and land alike (painted by tools/light-legends.py). */
 .spirit {
   position: absolute;
   z-index: 3;
@@ -1171,7 +1162,7 @@ html[data-arriving] *::after {
   height: 100%;
   opacity: var(--spirit, 0.5);
 }
-/* The shimmer: gleams along their lines take turns to come and go. */
+/* The shimmer: gleams in their bodies take turns to come and go. */
 .spirit img + img {
   opacity: 0;
   will-change: opacity;
