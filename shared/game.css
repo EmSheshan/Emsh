@@ -1319,7 +1319,7 @@ html[data-arriving] *::after {
      they sit differs for each Pokémon (tile.js). */
   background:
     radial-gradient(ellipse 62% 66% at var(--glow-x) var(--glow-y), color-mix(in oklab, var(--c), white 62%), transparent),
-    radial-gradient(ellipse 64% 62% at calc(100% - var(--glow-x)) 104%, color-mix(in oklab, var(--c2), black 17%), transparent),
+    radial-gradient(ellipse 64% 62% at calc(100% - var(--glow-x)) 104%, color-mix(in oklab, var(--c2), black 10%), transparent),
     radial-gradient(ellipse 88% 105% at var(--two-x) var(--two-y), var(--c2) 32%, transparent),
     var(--c);
 }
