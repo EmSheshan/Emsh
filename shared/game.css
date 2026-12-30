@@ -721,7 +721,7 @@ body:has(#cardContent:empty) .footer {
   z-index: -1;
   --s: 8px;
   /* A thick stroke just inside its edge, a shade lighter, on which the light falls in two places. */
-  background: linear-gradient(105deg, var(--edge) 6%, var(--sheen) 21%, var(--edge) 37%, var(--edge) 58%, var(--sheen) 74%, var(--edge) 90%);
+  background: linear-gradient(105deg in oklab, var(--edge) 6%, var(--sheen) 21%, var(--edge) 37%, var(--edge) 58%, var(--sheen) 74%, var(--edge) 90%);
 }
 .stats-bg i {
   position: absolute;
@@ -820,6 +820,9 @@ body:has(#cardContent:empty) .footer {
   width: 0.72em;
   height: 0.72em;
   margin-right: 6px;
+  /* Its middle on the middle of the capitals. */
+  vertical-align: -0.027em;
+  vertical-align: calc(0.5cap - 0.36em);
 }
 .move {
   --s: 5px;
