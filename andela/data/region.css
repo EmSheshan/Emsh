@@ -117,3 +117,8 @@ html[data-region="andela"] body,
 [data-region="andela"] .scene--front {
   background-image: url(../../environments/painted/banner-houses-front.webp);
 }
+
+/* The dex tiles: stepped corners. */
+[data-region="andela"] .pokemon .disc {
+  clip-path: polygon(0px var(--k), calc(var(--k)*0.5) var(--k), calc(var(--k)*0.5) calc(var(--k)*0.5), var(--k) calc(var(--k)*0.5), var(--k) 0px, calc(100% - var(--k)) 0px, calc(100% - var(--k)) calc(var(--k)*0.5), calc(100% - var(--k)*0.5) calc(var(--k)*0.5), calc(100% - var(--k)*0.5) var(--k), 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--k)*0.5) calc(100% - var(--k)), calc(100% - var(--k)*0.5) calc(100% - var(--k)*0.5), calc(100% - var(--k)) calc(100% - var(--k)*0.5), calc(100% - var(--k)) 100%, var(--k) 100%, var(--k) calc(100% - var(--k)*0.5), calc(var(--k)*0.5) calc(100% - var(--k)*0.5), calc(var(--k)*0.5) calc(100% - var(--k)), 0px calc(100% - var(--k)));
+}

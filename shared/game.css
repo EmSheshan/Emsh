@@ -1265,7 +1265,7 @@ html[data-arriving] *::after {
   background: var(--pop);
 }
 
-/* No cards: a family is a cluster of circles standing close together, with
+/* No cards: a family is a cluster of tiles standing close together, with
    open page around it. */
 .dex-grid {
   --gap: clamp(24px, 3vw, 54px);
@@ -1301,12 +1301,35 @@ html[data-arriving] *::after {
 }
 .pokemon-image {
   position: absolute;
-  inset: 2%;
-  width: 96%;
-  height: 96%;
+  inset: -3% 0 3%;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
-/* Pointing at one: its circle swells, drifts and turns, and a moment later the Pokémon
+/* A tile of its type colours, its corners cut the region's way (region.css, --k: their size).
+   The Pokémon stands taller than it. The cut would trim a shadow, so that has its own box. */
+.pokemon {
+  --k: calc(var(--t) * 0.13);
+}
+.pokemon .disc {
+  inset: 24% 5% 1%;
+  border-radius: 0;
+  box-shadow: none;
+  /* soft blobs melting into each other: a light one, the second type's, a deeper one. Where
+     they sit differs for each Pokémon (tile.js). */
+  background:
+    radial-gradient(ellipse 62% 66% at var(--glow-x) var(--glow-y), color-mix(in oklab, var(--c), white 62%), transparent),
+    radial-gradient(ellipse 64% 62% at calc(100% - var(--glow-x)) 104%, color-mix(in oklab, var(--c2), black 17%), transparent),
+    radial-gradient(ellipse 88% 105% at var(--two-x) var(--two-y), var(--c2) 32%, transparent),
+    var(--c);
+}
+.pokemon-art::before {
+  content: "";
+  position: absolute;
+  inset: 50% calc(5% + var(--k)) 1.5%;
+  box-shadow: var(--float);
+}
+/* Pointing at one: its tile swells and drifts, and a moment later the Pokémon
    comes closer. How far, how fast and which way differ for each one (tile.js). No bounce. */
 .pokemon .disc {
   transition: transform var(--disc-time, 0.7s) cubic-bezier(0.25, 0.6, 0.3, 1);
@@ -1315,10 +1338,10 @@ html[data-arriving] *::after {
   transition: transform var(--art-time, 0.6s) cubic-bezier(0.25, 0.6, 0.3, 1) var(--art-wait, 0.1s);
 }
 @media (hover: hover) {
-  .pokemon:hover .disc { transform: translate(var(--disc-x), var(--disc-y)) scale(var(--disc-size)) rotate(var(--disc-turn)); }
+  .pokemon:hover .disc { transform: translate(var(--disc-x), var(--disc-y)) scale(var(--disc-size)); }
   .pokemon:hover .pokemon-image { transform: scale(var(--art-size)); }
 }
-.pokemon:focus-visible .disc { transform: translate(var(--disc-x), var(--disc-y)) scale(var(--disc-size)) rotate(var(--disc-turn)); }
+.pokemon:focus-visible .disc { transform: translate(var(--disc-x), var(--disc-y)) scale(var(--disc-size)); }
 .pokemon:focus-visible .pokemon-image { transform: scale(var(--art-size)); }
 .pokemon-image.missing-art {
   visibility: hidden;
@@ -1357,6 +1380,7 @@ html[data-arriving] *::after {
 }
 /* The box legendaries and Megalocyte stand taller than everyone else. */
 .pokemon.is-legend {
+  --k: calc(var(--t) * 0.17);
   width: calc(var(--t) * 1.55);
 }
 .pokemon.is-legend .name {
@@ -1606,7 +1630,7 @@ a.mini-step { min-width: 44px; }
   .family-run:has(> :nth-child(2):last-child),
   .family-run:has(> :nth-child(4):last-child) { --t: calc((100vw - var(--pad) * 2) / 2.3); }
   .family-run:has(> :only-child:not(.is-legend)) { --t: 45vw; flex: 0 0 auto; }
-  .pokemon.is-legend { width: 74vw; }
+  .pokemon.is-legend { width: 74vw; --k: 7.5vw; }
   .name { font-size: calc(0.94rem * var(--fs)); }
   .dex-num { font-size: 0.875rem; }
   .type-image { width: 18px; height: 18px; }

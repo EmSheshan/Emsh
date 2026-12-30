@@ -1,4 +1,4 @@
-// tile.js — one Pokémon in a dex grid: its art over a circle in its two type
+// tile.js — one Pokémon in a dex grid: its art over a tile in its two type
 // colours. Used by the dex pages (index.js) and by the home page (hub.js),
 // where the first page of each book is that region's dex.
 
@@ -18,9 +18,9 @@ export function fillTile(card, p, { data = "data/", shared = "../shared/", page 
   // the same for that Pokémon, never the same as its neighbours.
   let seed = [...p.id].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
   const pick = (from, to) => { seed = (seed * 1664525 + 1013904223) >>> 0; return from + (to - from) * (seed / 2 ** 32); };
-  const turn = pick(0, 1) < 0.5 ? -1 : 1;
   for (const [name, value] of [
-    ["disc-size", pick(1.05, 1.22)], ["disc-turn", `${turn * pick(35, 120)}deg`], ["disc-x", `${pick(-4, 4)}%`], ["disc-y", `${pick(-4, 3)}%`], ["disc-time", `${pick(0.55, 0.9)}s`],
+    ["disc-size", pick(1.03, 1.1)], ["disc-x", `${pick(-2, 2)}%`], ["disc-y", `${pick(-3, 1)}%`], ["disc-time", `${pick(0.55, 0.9)}s`],
+    ["glow-x", `${pick(8, 38)}%`], ["glow-y", `${pick(-4, 34)}%`], ["two-x", `${pick(86, 104)}%`], ["two-y", `${pick(38, 92)}%`],
     ["art-size", pick(1.05, 1.14)], ["art-time", `${pick(0.5, 0.8)}s`], ["art-wait", `${pick(0.07, 0.18)}s`],
   ]) card.style.setProperty(`--${name}`, typeof value === "number" ? value.toFixed(3) : value.replace(/\.(\d\d)\d+/, ".$1"));
   card.style.setProperty("--c", typeVar(one));
