@@ -1143,7 +1143,7 @@ html[data-arriving] *::after {
   white-space: nowrap;
   color: var(--banner-ink);
 }
-/* The region's two box legends: their own art, huge and see-through,
+/* The region's two box legends: their own art, huge, tinted by the scene,
    over sky and land alike (their shimmer: tools/light-legends.py). */
 .spirit {
   position: absolute;
@@ -1160,7 +1160,6 @@ html[data-arriving] *::after {
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: var(--spirit, 0.5);
 }
 /* The shimmer: gleams in their bodies take turns to come and go. */
 .spirit img + img {
@@ -1206,9 +1205,19 @@ html[data-arriving] *::after {
   color: var(--mid);
   opacity: 1;
 }
-.count {
+.tally {
   order: 3;
   margin-left: auto;
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+}
+.from {
+  font-size: 0.875rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+.count {
   font: var(--w) calc(1.35rem * var(--fs))/1 var(--font);
   -webkit-text-stroke: var(--thick) currentColor;
   font-variant-numeric: lining-nums;
@@ -1244,7 +1253,7 @@ html[data-arriving] *::after {
 }
 @media (max-width: 1040px) {
   .finder { flex-wrap: wrap; }
-  .count { order: 0; }
+  .tally { order: 0; }
 }
 .section-title {
   display: flex;
@@ -1274,13 +1283,13 @@ html[data-arriving] *::after {
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;   /* a family next to a box legend stands level with its middle */
-  gap: 38px var(--gap);
+  gap: 24px var(--gap);
   padding-top: 32px;
 }
 .family-run {
   display: flex;
   flex-wrap: wrap;
-  gap: 26px 0;
+  gap: 20px 0;
 }
 .pokemon {
   position: relative;
@@ -1599,10 +1608,13 @@ a.mini-step { min-width: 44px; }
   .notes p { font-size: 1.0625rem; }
   .family { padding-top: 26px; }
   .fam-tree { margin-inline: calc(var(--pad) * -1); padding-inline: 5px; }
-  .fam-tree { --d: clamp(58px, 17.6vw, 150px); }
+  .fam-tree { --d: clamp(52px, 16.2vw, 150px); }
   .fam-node { width: calc(var(--d) + 6px); }
   .fam-arrow { width: clamp(40px, 13vw, 100px); padding: 0 2px; font-size: 0.8rem; }
   .fam-method { padding: 3px 6px; }
+  /* Three in a row: long names at the ends stay on the page. */
+  .fam-tree:has(.fam-step .fam-step) .fam-name { font-size: min(1rem * var(--fs), 3.15vw * var(--fs)); }
+  .fam-tree:has(> .fam-note) { padding-inline: 22px; }
   .fam-kids:has(> :nth-child(2)) .fam-arrow { width: 96px; }
   /* Two in a family: there is room for a longer label. */
   .fam-tree:not(:has(.fam-step .fam-step, .fam-kids > :nth-child(2))) .fam-arrow.is-long { width: 132px; }
@@ -1617,7 +1629,8 @@ a.mini-step { min-width: 44px; }
   .finder { flex-wrap: wrap; padding-block: 12px; }
   .finder { column-gap: 12px; }
   .search-input { width: 53%; }
-  .count { order: 0; font-size: min(1.15rem * var(--fs), 5vw); }
+  .tally { order: 0; }
+  .count { font-size: min(1.15rem * var(--fs), 5vw); }
   /* The types need two rows here: they zigzag, the second row half a step along. */
   .type-filter-container { display: grid; grid-template-columns: repeat(19, 1fr); width: 100%; justify-items: center; }
   .type-filter-container .type-filter-btn { grid-column: span 2; }
@@ -1625,7 +1638,7 @@ a.mini-step { min-width: 44px; }
   .type-filter-btn:nth-child(even) { grid-row: 2; margin-top: -4px; }
   .type-filter-container .type-filter-btn:nth-child(2) { grid-column: 2 / span 2; }
   .type-filter-btn { padding: 4px; }
-  .dex-grid { --t: calc((100vw - var(--pad) * 2) / 3); gap: 28px 0; justify-content: center; }
+  .dex-grid { --t: calc((100vw - var(--pad) * 2) / 3); gap: 22px 0; justify-content: center; }
   .family-run { flex: 1 0 100%; justify-content: center; gap: 18px 0; }
   .family-run:has(> :nth-child(2):last-child),
   .family-run:has(> :nth-child(4):last-child) { --t: calc((100vw - var(--pad) * 2) / 2.3); }
@@ -1674,7 +1687,7 @@ a.mini-step { min-width: 44px; }
   .fam-method { padding: 3px 8px; }
   .banner { height: 64dvh; }
   .finder { flex-wrap: wrap; }
-  .count { order: 0; }
+  .tally { order: 0; }
   .banner h1 { font-size: calc(9.3vw * var(--banner-fs, 1)); top: var(--banner-top, 4%); }
   .dex-grid { --t: 21vw; }
   .family-run:has(> .is-legend:nth-child(3)) { --t: 19.5vw; }   /* all three box legends side by side */
