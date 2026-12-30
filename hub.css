@@ -130,15 +130,12 @@ html[data-closing] .home {
 html[data-closing] .home > :not(.wait) {
   opacity: 0;
 }
-/* On a slow connection the ball turns up after a moment. */
+/* Only the region's colour, no loading ball. */
 html[data-closing] .wait {
   background: none;
 }
 html[data-closing] .wait-ball {
-  animation: rock 1.5s ease-in-out infinite, late 0.3s 0.9s backwards;
-}
-@keyframes late {
-  from { opacity: 0; }
+  display: none;
 }
 .home > .logo .sign {
   background: #1b3324;
