@@ -8,7 +8,7 @@
 import { parseCSV, buildDex, groupFamilies } from "./shared/pokeData.js";
 import { fillTile } from "./shared/tile.js";
 import { GILD } from "./shared/gild.js";
-import { snapshot, cover } from "./shared/leave.js";
+import { snapshot, cover, unpinch, SPARE } from "./shared/leave.js";
 
 const REGIONS = ["lacadia", "andela"];
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -188,7 +188,7 @@ function turn(r,from,back){
   const rest=from||back?`translate3d(0,0,0) rotateX(0deg) rotateY(${REST[r]}deg) scale3d(1,1,1)`:getComputedStyle(book).transform,shut=from||back?'rotateY(0deg)':getComputedStyle(cv).transform;
   const s=Math.min(H*.88/S.height,W*(small?.84:.45)/S.width),dx=W/2-S.left-S.width/2+(small?0:S.width*s/2),dy=H/2-S.top-S.height/2,end=`translate3d(${dx}px,${dy}px,0) rotateX(0deg) rotateY(0deg) scale3d(${s},${s},${s})`;
   solid(k,new DOMMatrix(`translate3d(${dx}px,${dy}px,0) scale3d(${s},${s},${s})`));const P=pg.getBoundingClientRect();solid(k);
-  const z=P.width/(back?veil.view.width:W),ph=P.height/z,vh=Math.max(H,ph);if(!from)veil.style.height=vh+'px';
+  const z=P.width/(back?veil.view.width:W),ph=P.height/z,F=H+SPARE,vh=Math.max(F,ph),near=back&&veil.view.pinch||{s:1,x:0,y:0};if(!from)veil.style.height=vh+'px';
   document.querySelector('.home').classList.add('busy');k.classList.add('act');const tint=document.querySelector('.tint');tint.dataset.region=r;
   const go=(el,f,delay,duration,easing='linear')=>{const a=el.animate(f,{delay,duration,endDelay:TOTAL-delay-duration,easing,fill:'both'});a.pause();return a};
   const list=[
@@ -201,8 +201,8 @@ function turn(r,from,back){
     go(veil,[{opacity:0},{opacity:1}],Z,60),
     // it is cut off at the foot of the page: the frame moves up by that much and its contents
     // back down, which a phone can do without drawing the page again (a clip-path can't)
-    go(veil,[{transform:`translate(${P.left}px,${P.top}px) scale(${z}) translateY(${ph-vh}px)`},{transform:`translate(0px,0px) scale(1) translateY(${H-vh}px)`}],Z+60,690,'cubic-bezier(.6,0,.2,1)'),
-    go(veil.firstChild,[{transform:`translateY(${vh-ph}px)`},{transform:`translateY(${vh-H}px)`}],Z+60,690,'cubic-bezier(.6,0,.2,1)'));
+    go(veil,[{transform:`translate(${P.left}px,${P.top}px) scale(${z}) translateY(${ph-vh}px)`},{transform:`translate(${-near.x*near.s}px,${-near.y*near.s}px) scale(${near.s}) translateY(${F-vh}px)`}],Z+60,690,'cubic-bezier(.6,0,.2,1)'),
+    go(veil.firstChild,[{transform:`translateY(${vh-ph}px)`},{transform:`translateY(${vh-F}px)`}],Z+60,690,'cubic-bezier(.6,0,.2,1)'));
   if(!screen)list.push(go(drive(k,'leaf'),[{transform:from||back?'rotateY(0deg)':getComputedStyle(drive(k,'leaf')).transform},{transform:'rotateY(-177deg)'}],700,780,'cubic-bezier(.5,0,.3,1)'));
   // the latch slides free before the lid moves; coming home it snaps back up last
   if(screen)list.push(go(drive(k,'latch'),[{transform:from||back?SLIDE(0):getComputedStyle(drive(k,'latch')).transform},{transform:SLIDE(1)}],0,from||back?340:260,from||back?'cubic-bezier(.1,.7,.6,1)':'cubic-bezier(.4,0,.2,1)'));
@@ -267,7 +267,8 @@ function light(now){
 const HOME=new URL('./',location.href).href,ignite=()=>GILD.start(HOME+'shared/book/',['andela-cover','andela-spine','lacadia-cover','lacadia-clasp']);
 const models=ignite();if(calm){setTimeout(()=>{requestAnimationFrame(light)},0)}else requestAnimationFrame(light);
 addEventListener('pointermove',e=>{ptr.x=e.clientX/innerWidth*2-1;ptr.y=e.clientY/innerHeight*2-1;ptr.px=e.clientX;ptr.py=e.clientY;const k=e.target.closest&&e.target.closest('.pick');if(e.pointerType=='mouse'){ptr.on=k?k.dataset.r:null;if(ptr.on&&!left)reach(ptr.on)}else if(drag){if(Math.abs(e.clientX-drag.x)>8)drag.moved=true;ptr.on=drag.r}},{passive:true});
-addEventListener('pointerdown',e=>{const k=e.target.closest('.pick');if(k&&!opening&&!calm&&e.pointerType=='mouse')prepare(k.dataset.r);if(k&&e.pointerType!='mouse')drag={r:k.dataset.r,x:e.clientX}});
+addEventListener('pointerdown',e=>{if(!e.isPrimary){drag=ptr.on=null;return}   // two fingers zoom; they don't turn the book
+  const k=e.target.closest('.pick');if(k&&!opening&&!calm&&e.pointerType=='mouse')prepare(k.dataset.r);if(k&&e.pointerType!='mouse')drag={r:k.dataset.r,x:e.clientX}});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerType!='mouse'){const d=drag;ptr.on=null;ptr.x=ptr.y=0;setTimeout(()=>{if(drag==d)drag=null},60)}});
 document.addEventListener('pointerleave',()=>{ptr.on=null});
 let tilt0=null;addEventListener('deviceorientation',e=>{if(e.gamma==null||matchMedia('(hover:hover)').matches)return;tilt0=tilt0||[e.beta,e.gamma];const c=(v,m)=>Math.max(-m,Math.min(m,v));gyro.y=c((e.gamma-tilt0[1])*-1.1,26);gyro.x=c((e.beta-tilt0[0])*.5,10);ptr.x=c((e.gamma-tilt0[1])/22,1)});
@@ -337,7 +338,7 @@ async function go(r){
 }
 document.addEventListener('click',e=>{
   const k=e.target.closest('.pick');if(!k||(drag&&drag.moved)||running||opening)return;const r=k.dataset.r;
-  if(calm)return go(r);opening=true;scrollTo(0,0);prepare(r).then(()=>turn(r)).then(()=>go(r))
+  if(calm)return go(r);opening=true;scrollTo(0,0);unpinch().then(()=>prepare(r)).then(()=>turn(r)).then(()=>go(r))
 });
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!running&&!left)fitPages()},150)});
 
