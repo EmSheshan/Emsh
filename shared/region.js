@@ -10,6 +10,11 @@ const here = (p) => new URL(p, document.baseURI).href;
 export const SHARED = "../shared/";
 export const ART_EXT = ".webp";
 
-export const { region } = await import(here("data/region.js"));
-export const { abilities } = await import(here("data/abilities.js"));
-export const { moves } = await import(here("data/moves.js"));
+export let region, abilities, moves;
+/** Reads them for the region the page is in now: the home page can turn into either dex, more than once (hub.js). */
+export async function loadRegion() {
+  ({ region } = await import(here("data/region.js")));
+  ({ abilities } = await import(here("data/abilities.js")));
+  ({ moves } = await import(here("data/moves.js")));
+}
+await loadRegion();

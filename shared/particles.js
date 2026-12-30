@@ -298,17 +298,19 @@ function depth(i, kind) {
   return { size: 1.08, fade: 1, speed: 1, blur: Math.random() ** 2 };
 }
 
-/** Gives a .hero-slide the air of its habitat, replacing any it had. */
-export function setParticles(slide, habitat) {
-  slide.querySelectorAll(".hero-particles, .hero-beams, .hero-haze").forEach((el) => el.remove());
+/** Gives a .hero-slide the air of its habitat, replacing any it had. The light
+    (haze and sunbeams) and the drifting specks can also be set one at a time. */
+export function setParticles(slide, habitat, only = null) {
+  const drop = { light: ".hero-beams, .hero-haze", specks: ".hero-particles" }[only] ?? ".hero-particles, .hero-beams, .hero-haze";
+  slide.querySelectorAll(drop).forEach((el) => el.remove());
   const air = habitat && (HABITATS[habitat] ?? PLAIN_AIR);
   if (!air) return;
   const photo = slide.querySelector(".hero-photo");
-  if (air.beams) photo.after(sunbeams(air.beams, slide.clientWidth > slide.clientHeight ? 1.4 : 0.55));
+  if (only !== "specks" && air.beams) photo.after(sunbeams(air.beams, slide.clientWidth > slide.clientHeight ? 1.4 : 0.55));
   const kind = KINDS[air.specks];
   const mist = air.beams?.color ?? kind?.haze;
-  if (mist) photo.after(haze(mist));
-  if (!kind || still.matches) return;
+  if (only !== "specks" && mist) photo.after(haze(mist));
+  if (only === "light" || !kind || still.matches) return;
 
   const canvas = document.createElement("canvas");
   canvas.className = "hero-particles";

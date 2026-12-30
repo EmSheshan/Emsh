@@ -1,7 +1,9 @@
 // index.js — loads and displays Pokémon data on the main page
 
 import { loadDex, groupFamilies } from "./pokeData.js";
-import { region, SHARED, ART_EXT } from "./region.js";
+import { region, loadRegion, SHARED } from "./region.js";
+import { fillTile } from "./tile.js";
+import { goHome } from "./leave.js";
 
 // Region name (from data/region.js) drives the page title and heading.
 document.title = `${region.name} Pokédex`;
@@ -43,7 +45,18 @@ function restoreScrollIfReturning() {
   }
 }
 
-const IMAGE_PATH = "data/pokemonArt/";
+// The home page turns into this one without loading it (hub.js), so Back to it
+// arrives here as a popstate: load it, and let its book close.
+addEventListener("popstate", (e) => {
+  if (e.state?.emsh !== "home" || !document.getElementById("pokedex")) return;
+  // Not reload(): the address has to differ for the home page's own scripts to run afresh.
+  const home = new URL(location.href);
+  home.searchParams.set("closing", "");
+  goHome(home, true);
+});
+
+let scrolling = new AbortController();
+
 const TYPE_ICON_PATH = `${SHARED}typeIcons/`;
 
 /**
@@ -57,12 +70,6 @@ async function loadPokemonData() {
   // card's "Change Form" button, so they don't get their own tile here.
   const pokemonList = Object.values(pokedex).filter((p) => !p.isForme);
   const megaList = Object.values(megadex);
-
-  for (const pokemon of [...pokemonList, ...megaList]) {
-    pokemon.displayName = pokemon.name.includes("-")
-      ? pokemon.name.split("-")[0]
-      : pokemon.name;
-  }
 
   // Render the main grid first — its first tile is the LCP element, so
   // getting it into the DOM is the only critical-path work here.
@@ -117,6 +124,8 @@ async function loadPokemonData() {
       const phone = matchMedia("(max-width: 640px)");
       let lastY = window.scrollY;
       let hide;
+      scrolling.abort();
+      scrolling = new AbortController();
       window.addEventListener("scroll", () => {
         const y = window.scrollY;
         const up = y < lastY;
@@ -124,7 +133,7 @@ async function loadPokemonData() {
         backToTopBtn.classList.toggle("visible", y > 400 && (up || !phone.matches));
         clearTimeout(hide);
         if (phone.matches) hide = setTimeout(() => backToTopBtn.classList.remove("visible"), 1800);
-      }, { passive: true });
+      }, { passive: true, signal: scrolling.signal });
       backToTopBtn.addEventListener("click", () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
@@ -145,6 +154,10 @@ async function loadPokemonData() {
     }
   };
 
+  if ("arriving" in document.documentElement.dataset) {
+    buildSecondaryUI();
+    return arrive();
+  }
   // Two rAFs guarantee a frame is painted before the deferred work runs.
   requestAnimationFrame(() => requestAnimationFrame(buildSecondaryUI));
 }
@@ -193,7 +206,7 @@ function buildTypeFilters(allPokemon) {
       btn.dataset.type = type;
       btn.style.setProperty("--t", `var(--type-${type.toLowerCase()})`);
       btn.setAttribute("aria-pressed", "false");
-      btn.innerHTML = `<img src="${TYPE_ICON_PATH}${type}.png" alt="${type}"> ${type}`;
+      btn.innerHTML = `<img src="${TYPE_ICON_PATH}${type}.png" alt="${type}" title="${type}">`;
       btn.addEventListener("click", () => {
         const isActive = btn.classList.toggle("active");
         btn.setAttribute("aria-pressed", String(isActive));
@@ -289,23 +302,33 @@ function displayPokemonData(pokemonList, containerId, dex) {
   // Reveal one tile: give it a playful random stagger delay, add .slide-in to
   // trigger the fade/slide, then clear the delay so later hover transitions
   // are snappy.
-  const reveal = (card) => {
+  // A tile only shows once its picture is ready to be drawn, so the Pokémon
+  // never pops in after its circle and name.
+  const reveal = async (card) => {
+    await ready(card);
     card.style.setProperty(
       "--animation-delay",
-      `${(Math.random() * 0.4).toFixed(2)}s`,
+      `${(Math.random() * 0.45).toFixed(2)}s`,
     );
     card.classList.add("slide-in");
     card.addEventListener(
       "transitionend",
-      () => {
-        card.style.setProperty("--animation-delay", "0s");
+      (e) => {
+        if (e.target === card) card.style.setProperty("--animation-delay", "0s");
       },
-      { once: true },
     );
   };
 
   // Reveal a group of tiles, each popping in on its own random beat.
   const cascade = (cards) => cards.forEach(reveal);
+
+  // Pictures start loading well before their tile is reached.
+  const ahead = new IntersectionObserver((entries, obs) => {
+    for (const e of entries) if (e.isIntersecting) {
+      obs.unobserve(e.target);
+      ready(e.target);
+    }
+  }, { rootMargin: "1400px 0px" });
 
   // Below-the-fold tiles stagger in as they're scrolled into view.
   const observer = new IntersectionObserver(
@@ -331,39 +354,12 @@ function displayPokemonData(pokemonList, containerId, dex) {
   }
 
   pokemonList.forEach((pokemon, index) => {
-    const displayTileName = pokemon.displayName || pokemon.name;
-
     // The first tile of the main Pokédex grid is the LCP element. It must
     // load eagerly at high priority (and be preloaded from index.html) so
     // it paints as fast as possible; everything below the fold stays lazy.
     const isLcpTile = containerId === "pokedex" && index === 0;
 
-    const type1 = pokemon.types[0] ?? "Normal";   // data not filled in yet
-    const type2 = pokemon.types[1];
-
-    const baseId =
-      pokemon.id || pokemon.name.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-    const regularImage = `${IMAGE_PATH}${baseId}${ART_EXT}`;
-    const type1Image = `${TYPE_ICON_PATH}${type1}.png`;
-    const type2Image = type2 ? `${TYPE_ICON_PATH}${type2}.png` : null;
-
-    const pokemonCard = document.createElement("a");
-    pokemonCard.href = `cardPage.html?pokemon=${pokemon.speciesId}`;
-    pokemonCard.classList.add("pokemon");
-
-    pokemonCard.dataset.name = pokemon.name.toLowerCase();
-    pokemonCard.dataset.types = pokemon.types.join(",");
-    pokemonCard.style.setProperty(
-      "--card-type-color",
-      `var(--type-${type1.toLowerCase()})`,
-    );
-    // Second stop for the tile's top bar. Mono-types repeat type1, so their
-    // bar stays a flat band exactly as before — only dual-types blend.
-    pokemonCard.style.setProperty(
-      "--card-type-color-2",
-      `var(--type-${(type2 || type1).toLowerCase()})`,
-    );
+    const pokemonCard = fillTile(document.createElement("a"), pokemon, { eager: isLcpTile });
 
     if (isLcpTile) {
       // The LCP tile must be visible on the very first frame. The default
@@ -371,7 +367,8 @@ function displayPokemonData(pokemonList, containerId, dex) {
       // opacity fade would delay the LCP paint. Start it already-visible
       // (.slide-in); .lcp-tile plays a transform-only slide-in so it keeps
       // the entrance animation without the LCP penalty.
-      pokemonCard.classList.add("slide-in", "lcp-tile");
+      pokemonCard.classList.add("slide-in");
+      if (!("arriving" in document.documentElement.dataset)) pokemonCard.classList.add("lcp-tile");
       // Once the one-shot entrance finishes, drop .lcp-tile so its CSS
       // animation can't replay when filters toggle the tile's display
       // (display:none→block restarts CSS animations). .slide-in remains,
@@ -384,28 +381,6 @@ function displayPokemonData(pokemonList, containerId, dex) {
         { once: true },
       );
     }
-
-    const dexNum =
-      pokemon.num != null
-        ? `<span class="dex-num">Nº ${String(pokemon.num).padStart(3, "0")}</span>`
-        : "";
-
-    pokemonCard.innerHTML = `
-            <div class="pokemon-art">
-                ${dexNum}
-                <img src="${regularImage}"
-                    alt="${pokemon.name}"
-                    class="pokemon-image"
-                    ${isLcpTile ? 'fetchpriority="high"' : 'loading="lazy"'}>
-            </div>
-            <div class="name-row">
-                <div class="name">${displayTileName}</div>
-                <div class="types">
-                    ${pokemon.types.length ? `<img src="${type1Image}" alt="${type1}" class="type-image" loading="lazy">` : ""}
-                    ${type2Image ? `<img src="${type2Image}" alt="${type2}" class="type-image" loading="lazy">` : ""}
-                </div>
-            </div>
-        `;
 
     runOf.get(pokemon).appendChild(pokemonCard);
     // The LCP tile is already visible (.slide-in above); the rest are
@@ -429,12 +404,48 @@ function displayPokemonData(pokemonList, containerId, dex) {
   // animate fine). The extra frame lets the hidden state paint first.
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
+      deferredCards.forEach((card) => ahead.observe(card));
       deferredCards.forEach((card, i) => {
+        if (card.classList.contains("slide-in")) return;   // shown already, see arrive()
         if (i < immediateCount) reveal(card);
         else observer.observe(card);
       });
     }),
   );
+}
+
+/** Loads and unpacks a tile's picture; settles at once if it already has. */
+const pictures = new WeakMap();
+function ready(card) {
+  if (!pictures.has(card)) {
+    const img = card.querySelector(".pokemon-image");
+    img.loading = "eager";
+    pictures.set(card, img.decode().catch(() => {}));
+  }
+  return pictures.get(card);
+}
+
+/* Coming from the home page, the book has just grown into a picture of this very
+   page. The browser keeps showing that picture until this page is complete:
+   everything on the first screen is in place, still, with its pictures ready,
+   and only then does it appear. So nothing clears or loads twice. */
+async function arrive() {
+  const root = document.documentElement;
+  if (!("arriving" in root.dataset)) return;
+  const urls = [...document.querySelectorAll(".scene")].map((el) => getComputedStyle(el).backgroundImage.match(/url\("?(.+?)"?\)/)?.[1]).filter(Boolean)
+    .concat(["wash", "wash-bleed"].map((w) => `../environments/painted/${w}.webp`));
+  const first = [...document.querySelectorAll(".pokemon")].filter((el) => el.getBoundingClientRect().top < innerHeight);
+  first.forEach((el) => el.classList.add("slide-in"));
+  await Promise.race([
+    Promise.all([
+      ...first.map(ready),
+      ...[...document.querySelectorAll(".spirit img, .type-filter-btn img, .types img")].slice(0, 60).map((i) => { i.loading = "eager"; return i.decode().catch(() => {}); }),
+      ...urls.map((src) => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); }),
+      document.fonts.ready,
+    ]),
+    new Promise((r) => setTimeout(r, 1500)),
+  ]);
+  delete root.dataset.arriving;
 }
 
 // No service worker on the combined site yet: clear any left over from the
@@ -444,6 +455,13 @@ if ("serviceWorker" in navigator) {
 }
 
 // Load Pokémon data on page load
-loadPokemonData().catch((err) =>
-  console.error("Failed to load Pokédex data:", err),
-);
+const start = () => loadPokemonData().catch((err) => {
+  console.error("Failed to load Pokédex data:", err);
+  delete document.documentElement.dataset.arriving;
+});
+start();
+/** The home page has turned into a dex once more (hub.js): fill in the new page. */
+export async function again() {
+  await loadRegion();
+  start();
+}

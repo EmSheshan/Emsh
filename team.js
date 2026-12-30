@@ -52,7 +52,7 @@ await Promise.all(REGIONS.map(async (r) => {
     mons.set(`${r.key}.${p.id}`, {
       key: `${r.key}.${p.id}`, region: r, id: p.id, name: p.name, num: p.num, types: p.types,
       speciesId: p.speciesId, prevo: p.prevo, group: p.group,
-      photo: file ? (file.startsWith("painted-") ? `${r.key}/data/backdrops/${file}` : `${r.key}/data/scenes/${file}`) : null,
+      photo: file ? (file.startsWith("painted-") ? `${r.key}/data/backdrops/${file}` : `environments/painted/${file.replace(/\.jpg$/, ".webp")}`) : null,
     });
   }
 }));

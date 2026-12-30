@@ -1,288 +1,551 @@
-/* hub.css — the landing page, on the field-guide system (shared/field.css):
- * the same recessed hero window, then a paper sheet of region cards. Each card
- * carries data-region, so it picks up that region's colours from
- * <region>/data/region.css.
+/* hub.css — the home page: Andela's book and Lacadia's Pokédex on a shelf.
+ * hub.js turns them, lights their gold (shared/gild.js) and opens them; the
+ * page inside is that region's real dex, styled by shared/game.css.
+ * A third region is a third .pick with its own size (--bh, --ra, --T).
  */
 
-/* The sheet is one column of sections, far apart. In each, the heading stands
-   beside its cards, in the column the region pages give to the A–Z index. */
-.hub-paper {
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(72px, 9vw, 128px);
-}
-.hub-section {
-  display: grid;
-  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
-  gap: 24px clamp(20px, 3vw, 40px);
-  align-items: start;
-}
-.hub-section .section-head {
-  margin: 0;
-}
-/* The regions lead; what follows them is set smaller. */
-.hub-section + .hub-section .section-title {
-  font-size: clamp(2rem, 3.2vw, 2.7rem);
-}
-@media (max-width: 1000px) {
-  .hub-section {
-    grid-template-columns: minmax(0, 1fr);
-  }
+:root {
+  --bg: #f5f3e4;
+  --soft: #e2e4cf;
+  --ink: #1b3324;
+  --mid: #2f6a4b;
+  --deep: #1b3324;
+  --on: #f7f4e6;
+  --pop: #e0a52e;
+  --pop-ink: #2a2008;
+  --total: #f0bd4c;
+  --font: "Syne", "DM Sans", sans-serif;
+  --w: 700;
+  --fs: 1;
+  --stripes: repeating-linear-gradient(115deg, transparent 0 26px, rgba(224, 165, 46, 0.34) 26px 27.5px);
 }
 
-/* A pair, close together. */
-.regions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 14px;
-  max-width: 920px;
-}
-@media (max-width: 640px) {
-  .regions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-}
+/* ---------------------------------------------------------------- the shelf */
 
-/* Each card is a swatch of its region: its own paper and pattern, colours and
-   display type (from <region>/data/region.css, scoped to data-region). */
-.region {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 12px 12px 18px;
-  border-radius: 28px;
-  background: var(--paper) var(--pattern);
-  box-shadow: 0 0 0 1px var(--line);
-  color: var(--ink);
-  text-decoration: none;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.region:hover,
-.region:focus-visible {
-  transform: translateY(-4px);
-  outline: none;
-}
-
-/* A window cut into the paper: the region's habitat, blurred, the paper's
-   edge shadowing into it, and a featured Pokémon standing in it. */
-.region-window {
+.home {
   position: relative;
-  display: block;
-  aspect-ratio: 4 / 4.4;
+  min-height: 100dvh;
   overflow: hidden;
-  isolation: isolate;
-  border-radius: 18px 18px 18px 110px;
-  background: var(--forest);
+  background: var(--wall);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  --wall: #f7eeda;
+  --floor: #e9d9b9;
+  --grain: url(environments/painted/grain.webp) 0 0 / 420px;
 }
-.region-photo,
-.region-window::after {
-  position: absolute;
-  border-radius: inherit;
+/* While the models load: a ball that rocks, as if something is about to come out. */
+.wait {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: var(--wall);
+  transition: opacity .35s;
+}
+.ready .wait {
+  opacity: 0;
   pointer-events: none;
 }
-.region-photo {
-  inset: -14px;
-  z-index: 0;
-  background:
-    linear-gradient(180deg, rgba(10, 18, 13, 0.3), rgba(10, 18, 13, 0) 40%, rgba(10, 18, 13, 0.25)),
-    var(--photo, linear-gradient(160deg, var(--moss), var(--forest))) center / cover no-repeat;
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+.wait-ball {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border: 5px solid #1b3324;
+  border-radius: 50%;
+  background: linear-gradient(#c9302b 0 45%, #1b3324 45% 55%, #fffaf0 55%);
+  transform-origin: 50% 100%;
+  animation: rock 1.5s ease-in-out infinite;
 }
-.region-window::after {
-  content: "";
-  inset: 0;
-  z-index: 2;
-  box-shadow:
-    inset 0 14px 22px -8px rgba(0, 0, 0, 0.55),
-    inset 10px 0 18px -12px rgba(0, 0, 0, 0.4),
-    inset 0 -8px 16px -10px rgba(0, 0, 0, 0.3);
-}
-.region-art {
+.wait-ball i {
   position: absolute;
-  z-index: 1;
-  /* Centred in its window, with room all round. */
-  inset: 10%;
-  width: 80%;
-  height: 80%;
-  object-fit: contain;
-  object-position: center;
-  filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.4));
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  inset: 0;
+  margin: auto;
+  width: 22px;
+  height: 22px;
+  border: 5px solid #1b3324;
+  border-radius: 50%;
+  background: #e9b949;
 }
-.region-art:not([src]) {
+@keyframes rock {
+  0%, 46%, 100% { transform: none; }
+  10% { transform: translateX(-7px) rotate(-17deg); }
+  22% { transform: translateX(7px) rotate(17deg); }
+  32% { transform: translateX(-4px) rotate(-9deg); }
+  40% { transform: translateX(2px) rotate(4deg); }
+}
+.home>.logo {
+  position: absolute;
+  left: clamp(16px,2.6vw,40px);
+  top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: 700 24px/1 Syne,sans-serif;
+  color: #1b3324;
+  z-index: 1;
+}
+.row {
+  grid-row: 1/3;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(60px,12vw,210px);
+  --h: min(63dvh,44vw);
+  --fl: calc(100dvh - 82dvh);
+  padding-bottom: 9dvh;
+  background: var(--grain), radial-gradient(90% 70% at 50% 34%, #fffaf0, transparent) , linear-gradient(var(--wall) 82dvh, color-mix(in srgb, var(--floor) 90%, #8a6a35) 82dvh, var(--floor) 88dvh);
+}
+.pick {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 5.5dvh;
+  color: #1b2a1f;
+}
+.pick[data-region=andela] {
+  --bh: var(--h);
+  --ra: .641;
+  --T: calc(var(--bh)*.105);
+  --end: #2549a3;
+  --em: #4f78d6;
+}
+.pick[data-region=lacadia] {
+  --bh: calc(var(--h)*.86);
+  --ra: .8;
+  --T: calc(var(--bh)*.10);
+  --end: #f2704c;
+  --em: #fbf0d8;
+}
+/* Coming back from a dex: wait on its colour until its book closes. */
+html[data-closing] body {
+  background: var(--deep);
+}
+html[data-closing="lacadia"] body {
+  background: #0a3a40;
+}
+html[data-closing] .home {
+  background: none;
+}
+html[data-closing] .home > :not(.wait) {
+  opacity: 0;
+}
+/* Only the region's colour, no loading ball. */
+html[data-closing] .wait {
+  background: none;
+}
+html[data-closing] .wait-ball {
   display: none;
 }
-.region:hover .region-art {
-  transform: translateY(-6px) scale(1.03);
+.home > .logo .sign {
+  background: #1b3324;
+  -webkit-mask-image: none;
+  mask-image: none;
+  rotate: 45deg;
+  width: 0.55em;
+  height: 0.55em;
 }
-.region:hover .region-photo {
-  transform: scale(1.04);
+/* The one line of introduction. */
+.hello {
+  position: absolute;
+  z-index: 1;
+  top: clamp(58px, 8.4dvh, 92px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 700 clamp(1.15rem, 1.75vw, 1.9rem)/1.2 Syne, sans-serif;
+  letter-spacing: -.01em;
+  color: #1b3324;
+  transition: opacity .3s;
 }
-.region:focus-visible .region-window {
-  outline: 2px solid var(--moss);
-  outline-offset: 3px;
-}
-.region:hover .region-photo {
-  transform: scale(1.04);
+.home-link {
+  position: absolute;
+  z-index: 2;
+  right: clamp(16px, 2.6vw, 40px);
+  top: 8px;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: #1b3324;
+  font-weight: 700;
 }
 
-.region-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: 0 4px;
+/* ---------------------------------------------------------------- the book */
+
+.slot {
+  display: block;
+  position: relative;
+  height: var(--bh);
+  width: calc(var(--bh)*var(--ra));
+  perspective: 2400px;
 }
-.region-name {
-  font-family: var(--serif);
-  font-weight: var(--display-weight);
-  font-size: clamp(1.8rem, 3.4vw, 3rem);
-  line-height: 1;
-  letter-spacing: -0.01em;
+/* Two shadows, as in daylight: a dark one right under the book, and a long soft
+   one falling behind it to the right. */
+.slot::before,
+.slot::after {
+  content: "";
+  position: absolute;
+  transition: opacity .3s;
+}
+.slot::before {
+  left: -7%;
+  right: 1%;
+  bottom: -1.6%;
+  height: 3.6%;
+  background: rgba(58,34,8,.55);
+  filter: blur(6px);
+  border-radius: 50%;
+}
+.slot::after {
+  z-index: -1;
+  left: 2%;
+  bottom: -1%;
+  width: 104%;
+  height: 62%;
+  background: linear-gradient(to top, rgba(88,56,18,.5), rgba(88,56,18,0));
+  filter: blur(14px);
+  transform-origin: 0 100%;
+  transform: skewX(-52deg) scaleY(.34);
+}
+/* The parts are flat pieces, each placed by its own matrix (solid() in hub.js) and
+   painted in page order. Nesting them in one 3D scene (preserve-3d) would make the
+   browser cut them along each other's planes, which leaves every edge jagged. */
+.book {
+  position: absolute;
+  inset: 0;
+  perspective: 2400px;
+  opacity: 0;
+  transition: opacity .3s;
+}
+.book.solid {
+  opacity: 1;
+}
+.book > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+  background-size: 100% 100%;
+  will-change: transform;
+}
+/* Nothing to see: these carry the pose of the body, the lid and the latch. */
+.book > .drive {
+  visibility: hidden;
+  transform-origin: 50% 50%;
+  will-change: auto;
+}
+/* 2px larger than the face all round (PAD in hub.js): gild.js draws the outline
+   itself, softened. */
+.book canvas {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+}
+.pick.shut .book > :is(.wall, .bed, .sheet, .leaf, .slab, .stem, .nubs, .in),
+.pick.shut .mini,
+html:not(.lit) .book canvas {
+  display: none;
+}
+/* The book's ribbon, drawn by hub.js. */
+.ribbon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+/* Clear space outside a plain piece lets its edge blend too. */
+.book > :is(.bk, .ly, .slab, .sheet, .leaf, .in, .plate, .rim) {
+  outline: 2px solid transparent;
+}
+.eg.r {
+  width: calc(var(--T) - 6px);
+  height: 97.4%;
+  background: repeating-linear-gradient(90deg,rgba(90,50,0,.34) 0 1px,transparent 1px 3px),linear-gradient(180deg,#8d5b17,#d9a441 22%,#a56f1f 40%,#f0cc74 58%,#fff3c4 64%,#d29a38 72%,#8d5b17) 0 var(--gl,50%)/100% 300%;
+}
+.eg.t,
+.eg.b {
+  width: 97.4%;
+  height: calc(var(--T) - 6px);
+  background: repeating-linear-gradient(0deg,rgba(90,50,0,.34) 0 1px,transparent 1px 3px),linear-gradient(90deg,#8d5b17,#d9a441 22%,#a56f1f 40%,#f0cc74 58%,#fff3c4 64%,#d29a38 72%,#8d5b17) var(--gl,50%) 0/300% 100%;
+}
+.eg.b {
+  background: #a56f1f;
+}
+.pick {
+  -webkit-tap-highlight-color: transparent;   /* no blue flash under a finger */
+  touch-action: pan-y;
+}
+.bk {
+  background: color-mix(in srgb,var(--deep) 72%,#000);
+  border-radius: 0 6px 6px 0;
+}
+.book > .sp {
+  width: var(--T);
+}
+/* Twice its size, and drawn at half scale, so it is still sharp when the book comes near. */
+.book > .pg {
+  width: 194.8%;
+  height: 194.8%;
+  overflow: hidden;
+  background: var(--bg);
+}
+.mini {
+  background: var(--pap);
+}
+.mini {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
   color: var(--ink);
+  text-align: left;
 }
-/* Name and origin read as one line of thought; the count and the way in sit
-   apart at the foot. */
-.region-from {
-  margin-top: 5px;
-  font-size: 0.95rem;
-  color: var(--muted);
+.cv {
+  border-radius: 2px 7px 7px 2px;
 }
-.region-meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 16px;
-  margin-top: auto;
-  padding-top: 26px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: var(--muted);
+.in {
+  border-radius: 7px 2px 2px 7px;
+  background-image: url(shared/book/andela-in-color.webp);
 }
-.region-go {
-  color: color-mix(in oklab, var(--moss) 78%, black);
+/* The edge of a cover board. */
+.slab {
+  background: #142c1f;
+  border-radius: 2px 7px 7px 2px;
 }
-.region-go::after {
-  content: "\2192";
-  display: inline-block;
-  margin-left: 0.6em;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+/* The pages under the first one, and the shade where it bends into the spine. */
+.book > .sheet {
+  width: 97.4%;
+  height: 97.4%;
+  background: linear-gradient(90deg, #cfc4a6, #efe8d3 60%, #f7f1df 98.6%, #b9ab88);
+  box-shadow: inset 0 -1px 0 #b9ab88;
 }
-.region:hover .region-go::after,
-.toy:hover .region-go::after {
-  transform: translateX(4px);
+.glass {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(48, 30, 8, .5), rgba(48, 30, 8, .2) 2.6%, rgba(48, 30, 8, .07) 7%, transparent 11%, transparent 90%, rgba(48, 30, 8, .1));
 }
-@media (prefers-reduced-motion: reduce) {
-  .region,
-  .region-photo,
-  .region-art,
-  .region-go::after {
-    transition: none;
-  }
+/* The first leaf: patterned like the inside of the cover on one side, printed on the
+   other. It darkens as it stands on edge (--bend, hub.js). */
+.book > .leaf {
+  width: 97.4%;
+  height: 97.4%;
+}
+.leaf::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #2a1a06;
+  opacity: calc(var(--bend, 0) * .42);
+}
+.leaf.front {
+  background: linear-gradient(90deg, rgba(8, 14, 50, .6), rgba(8, 14, 50, .12) 6%, transparent 13%), url(shared/book/andela-in-color.webp) 40% 50% / 128% 114%;
+}
+.leaf.back {
+  background-image: url(shared/book/andela-print.webp);
+}
+.lab {
+  font: 500 17px/1.3 "DM Sans",sans-serif;
+}
+.pick:focus-visible {
+  outline-offset: 12px;
+}
+.busy .pick {
+  pointer-events: none;
+}
+.busy .slot::before,.busy .slot::after,.busy .lab,.busy .hello {
+  opacity: 0;
+}
+.lab {
+  transition: opacity .3s;
+}
+.pick.act {
+  z-index: 5;
+}
+.tint {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  background: var(--deep);
+}
+.tint[data-region=lacadia] {
+  background: #0a3a40;
+}
+.row {
+  position: relative;
 }
 
-/* The hero's caption also names the region on the hub. */
-.hero-caption-region {
-  color: var(--cream);
-  opacity: 0.7;
+/* ---------------------------------------------------------------- the Pokédex: a rounded slab built from thin slices */
+
+.ly {
+  border-radius: calc(var(--bh)*.045);
+  background: #8f1c1a;
+}
+.ly:nth-of-type(n+6):nth-of-type(-n+8) {
+  background: #e9c06a;
+}
+.ly:nth-of-type(12) {
+  background: #b32721;
+}
+.pick[data-region=lacadia] .pg {
+  width: 172%;
+  height: 168%;
+  border-radius: calc(var(--bh)*.04);
+  outline: calc(var(--bh)*.03) solid #0a161b;
+}
+/* Its screen is off until it opens: dark glass, then a bright line that spreads
+   into the picture (hub.js). */
+.pick[data-region=lacadia] .pg {
+  background: radial-gradient(120% 90% at 30% 12%, #17475a, #08212c 60%);
+}
+.crt,
+.flash {
+  position: absolute;
+  inset: 0;
+}
+.crt {
+  overflow: hidden;
+  background: var(--bg);
+  clip-path: inset(50%);
+}
+.flash {
+  background: #e9fffb;
+}
+/* The pane over it: fine scan lines, darker corners and the room's light across it. */
+.pick[data-region=lacadia] .glass {
+  border-radius: calc(var(--bh)*.04);
+  background:
+    linear-gradient(112deg, rgba(225, 250, 255, .3) 0 17%, rgba(225, 250, 255, .1) 30%, transparent 30.2% 36%, rgba(225, 250, 255, .13) 36.2% 41%, transparent 41.2%),
+    repeating-linear-gradient(rgba(4, 24, 32, .13) 0 2px, transparent 2px 5px);
+  box-shadow: inset 0 0 calc(var(--bh)*.1) rgba(3, 20, 28, .55), inset 0 0 0 calc(var(--bh)*.004) rgba(170, 230, 240, .4);
+}
+.pick[data-region=lacadia] :is(.cv, .in, .slab) {
+  border-radius: calc(var(--bh)*.045);
+}
+.pick[data-region=lacadia] .in {
+  background-image: url(shared/book/lacadia-in-color.webp);
+}
+.pick[data-region=lacadia] .slab {
+  background: #8f1c1a;
+}
+/* The frame round its screen and the controls on its lid, each a stack of slices. */
+.wall, .bed { border-radius: calc(var(--bh)*.045); }
+.wall { background-image: url(shared/book/lacadia-bed-side.webp); }
+.bed { background-image: url(shared/book/lacadia-bed-color.webp); }
+.stem { background-image: url(shared/book/lacadia-nubs-side.webp); }
+.nubs { background-image: url(shared/book/lacadia-nubs-color.webp); }
+.book > .lit-face {
+  background: none !important;
 }
 
-/* ---------------------------------------------------------------- toys */
+/* Its latch: a thick piece that slides in a track in the lid, with a side that folds
+   down over the edge to hold the body. */
+.book > :is(.rim, .top) {
+  width: calc(var(--bh)*.07867);
+  height: 11.733%;
+  border-radius: calc(var(--bh)*.028) 0 0 calc(var(--bh)*.028);
+}
+.book > .plate {
+  width: calc(var(--T)*.5);
+  height: 11.733%;
+  border-radius: 0 calc(var(--bh)*.014) calc(var(--bh)*.014) 0;
+  background: #14877f;
+  box-shadow: inset 0 0 0 calc(var(--bh)*.006) #d9b061;
+}
+.rim {
+  background: #b98a3d;
+}
+.top {
+  background: #17a199;
+}
 
-/* The team maker: a wide card, three Pokémon standing together in a dark
-   window, the text beside them. */
+/* ---------------------------------------------------------------- team maker */
+
 .toy {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(20px, 3vw, 40px);
-  max-width: 920px;
-  padding: 12px;
-  border-radius: 28px;
-  background: #fff;
-  box-shadow: 0 0 0 1px var(--line);
-  color: var(--ink);
-  text-decoration: none;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.toy:hover,
-.toy:focus-visible {
-  transform: translateY(-4px);
-  outline: none;
-}
-.toy:focus-visible .toy-window {
-  outline: 2px solid var(--moss);
-  outline-offset: 3px;
-}
-.toy-window {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-radius: 18px 18px 18px 90px;
-  background:
-    radial-gradient(ellipse at 50% 90%, rgba(216, 185, 95, 0.28), transparent 60%),
-    var(--forest);
+  gap: clamp(20px, 5vw, 90px);
+  padding: 30px clamp(16px, 7vw, 130px) 34px;
+  background: #f5f3e4;
+  color: #1b3324;
 }
 .toy-mons {
   display: flex;
-  align-items: center;
   justify-content: center;
-  width: 92%;
-  height: 80%;
 }
-.toy-mons img {
-  width: 36%;
+.toy-mon {
+  position: relative;
+  width: 34%;
+  aspect-ratio: 1;
+}
+.toy-mon img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  margin: 0 -3%;
   object-fit: contain;
-  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.45));
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.toy-mons img:nth-child(2) {
-  z-index: 1;
-  width: 42%;
-}
-.toy:hover .toy-mons img:nth-child(1) { transform: translate(-4px, -4px); }
-.toy:hover .toy-mons img:nth-child(2) { transform: translateY(-8px); }
-.toy:hover .toy-mons img:nth-child(3) { transform: translate(4px, -4px); }
-.toy-body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-right: 12px;
 }
 .toy-name {
-  font-family: var(--head);
-  font-weight: var(--name-weight);
-  font-size: clamp(1.8rem, 3vw, 2.4rem);
-  line-height: 1;
+  display: block;
+  font: 700 clamp(2rem, 4vw, 3.4rem) / 1 "Syne", sans-serif;
+  letter-spacing: -0.03em;
 }
 .toy-text {
-  font-size: 0.95rem;
-  line-height: 1.5;
-  color: var(--muted);
+  display: block;
+  max-width: 38ch;
+  margin: 10px 0 18px;
 }
-@media (max-width: 640px) {
+.toy-go {
+  display: inline-block;
+  padding: 10px 22px 11px;
+  background: #e0a52e;
+  color: #2a2008;
+  font-weight: 700;
+}
+
+@media (max-width: 860px) and (orientation: portrait) {
+  .row {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 0;
+    --h: min(33dvh,84vw);
+    padding-top: 3dvh;
+    background: var(--grain), linear-gradient(var(--wall) 46dvh, var(--floor) 46dvh 51dvh, var(--wall) 51dvh 94dvh, var(--floor) 94dvh);
+  }
+  .pick {
+    height: 48dvh;
+    align-content: end;
+    gap: 0;
+    grid-template-rows: auto 5dvh;
+    align-items: center;
+  }
+  .pick .slot {
+    margin-bottom: -1dvh;
+  }
+  .hello {
+    top: 54px;
+    font-size: 1.1rem;
+  }
+  .lab {
+    padding-top: 1dvh;
+    font-size: 16px;
+  }
   .toy {
     grid-template-columns: 1fr;
-  }
-  .toy-body {
-    padding: 0 8px 8px;
+    gap: 14px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .toy,
-  .toy-mons img {
-    transition: none;
-  }
-}
-.toy .region-go {
-  margin-top: 20px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+/* A phone on its side: the introduction moves up beside the logo, clear of the books. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .hello { top: 17px; }
 }

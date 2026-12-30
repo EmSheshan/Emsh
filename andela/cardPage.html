@@ -47,14 +47,9 @@
     />
     <link rel="preload" href="../shared/assets/fonts/rP2Hp2ywxg089UriCZOIHQ.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="../shared/assets/fonts/8vIH7w4qzmVxm2BL9A.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="../shared/assets/fonts/PlayfairDisplay-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- Field-guide Pokémon page: shared/styles.css only for its font faces and
-         type colours; the look is field.css + field-card.css in this region's
-         colours (data/region.css); rendered by field-card.js. -->
-    <link rel="stylesheet" href="../shared/styles.css" />
-    <link rel="stylesheet" href="../shared/field.css" />
+    <link rel="stylesheet" href="../shared/fonts.css" />
+    <link rel="stylesheet" href="../shared/game.css" />
     <link rel="stylesheet" href="data/region.css" />
-    <link rel="stylesheet" href="../shared/field-card.css" />
     <script src="../shared/field.js" type="module"></script>
     <script src="../shared/field-card.js" type="module"></script>
     <link rel="modulepreload" href="../shared/pokeData.js" />
@@ -62,28 +57,35 @@
     <link rel="modulepreload" href="../shared/particles.js" />
     <link rel="preload" href="data/pokedex.csv" as="fetch" crossorigin />
   </head>
-  <body class="field field-card">
+  <body>
     <a class="skip-link" href="#cardContent">Skip to the entry</a>
+    <header class="bar">
+      <a class="logo" href="../index.html"><span class="sign" aria-hidden="true"></span>emsh</a>
+      <details class="switch">
+        <summary>Andela</summary>
+        <div>
+          <a href="../lacadia/index.html">Lacadia</a>
+          <a href="../andela/index.html" aria-current="true">Andela</a>
+        </div>
+      </details>
+      <nav aria-label="Site">
+        <a href="index.html">Pokédex</a>
+      </nav>
+    </header>
 
-    <!-- The Pokémon in its habitat: a window cut into the paper (shared/field.css). -->
-    <section class="hero band" aria-label="Pokémon">
-      <div class="hero-stage" aria-hidden="true"></div>
-      <div class="band-chrome"></div>
-    </section>
-
-    <main class="paper">
-      <aside class="az" aria-labelledby="az-heading">
-        <p class="eyebrow" id="az-heading">Andela encyclopedia</p>
-        <nav id="azIndex" class="az-list" aria-label="Pokémon A to Z"></nav>
-      </aside>
-      <div class="paper-main" id="cardContent" aria-live="polite"></div>
+    <main class="spread">
+      <section class="stage band" aria-label="Pokémon">
+        <div class="hero-stage cut" aria-hidden="true"></div>
+        <div class="band-chrome"></div>
+      </section>
+      <div id="cardContent" aria-live="polite"></div>
     </main>
 
     <footer class="footer">
       <p>
         Fan-made project, not affiliated with or endorsed by Pokémon, Nintendo,
-        Game Freak, or The Pokémon Company. Art &copy; @EmSheshan. Habitat
-        photos from Unsplash.
+        Game Freak, or The Pokémon Company. Art &copy; @EmSheshan. Habitats
+        are painted over photos from Unsplash.
       </p>
     </footer>
   </body>

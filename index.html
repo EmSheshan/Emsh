@@ -12,87 +12,49 @@
       rel="icon"
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='22' y='22' width='56' height='56' fill='%23d8b95f' transform='rotate(45 50 50)'/></svg>"
     />
-    <link rel="preload" href="shared/assets/fonts/PlayfairDisplay-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- The hub uses the same field-guide system as the region pages
-         (shared/field.css); each region card takes its region's colours. -->
-    <link rel="stylesheet" href="shared/styles.css" />
-    <link rel="stylesheet" href="shared/field.css" />
+    <link rel="stylesheet" href="shared/fonts.css" />
+    <link rel="stylesheet" href="shared/game.css" />
     <link rel="stylesheet" href="lacadia/data/region.css" />
     <link rel="stylesheet" href="andela/data/region.css" />
     <link rel="stylesheet" href="hub.css" />
+    <!-- This entry was turned into a dex in place (go() in hub.js), and is being loaded again. -->
+    <script>{ const u = new URL(location.href); if (u.searchParams.has("closing")) { window.emshClosing = u.searchParams.get("closing"); u.searchParams.delete("closing"); history.replaceState(null, "", u); } }</script>
+    <script>{ const r = history.state?.emsh; if (r == "lacadia" || r == "andela") location.replace(r + "/index.html"); }</script>
+    <!-- Coming from a dex: hold still until its book is ready to close (hub.js). -->
+    <script>try { let r = window.emshClosing; try { r ||= sessionStorage.getItem("emsh:closing"); } catch {} if (r && !matchMedia("(prefers-reduced-motion: reduce)").matches) { document.documentElement.dataset.closing = r; } } catch {}</script>
     <script src="hub.js" type="module"></script>
+    <!-- The dex pages' parts, fetched ahead so opening one is seamless. -->
+    <link rel="modulepreload" href="shared/index.js" />
+    <link rel="modulepreload" href="shared/field.js" />
+    <link rel="modulepreload" href="shared/particles.js" />
   </head>
-  <body class="field hub">
-    <!-- Hero: Pokémon from every region, each in its own habitat, cross-fading
-         every few seconds (hub.js). -->
-    <section class="hero" aria-label="emsh">
-      <nav class="hero-nav">
-        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>emsh</a>
-        <a class="hero-link" href="#regions">
-          <span>The regions</span><span class="hero-link-rule" aria-hidden="true"></span>
-        </a>
-      </nav>
-      <div class="hero-stage" aria-hidden="true"></div>
-      <div class="hero-title">
-        <p class="hero-sub">Fan-made Pokémon,<br />drawn by Em</p>
-        <h1 class="hero-word">emsh<span class="hero-spark"></span></h1>
-      </div>
-      <a class="hero-scroll" href="#regions">Choose a region</a>
-      <a class="hero-caption" href="#"><span class="hero-caption-num"></span><span class="hero-caption-name"></span><span class="hero-caption-env"></span></a>
-    </section>
-
-    <main class="paper hub-paper" id="regions">
-      <section class="hub-section">
-        <header class="section-head">
-          <p class="eyebrow">Field guides</p>
-          <h2 class="section-title">The regions</h2>
-        </header>
-
-        <!-- data-region names a folder with data/; hub.js adds the count, the
-             photo and a featured Pokémon. -->
-        <div class="regions">
-          <a class="region" href="lacadia/index.html" data-region="lacadia">
-            <span class="region-window"><span class="region-photo"></span><img class="region-art" alt="" /></span>
-            <span class="region-body">
-              <span class="region-name">Lacadia</span>
-              <span class="region-from">Inspired by Canada</span>
-              <span class="region-meta"><span class="region-count">&nbsp;</span><span class="region-go">Open the field guide</span></span>
-            </span>
-          </a>
-          <a class="region" href="andela/index.html" data-region="andela">
-            <span class="region-window"><span class="region-photo"></span><img class="region-art" alt="" /></span>
-            <span class="region-body">
-              <span class="region-name">Andela</span>
-              <span class="region-from">Inspired by Chile</span>
-              <span class="region-meta"><span class="region-count">&nbsp;</span><span class="region-go">Open the field guide</span></span>
-            </span>
-          </a>
+  <body>
+    <main>
+      <section class="home">
+        <!-- Until the models are ready (hub.js). -->
+        <div class="wait" role="status" aria-label="Loading"><i class="wait-ball"><i></i></i></div>
+        <h1 class="logo"><span class="sign" aria-hidden="true"></span>emsh</h1>
+        <p class="hello">Choose your adventure</p>
+        <div class="row">
+          <i class="tint"></i>
+        <button class="pick" data-r="lacadia" data-region="lacadia" aria-label="Open the Lacadia Pokédex">
+          <!-- Each face lies flat here; hub.js folds them into a solid, drawn in this order, back to front. -->
+          <span class="slot"><span class="book"><s class="drive" data-d="book"></s><s class="drive" data-d="lid"></s><s class="drive" data-d="latch"></s><i class="ly"></i><i class="ly"></i><i class="ly"></i><i class="ly"></i><i class="ly"></i><i class="ly"></i><i class="ly"></i><i class="ly"></i><i class="ly"></i><i class="ly"></i><i class="ly"></i><i class="ly"></i><span class="pg"><span class="crt"><span class="mini"></span><i class="flash"></i></span><i class="glass"></i></span><i class="wall"></i><i class="wall"></i><i class="wall"></i><i class="wall"></i><i class="bed"><canvas data-k="bed"></canvas></i><i class="slab"></i><i class="slab"></i><i class="slab"></i><i class="slab"></i><i class="slab"></i><i class="in"><canvas data-k="in"></canvas></i><i class="stem"></i><i class="stem"></i><i class="stem"></i><i class="stem"></i><i class="stem"></i><i class="stem"></i><i class="nubs"><canvas data-k="nubs"></canvas></i><i class="cv" style="background-image:url(shared/book/lacadia-cover.webp)"><canvas data-k="cover"></canvas></i><i class="plate"></i><i class="rim"></i><i class="rim"></i><i class="rim"></i><i class="top"><canvas data-k="clasp"></canvas></i></span></span>
+          <span class="lab">&nbsp;</span>
+        </button>
+        <button class="pick" data-r="andela" data-region="andela" aria-label="Open the Andela Pokédex">
+          <span class="slot"><span class="book"><s class="drive" data-d="book"></s><s class="drive" data-d="lid"></s><s class="drive" data-d="leaf"></s><i class="bk"></i><i class="sp" style="background-image:url(shared/book/andela-spine.webp)"><canvas data-k="spine"></canvas></i><i class="eg r"></i><i class="eg t"></i><i class="eg b"></i><svg class="ribbon" aria-hidden="true"><linearGradient id="satin" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop/><stop/><stop/><stop/><stop/><stop/><stop/><stop/><stop/><stop/><stop/><stop/></linearGradient><path fill="url(#satin)"/></svg><i class="sheet"></i><i class="sheet"></i><i class="sheet"></i><i class="sheet"></i><span class="pg"><span class="mini"></span><i class="glass"></i></span><i class="slab"></i><i class="slab"></i><i class="slab"></i><i class="slab"></i><i class="in"><canvas data-k="in"></canvas></i><i class="leaf front"></i><i class="leaf back"></i><i class="cv" style="background-image:url(shared/book/andela-cover.webp)"><canvas data-k="cover"></canvas></i></span></span>
+          <span class="lab">&nbsp;</span>
+        </button>
         </div>
-
-      </section>
-
-      <section class="hub-section">
-        <header class="section-head">
-          <p class="eyebrow">Toys</p>
-          <h2 class="section-title">Make a team</h2>
-        </header>
-        <!-- hub.js stands three Pokémon from across the regions in the window. -->
-        <a class="toy" href="team.html">
-          <span class="toy-window"><span class="toy-mons"></span></span>
-          <span class="toy-body">
-            <span class="toy-name">Team maker</span>
-            <span class="toy-text">Pick six from Lacadia and Andela, shinies too. See where the team is weak, then save it as an image.</span>
-            <span class="region-go">Build a team</span>
-          </span>
-        </a>
       </section>
     </main>
 
     <footer class="footer">
       <p>
         Fan-made project, not affiliated with or endorsed by Pokémon, Nintendo,
-        Game Freak, or The Pokémon Company. Art &copy; @EmSheshan. Habitat
-        photos from Unsplash.
+        Game Freak, or The Pokémon Company. Art &copy; @EmSheshan. Habitats
+        are painted over photos from Unsplash.
       </p>
     </footer>
   </body>

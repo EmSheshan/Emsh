@@ -18,6 +18,7 @@
 html[data-region="lacadia"],
 html[data-region="lacadia"] body,
 [data-region="lacadia"] {
+  --tab-round: 99px;
   --forest: #0f3e3c;   /* dark surfaces: tiles, the hero window */
   --moss: #128884;     /* lines and accents */
   --gold: #f87545;     /* highlights and the marker */
@@ -41,9 +42,62 @@ html[data-region="lacadia"] body,
   --band-radius: 0;
   /* The # signs must stay written as %23, or the browser drops the image. */
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='a' width='40' height='40' patternTransform='rotate(45)scale(4)' patternUnits='userSpaceOnUse'%3E%3Crect width='100%25' height='100%25' fill='%23fcf8f3'/%3E%3Cpath fill='none' stroke='%23f9f4ed' stroke-width='4' d='M15 5h10v30H15zM35-5V5H5V-5zm0 40v10H5V35zm0-50h10v30H35zm20 30v10H25V15zm-40 0v10h-30V15zm20 10h10v30H35zm-40 0H5v30H-5zm0-40H5v30H-5z'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='800%25' height='800%25' fill='url(%23a)'/%3E%3C/svg%3E");
+
+  /* The game-style pages (shared/game.css). */
+  --bg: #fdf3e9;  --soft: #f3dfce;  --mid: #0d716e;  --deep: #0c5f5d;  --on: #fff6ec;
+  --pop: #f0b04e;                  /* gold: rules, panels, markers */
+  --pop-ink: #3a2206;              /* text on it */
+  --num: #b1421a;                  /* the coral, dark enough to read on the page */
+  --total: #ffcf7d;                /* gold on the deep teal */
+  --font: "Faculty Glyphic", Georgia, serif;  --w: 400;  --fs: 1.2;
+  /* Its one weight is light: a line in the same colour thickens it. */
+  --w-name: 400;  --name-line: 1.13em;  --w-title: 400;  --thick: 0.04em;  --track: 0;  --track-title: -0.015em;
+  --stripes: none;
+  --pap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 226.274 226.274'%3E%3Cdefs%3E%3Cpattern id='a' width='40' height='40' patternTransform='rotate(45)scale(4)' patternUnits='userSpaceOnUse'%3E%3Cpath fill='none' stroke='%23b1421a' stroke-opacity='0.02' stroke-width='4' d='M15 5h10v30H15zM35-5V5H5V-5zm0 40v10H5V35zm0-50h10v30H35zm20 30v10H25V15zm-40 0v10h-30V15zm20 10h10v30H35zm-40 0H5v30H-5zm0-40H5v30H-5z'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23a)'/%3E%3C/svg%3E");     /* the page pattern, barely there */
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0Q11.500 8.500 20 10 11.500 11.500 10 20 8.500 11.500 0 10 8.500 8.500 10 0z'/%3E%3C/svg%3E");
+  --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5'%3E%3Cpath d='M2.5 0L5 2.5 2.5 5 0 2.5zM2.5 1.5l-1 1 1 1 1-1z' fill-rule='evenodd'/%3E%3C/svg%3E");
 }
 
 /* Marker: a diamond. */
 [data-region="lacadia"][data-region] .hero-spark {
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+/* The scalloped corners of Lacadia's panels and pictures (--s: the size). Small labels and buttons are plain rounds. */
+[data-region="lacadia"] .cut {
+  clip-path: polygon(0px calc(var(--s)*4.4), calc(var(--s)*0.02) calc(var(--s)*4.17), calc(var(--s)*0.07) calc(var(--s)*3.95), calc(var(--s)*0.16) calc(var(--s)*3.73), calc(var(--s)*0.27) calc(var(--s)*3.54), calc(var(--s)*0.42) calc(var(--s)*3.36), calc(var(--s)*0.59) calc(var(--s)*3.21), calc(var(--s)*0.78) calc(var(--s)*3.08), calc(var(--s)*0.99) calc(var(--s)*2.99), calc(var(--s)*0.99) calc(var(--s)*2.99), calc(var(--s)*0.86) calc(var(--s)*2.55), calc(var(--s)*0.87) calc(var(--s)*2.09), calc(var(--s)*1.02) calc(var(--s)*1.66), calc(var(--s)*1.29) calc(var(--s)*1.29), calc(var(--s)*1.66) calc(var(--s)*1.02), calc(var(--s)*2.09) calc(var(--s)*0.87), calc(var(--s)*2.55) calc(var(--s)*0.86), calc(var(--s)*2.99) calc(var(--s)*0.99), calc(var(--s)*2.99) calc(var(--s)*0.99), calc(var(--s)*3.08) calc(var(--s)*0.78), calc(var(--s)*3.21) calc(var(--s)*0.59), calc(var(--s)*3.36) calc(var(--s)*0.42), calc(var(--s)*3.54) calc(var(--s)*0.27), calc(var(--s)*3.73) calc(var(--s)*0.16), calc(var(--s)*3.95) calc(var(--s)*0.07), calc(var(--s)*4.17) calc(var(--s)*0.02), calc(var(--s)*4.4) 0px, calc(100% - var(--s)*4.4) 0px, calc(100% - var(--s)*4.17) calc(var(--s)*0.02), calc(100% - var(--s)*3.95) calc(var(--s)*0.07), calc(100% - var(--s)*3.73) calc(var(--s)*0.16), calc(100% - var(--s)*3.54) calc(var(--s)*0.27), calc(100% - var(--s)*3.36) calc(var(--s)*0.42), calc(100% - var(--s)*3.21) calc(var(--s)*0.59), calc(100% - var(--s)*3.08) calc(var(--s)*0.78), calc(100% - var(--s)*2.99) calc(var(--s)*0.99), calc(100% - var(--s)*2.99) calc(var(--s)*0.99), calc(100% - var(--s)*2.55) calc(var(--s)*0.86), calc(100% - var(--s)*2.09) calc(var(--s)*0.87), calc(100% - var(--s)*1.66) calc(var(--s)*1.02), calc(100% - var(--s)*1.29) calc(var(--s)*1.29), calc(100% - var(--s)*1.02) calc(var(--s)*1.66), calc(100% - var(--s)*0.87) calc(var(--s)*2.09), calc(100% - var(--s)*0.86) calc(var(--s)*2.55), calc(100% - var(--s)*0.99) calc(var(--s)*2.99), calc(100% - var(--s)*0.99) calc(var(--s)*2.99), calc(100% - var(--s)*0.78) calc(var(--s)*3.08), calc(100% - var(--s)*0.59) calc(var(--s)*3.21), calc(100% - var(--s)*0.42) calc(var(--s)*3.36), calc(100% - var(--s)*0.27) calc(var(--s)*3.54), calc(100% - var(--s)*0.16) calc(var(--s)*3.73), calc(100% - var(--s)*0.07) calc(var(--s)*3.95), calc(100% - var(--s)*0.02) calc(var(--s)*4.17), 100% calc(var(--s)*4.4), 100% calc(100% - var(--s)*4.4), calc(100% - var(--s)*0.02) calc(100% - var(--s)*4.17), calc(100% - var(--s)*0.07) calc(100% - var(--s)*3.95), calc(100% - var(--s)*0.16) calc(100% - var(--s)*3.73), calc(100% - var(--s)*0.27) calc(100% - var(--s)*3.54), calc(100% - var(--s)*0.42) calc(100% - var(--s)*3.36), calc(100% - var(--s)*0.59) calc(100% - var(--s)*3.21), calc(100% - var(--s)*0.78) calc(100% - var(--s)*3.08), calc(100% - var(--s)*0.99) calc(100% - var(--s)*2.99), calc(100% - var(--s)*0.99) calc(100% - var(--s)*2.99), calc(100% - var(--s)*0.86) calc(100% - var(--s)*2.55), calc(100% - var(--s)*0.87) calc(100% - var(--s)*2.09), calc(100% - var(--s)*1.02) calc(100% - var(--s)*1.66), calc(100% - var(--s)*1.29) calc(100% - var(--s)*1.29), calc(100% - var(--s)*1.66) calc(100% - var(--s)*1.02), calc(100% - var(--s)*2.09) calc(100% - var(--s)*0.87), calc(100% - var(--s)*2.55) calc(100% - var(--s)*0.86), calc(100% - var(--s)*2.99) calc(100% - var(--s)*0.99), calc(100% - var(--s)*2.99) calc(100% - var(--s)*0.99), calc(100% - var(--s)*3.08) calc(100% - var(--s)*0.78), calc(100% - var(--s)*3.21) calc(100% - var(--s)*0.59), calc(100% - var(--s)*3.36) calc(100% - var(--s)*0.42), calc(100% - var(--s)*3.54) calc(100% - var(--s)*0.27), calc(100% - var(--s)*3.73) calc(100% - var(--s)*0.16), calc(100% - var(--s)*3.95) calc(100% - var(--s)*0.07), calc(100% - var(--s)*4.17) calc(100% - var(--s)*0.02), calc(100% - var(--s)*4.4) 100%, calc(var(--s)*4.4) 100%, calc(var(--s)*4.17) calc(100% - var(--s)*0.02), calc(var(--s)*3.95) calc(100% - var(--s)*0.07), calc(var(--s)*3.73) calc(100% - var(--s)*0.16), calc(var(--s)*3.54) calc(100% - var(--s)*0.27), calc(var(--s)*3.36) calc(100% - var(--s)*0.42), calc(var(--s)*3.21) calc(100% - var(--s)*0.59), calc(var(--s)*3.08) calc(100% - var(--s)*0.78), calc(var(--s)*2.99) calc(100% - var(--s)*0.99), calc(var(--s)*2.99) calc(100% - var(--s)*0.99), calc(var(--s)*2.55) calc(100% - var(--s)*0.86), calc(var(--s)*2.09) calc(100% - var(--s)*0.87), calc(var(--s)*1.66) calc(100% - var(--s)*1.02), calc(var(--s)*1.29) calc(100% - var(--s)*1.29), calc(var(--s)*1.02) calc(100% - var(--s)*1.66), calc(var(--s)*0.87) calc(100% - var(--s)*2.09), calc(var(--s)*0.86) calc(100% - var(--s)*2.55), calc(var(--s)*0.99) calc(100% - var(--s)*2.99), calc(var(--s)*0.99) calc(100% - var(--s)*2.99), calc(var(--s)*0.78) calc(100% - var(--s)*3.08), calc(var(--s)*0.59) calc(100% - var(--s)*3.21), calc(var(--s)*0.42) calc(100% - var(--s)*3.36), calc(var(--s)*0.27) calc(100% - var(--s)*3.54), calc(var(--s)*0.16) calc(100% - var(--s)*3.73), calc(var(--s)*0.07) calc(100% - var(--s)*3.95), calc(var(--s)*0.02) calc(100% - var(--s)*4.17), 0px calc(100% - var(--s)*4.4));
+}
+[data-region="lacadia"] :is(.type, .pill, .form-tabs .plate, .fam-method, .search-input) {
+  clip-path: none;
+  border-radius: 99px;
+}
+
+/* The banner: the name in ivory over a mountain lake. */
+[data-region="lacadia"] .banner {
+  --look-small: 42% 50%;
+  --banner-ink: var(--on);
+  --banner-fs: 1.5;
+  --banner-top: 1%;
+  --shade: 0.5;
+}
+@media (max-width: 700px) {
+  [data-region="lacadia"] .banner {
+    --banner-fs: 1.56;
+  }
+}
+/* Faculty Glyphic hangs lower than Syne. */
+[data-region="lacadia"] .who h1 {
+  line-height: 1.24;
+  margin-bottom: 0.22em;
+}
+[data-region="lacadia"] .scene {
+  background-image: url(../../environments/painted/banner-lake.webp);
+}
+[data-region="lacadia"] .scene--front {
+  background-image: url(../../environments/painted/banner-lake-front.webp);
+}
+
+/* The dex tiles: scooped corners. */
+[data-region="lacadia"] .pokemon .disc {
+  clip-path: polygon(0px calc(var(--k)*1.000), calc(var(--k)*0.195) calc(var(--k)*0.981), calc(var(--k)*0.383) calc(var(--k)*0.924), calc(var(--k)*0.556) calc(var(--k)*0.831), calc(var(--k)*0.707) calc(var(--k)*0.707), calc(var(--k)*0.831) calc(var(--k)*0.556), calc(var(--k)*0.924) calc(var(--k)*0.383), calc(var(--k)*0.981) calc(var(--k)*0.195), calc(var(--k)*1.000) 0px, calc(100% - var(--k)*1.000) 0px, calc(100% - var(--k)*0.981) calc(var(--k)*0.195), calc(100% - var(--k)*0.924) calc(var(--k)*0.383), calc(100% - var(--k)*0.831) calc(var(--k)*0.556), calc(100% - var(--k)*0.707) calc(var(--k)*0.707), calc(100% - var(--k)*0.556) calc(var(--k)*0.831), calc(100% - var(--k)*0.383) calc(var(--k)*0.924), calc(100% - var(--k)*0.195) calc(var(--k)*0.981), 100% calc(var(--k)*1.000), 100% calc(100% - var(--k)*1.000), calc(100% - var(--k)*0.195) calc(100% - var(--k)*0.981), calc(100% - var(--k)*0.383) calc(100% - var(--k)*0.924), calc(100% - var(--k)*0.556) calc(100% - var(--k)*0.831), calc(100% - var(--k)*0.707) calc(100% - var(--k)*0.707), calc(100% - var(--k)*0.831) calc(100% - var(--k)*0.556), calc(100% - var(--k)*0.924) calc(100% - var(--k)*0.383), calc(100% - var(--k)*0.981) calc(100% - var(--k)*0.195), calc(100% - var(--k)*1.000) 100%, calc(var(--k)*1.000) 100%, calc(var(--k)*0.981) calc(100% - var(--k)*0.195), calc(var(--k)*0.924) calc(100% - var(--k)*0.383), calc(var(--k)*0.831) calc(100% - var(--k)*0.556), calc(var(--k)*0.707) calc(100% - var(--k)*0.707), calc(var(--k)*0.556) calc(100% - var(--k)*0.831), calc(var(--k)*0.383) calc(100% - var(--k)*0.924), calc(var(--k)*0.195) calc(100% - var(--k)*0.981), 0px calc(100% - var(--k)*1.000));
 }
