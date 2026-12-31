@@ -3,7 +3,7 @@
   <head>
     <!-- Must be within the first 1024 bytes, so keep it first in <head>. -->
     <meta charset="UTF-8" />
-    <script type="importmap">{"imports":{"./data/abilities.js":"./data/abilities.js?v=eed500d2","./data/moves.js":"./data/moves.js?v=eed500d2","./data/region.js":"./data/region.js?v=eed500d2","../hub.js":"../hub.js?v=eed500d2","../lacadia/data/abilities.js":"../lacadia/data/abilities.js?v=eed500d2","../lacadia/data/canon-wild.js":"../lacadia/data/canon-wild.js?v=eed500d2","../lacadia/data/encounters.js":"../lacadia/data/encounters.js?v=eed500d2","../lacadia/data/moves.js":"../lacadia/data/moves.js?v=eed500d2","../lacadia/data/region.js":"../lacadia/data/region.js?v=eed500d2","../shared/bloom.js":"../shared/bloom.js?v=eed500d2","../shared/field-card.js":"../shared/field-card.js?v=eed500d2","../shared/field.js":"../shared/field.js?v=eed500d2","../shared/gild.js":"../shared/gild.js?v=eed500d2","../shared/index.js":"../shared/index.js?v=eed500d2","../shared/leave.js":"../shared/leave.js?v=eed500d2","../shared/map.js":"../shared/map.js?v=eed500d2","../shared/particles.js":"../shared/particles.js?v=eed500d2","../shared/pokeData.js":"../shared/pokeData.js?v=eed500d2","../shared/region.js":"../shared/region.js?v=eed500d2","../shared/tile.js":"../shared/tile.js?v=eed500d2","../shared/wash.js":"../shared/wash.js?v=eed500d2","../team.js":"../team.js?v=eed500d2"}}</script>
+    <script type="importmap">{"imports":{"./data/abilities.js":"./data/abilities.js?v=24bbc155","./data/moves.js":"./data/moves.js?v=24bbc155","./data/region.js":"./data/region.js?v=24bbc155","../hub.js":"../hub.js?v=24bbc155","../lacadia/data/abilities.js":"../lacadia/data/abilities.js?v=24bbc155","../lacadia/data/canon-wild.js":"../lacadia/data/canon-wild.js?v=24bbc155","../lacadia/data/encounters.js":"../lacadia/data/encounters.js?v=24bbc155","../lacadia/data/moves.js":"../lacadia/data/moves.js?v=24bbc155","../lacadia/data/region.js":"../lacadia/data/region.js?v=24bbc155","../shared/bloom.js":"../shared/bloom.js?v=24bbc155","../shared/field-card.js":"../shared/field-card.js?v=24bbc155","../shared/field.js":"../shared/field.js?v=24bbc155","../shared/gild.js":"../shared/gild.js?v=24bbc155","../shared/index.js":"../shared/index.js?v=24bbc155","../shared/leave.js":"../shared/leave.js?v=24bbc155","../shared/map.js":"../shared/map.js?v=24bbc155","../shared/particles.js":"../shared/particles.js?v=24bbc155","../shared/pokeData.js":"../shared/pokeData.js?v=24bbc155","../shared/region.js":"../shared/region.js?v=24bbc155","../shared/tile.js":"../shared/tile.js?v=24bbc155","../shared/wash.js":"../shared/wash.js?v=24bbc155","../team.js":"../team.js?v=24bbc155"}}</script>
 
     <!-- Fonts are self-hosted (see @font-face in styles.css + assets/fonts/),
          so there's no Google Fonts origin to preconnect to. Preload the primary
@@ -29,12 +29,12 @@
     <script>try{if(sessionStorage.getItem("emsh:opening")){sessionStorage.removeItem("emsh:opening");document.documentElement.dataset.arriving=""}}catch{}</script>
     <link rel="preload" as="image" href="../environments/painted/wash.webp">
     <link rel="preload" as="image" href="../environments/painted/wash-bleed.webp">
-    <link rel="stylesheet" href="../shared/fonts.css?v=eed500d2" />
+    <link rel="stylesheet" href="../shared/fonts.css?v=24bbc155" />
     <!-- The editorial field-guide look (shared/field.css), in this region's
          colours (data/region.css). -->
-    <link rel="stylesheet" href="../shared/game.css?v=eed500d2" />
-    <link rel="stylesheet" href="data/region.css?v=eed500d2" />
-    <script src="../shared/field.js?v=eed500d2" type="module"></script>
+    <link rel="stylesheet" href="../shared/game.css?v=24bbc155" />
+    <link rel="stylesheet" href="data/region.css?v=24bbc155" />
+    <script src="../shared/field.js?v=24bbc155" type="module"></script>
 
 
     <link
@@ -93,8 +93,8 @@
          (index.js → pokeData.js, a serial round-trip each), which delays
          creation of the LCP <img> element and shows up as LCP "render delay".
          modulepreload fetches + compiles them in parallel now. -->
-    <link rel="modulepreload" href="../shared/index.js?v=eed500d2" />
-    <link rel="modulepreload" href="../shared/pokeData.js?v=eed500d2" />
+    <link rel="modulepreload" href="../shared/index.js?v=24bbc155" />
+    <link rel="modulepreload" href="../shared/pokeData.js?v=24bbc155" />
 
     <!-- The dex data is a small CSV fetched by pokeData.js. Preload it so the
          request starts during initial parse rather than after the module runs. -->
@@ -153,6 +153,6 @@
       </svg>
     </button>
 
-    <script src="../shared/index.js?v=eed500d2" type="module"></script>
+    <script src="../shared/index.js?v=24bbc155" type="module"></script>
   </body>
 </html>
