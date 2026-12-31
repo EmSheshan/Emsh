@@ -112,7 +112,7 @@ export const areas = [
 // (The three big cities are areas of their own, above.)
 export const towns = [
   { id: "flannel", in: "amberleaf", name: "Lodenne Town", kind: "Starting town", start: true,
-    text: "A quiet town in the maple woods. Professor Lodenne keeps his lab here. He is a dark, moody man who walks with a cane and says little about his research.",
+    text: "A quiet town in the maple woods. Professor Yew keeps his lab here. He is a dark, moody man who walks with a cane and says little about his research.",
     starters: "springbun basilly purluxe" },
   { id: "corduroy", in: "goldenrow", name: "Corduvale Town", kind: "Farm town",
     text: "A farming town surrounded by plowed fields. Its windmill can be seen from across the prairie.",
