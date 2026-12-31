@@ -5,7 +5,7 @@ The land is traced from the outlines and area seeds below. Towns, trees and moun
 the pieces of the kit in extra-art/map-kit/ (cut out by tools/map-kit.py), with a few of our
 own for what it lacks. Needs numpy and Pillow.
 Area ids match lacadia/data/encounters.js."""
-import json, math, random
+import json, math, random, re
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
@@ -69,20 +69,16 @@ def fill(pts):
     im = Image.new("1", (W//C, H//C)); ImageDraw.Draw(im).polygon([(x/C, y/C) for x, y in chaikin(pts)], fill=1)
     return np.array(im)
 yy, xx = np.mgrid[0:H//C, 0:W//C]*C
-wx = noise(1,60)*9 + noise(2,24)*5; wy = noise(3,60)*9 + noise(4,24)*5      # ragged coasts
-def warp(m, k=1.0):
-    return m[np.clip(((yy+wy*k)/C).astype(int),0,H//C-1), np.clip(((xx+wx*k)/C).astype(int),0,W//C-1)]
-
 lab = np.full((H//C, W//C), -1)
-bx, by = xx+noise(5,70)*26+noise(6,26)*8, yy+noise(7,70)*26+noise(8,26)*8   # wandering borders
+bx, by = xx+noise(5,70)*18, yy+noise(7,70)*18   # wandering borders
 best = np.full(lab.shape, 1e9); near = np.zeros(lab.shape, int)
 for a, ss in SEEDS.items():
     for sx, sy in ss:
         d = (bx-sx)**2+(by-sy)**2; m = d < best; best[m] = d[m]; near[m] = IDS.index(a)
-land = warp(fill(MAIN)); lab[land] = near[land]
+land = fill(MAIN); lab[land] = near[land]
 for a, shapes in ISLES.items():
-    for s in shapes: lab[warp(fill(s))] = IDS.index(a)
-for s in LAKES: lab[warp(fill(s), .5) & land] = IDS.index("lakes")
+    for s in shapes: lab[fill(s)] = IDS.index(a)
+for s in LAKES: lab[fill(s) & land] = IDS.index("lakes")
 
 # Drop stray crumbs: anything small that is cut off from its area joins its neighbour.
 def comps(mask):
@@ -122,14 +118,49 @@ def walk(a, step):
 for a in [n for n in adj if len(adj[n]) != 2] + list(adj):
     for s in adj[a]:
         if (a, s[0]) not in used: arcs.append(walk(a, s))
-def smooth(pts, sig=2.6):
-    p = np.array(pts, float)*C; k = np.arange(-9, 10); g = np.exp(-(k/sig)**2/2); g /= g.sum()
-    if pts[0] == pts[-1]:
-        q = p[:-1]; n = len(q); s = sum(q[(np.arange(n)+i) % n]*w for i, w in zip(k, g)); s = np.vstack([s, s[:1]])
-    else:
-        n = len(p); e = np.vstack([2*p[0]-p[1:10][::-1] if n > 10 else np.repeat(p[:1], 9, 0), p, 2*p[-1]-p[-10:-1][::-1] if n > 10 else np.repeat(p[-1:], 9, 0)])
-        s = np.stack([np.convolve(e[:, i], g, "valid") for i in (0, 1)], 1); s[0], s[-1] = p[0], p[-1]
-    return rdp(s, .45)
+# The Galar look: every line runs straight, upright or at 45 degrees, with rounded corners.
+G = 10                           # corners stand on a grid this wide
+def octi(p, near=None):
+    """The points of p joined by level, upright and diagonal lines."""
+    q = [tuple(int(round(v/G))*G for v in a) for a in p]; out = [q[0]]
+    for b in q[1:]:
+        a = out[-1]; dx, dy = b[0]-a[0], b[1]-a[1]; m = min(abs(dx), abs(dy))
+        if not dx and not dy: continue
+        if m and abs(dx) != abs(dy):
+            sx, sy = (m if dx > 0 else -m), (m if dy > 0 else -m)
+            both = [(a[0]+sx, a[1]+sy), (b[0]-sx, b[1]-sy)]     # diagonal first, or straight first
+            if near is not None: both.sort(key=lambda c: np.hypot(*(near-c).T).min())
+            elif len(out) > 1:
+                u = np.subtract(a, out[-2]); both.sort(key=lambda c: -np.dot(u, np.subtract(c, a))/np.hypot(*np.subtract(c, a)))
+            out.append(both[0])
+        out.append(b)
+    return tidy(out)
+def tidy(q):
+    i = 1
+    while i < len(q)-1:          # drop doubled points, points on a straight line and there-and-back spikes
+        (ax, ay), (bx_, by_), (cx, cy) = q[i-1:i+2]
+        if (bx_-ax)*(cy-by_) == (by_-ay)*(cx-bx_): del q[i]; i = max(1, i-1)
+        else: i += 1
+        if len(q) > 1 and q[i-1] == q[min(i, len(q)-1)] and i < len(q): del q[i]; i = max(1, i-1)
+    return q
+def rounded(q, rad=11):
+    q = [np.array(v, float) for v in q]; out = [q[0]]
+    for a, b, c in zip(q, q[1:], q[2:]):
+        u, v = a-b, c-b; lu, lv = np.hypot(*u), np.hypot(*v); d = min(rad, lu/2, lv/2)
+        s, e = b+u/lu*d, b+v/lv*d
+        out += [s*(1-t)**2+2*b*t*(1-t)+e*t*t for t in (0, .25, .5, .75, 1)]
+    return np.array(out+[q[-1]])
+def ringed(q, rad=11):
+    """A closed outline: starts in the middle of a side, so every corner gets rounded."""
+    i = max(range(len(q)-1), key=lambda i: math.dist(q[i], q[i+1])); q = q[:-1]; q = q[i+1:]+q[:i+1]
+    m = ((q[0][0]+q[-1][0])/2, (q[0][1]+q[-1][1])/2)
+    return rounded([m]+q+[m], rad)
+def smooth(pts):
+    raw = np.array(pts, float)*C; q = octi(rdp(raw, 9), raw)
+    if len(q) < 3: return np.array([q[0], q[-1]], float)
+    return ringed(q) if pts[0] == pts[-1] and len(adj[pts[0]]) == 2 else rounded(q)
+geo = lambda p, rad=16: ringed(octi(list(p)+[p[0]]), rad)      # a closed shape in the same style
+line = lambda p, rad=16: rounded(octi(p), rad)                 # and a road or river
 def rdp(p, eps):
     if len(p) < 3: return p
     a, b = p[0], p[-1]; d = b-a; L = np.hypot(*d)
@@ -137,6 +168,7 @@ def rdp(p, eps):
     i = int(dist.argmax())
     return np.vstack([rdp(p[:i+1], eps)[:-1], rdp(p[i:], eps)]) if dist[i] > eps else np.array([a, b])
 arcs = [(smooth(p), l, r, p[0], p[-1]) for p, l, r in arcs]
+raw_lab = lab
 def rings(want):
     """Closed outlines round the cells for which want(label) holds."""
     pool = [(p, s, e) for p, l, r, s, e in arcs if want(l) != want(r)]; out = []
@@ -150,6 +182,11 @@ def rings(want):
     return out
 n1 = lambda v: f"{v:.1f}".rstrip("0").rstrip(".")
 def path(rs): return "".join("M"+" ".join(f"{n1(x)} {n1(y)}" for x, y in r[:-1])+"Z" for r in rs)
+grid = Image.new("I", (W//C, H//C), 0)       # who owns each cell, now that the lines are straight
+for i in range(len(IDS)):
+    for ring in rings(lambda l: l == i): ImageDraw.Draw(grid).polygon([(x/C, y/C) for x, y in ring], fill=i+1) if len(ring) > 2 else None
+for ring in rings(lambda l: l == IDS.index("lakes")): ImageDraw.Draw(grid).polygon([(x/C, y/C) for x, y in ring], fill=IDS.index("lakes")+1)
+lab = np.array(grid)-1
 def blob(pts, n=3): return "M"+" ".join(f"{n1(x)} {n1(y)}" for x, y in chaikin(pts, n))+"Z"
 
 # ---------- little drawings (each stands on 0,0; light from the left) ----------
@@ -179,7 +216,7 @@ SY = {
  "arch": '<path fill="#6d7f95" d="M-24 0L-20-30-6-40 12-37 22-24 24 0H11C11-14 8-22 0-22-9-22-11-12-11 0Z"/><path fill="#54647b" d="M12-37L22-24 24 0H11C11-14 8-22 0-22 6-26 10-30 12-37Z"/>',
  "igloo": '<path fill="#fff" d="M-14 0C-14-18 14-18 14 0Z"/><path fill="#cfe6ee" d="M2-13.500C9-13 14-8 14 0H4Z"/><path fill="#6b9fb5" d="M-6 0C-6-8 3-8 3 0Z"/>',
  "tail": '<path fill="#4b7fa8" d="M-4 2C-3-6-3-9-5-12-10-12-16-16-17-23-10-23-3-21 0-15 3-21 10-23 17-23 16-16 10-12 5-12 3-9 3-6 5 2Z"/><path fill="#fff" opacity=".8" d="M-13 3C-8-1 8-1 14 3 6 5-6 5-13 3Z"/>',
- "wave": '<path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55" d="M-11 0C-8-4-4-4 0 0 4-4 8-4 11 0"/>',
+ "wave": '<path fill="none" stroke="#d9efee" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" d="M-21-6l6-4 7 4 7-4 7 4 7-4 7 4M-21 0l6-4 7 4 7-4 7 4 7-4 7 4M-21 6l6-4 7 4 7-4 7 4 7-4 7 4"/>',
  "agave": '<path fill="#4f9d74" d="M0 0L-10-7-3-5-6-14-1-7 0-16 2-7 7-14 4-5 11-7Z"/><path fill="#357c5e" d="M0 0L0-16 2-7 7-14 4-5 11-7Z"/>',
  "reed": '<path stroke="#4f8a55" stroke-width="1.800" fill="none" d="M-4 0C-4-7-6-10-7-13M0 0V-16M4 0C4-7 6-9 7-12"/><path stroke="#8a5a3a" stroke-width="3.200" stroke-linecap="round" d="M0-13V-17M-7-11L-7.500-14"/>',
  "pond": '<path fill="#6abfc5" d="M-24 0C-24-8-8-10 2-9 14-11 26-6 24 1 22 8 6 9-4 8-16 9-24 6-24 0Z"/><path fill="#a5dcdd" d="M-16-1C-12-5-2-6 4-5-2-3-10-3-16-1Z"/><path fill="#5da85e" d="M6 2A5 2.600 0 1 0 14 0L10 2ZM-10 4A4 2 0 1 0-4 3L-7 4Z"/><path fill="#f49ab4" d="M9-1l1.500-3 1.500 3-1.500 1z"/>',
@@ -204,20 +241,21 @@ TOWNS = {  # area: x, y of the middle, room round it, and what stands there (dra
  "goldpan": [(150,268,44,"mine 0 -4 1.1,cottage4 26 2 .5,town3 -24 4 .5")],
  "crownspine": [(354,626,34,"spring 0 6 .55,pagoda 0 -12 .5")],
  "hoodoo": [(482,752,44,"cottage4 -26 6 .55,cottage1 26 6 .55,gym-fighting 0 14 .52")],
+ "ironquartz": [(862,622,50,"gym-dragon 0 14 .74")],
  "stillspruce": [(540,360,34,"gym-grass 0 6 .5"),(620,470,30,"pond 0 0 1.1"),(500,410,34,"pond 0 0 1.3")],
 }
 PEAKS = [(306,344),(334,392),(300,420),(352,446),(330,500),(366,520),(318,556)]
 GYMS = {"maplegate":1,"carillon":2,"fathom":3,"barrens":4,"stillspruce":5,"goldenrow":6,"halcyon":7,"hoodoo":8}   # as in encounters.js
-SPOT = {("amberleaf",0):"flannel",("goldenrow",0):"corduroy",("fathom",1):"lace",("hoodoo",0):"suede",("rookrock",0):"calico",("crownspine",0):"terry",("stillspruce",0):"tweed",("goldpan",0):"lame",("barrens",2):"organza"}   # towns you can point at (towns in encounters.js)
+SPOT = {("amberleaf",0):"flannel",("goldenrow",0):"corduroy",("fathom",1):"lace",("hoodoo",0):"suede",("rookrock",0):"calico",("crownspine",0):"terry",("stillspruce",0):"tweed",("goldpan",0):"lame",("barrens",2):"organza",("ironquartz",0):"damask"}   # towns you can point at (towns in encounters.js)
 MARKS = [(a, k, x+int(dx), y+int(dy), float(z), 0) for a, ts in TOWNS.items() for n, (x, y, r, w) in enumerate(ts) if (a, n) not in SPOT for k, dx, dy, z in [i.split() for i in w.split(",")]]
 MARKS += [("crownspine", ("snowmount2","snowmount1","snowmount3")[i % 3], x, y, (.56,.5,.5)[i % 3], 0) for i, (x, y) in enumerate(PEAKS)]
 MARKS += [("cinder","redmount2",184,456,.95,0),("cinder","lava",198,457,.95,0),("cinder","smoke",196,382,.8,0),("cinder","smoke",214,368,.55,0),("cedarveil","temple",222,640,1.15,0),("sunscour","pyramid",382,826,1.25,0),
- ("loonsong","pond",736,640,1.6,0),("loonsong","pond",716,766,1.3,0),("loonsong","pond",776,590,.9,0),("ironquartz","crystal",868,668,1.8,0),
+ ("loonsong","pond",736,640,1.6,0),("loonsong","pond",716,766,1.3,0),("loonsong","pond",776,590,.9,0),("ironquartz","crystal",900,700,1.7,0),
  ("stonewake","stones",1100,436,.7,0),("stonewake","stones",1242,434,.45,0),("veiled","arch",168,818,.95,0),("glasscrown","snowmount2",920,122,.85,0),("glasscrown","snowmount1",556,126,.7,0),
  ("hollowbell","tail",830,360,1.3,0),("hollowbell","shard1",780,300,.7,0),("hollowbell","shard3",812,306,.7,0),("hollowbell","shard2",888,432,.55,0),
- ("abyssal","tail",66,560,1.0,0),("abyssal","wave",70,820,1.2,0),("abyssal","wave",110,900,1.2,0),("abyssal","wave",30,760,1,0),("lakes","boat1",856,786,.3,0)]
+ ("abyssal","tail",66,560,1.0,0),("lakes","boat1",856,786,.3,0)]
 CLEAR = [(a, x, y, r) for a, ts in TOWNS.items() for x, y, r, _ in ts]+[("crownspine",x,y-12,30) for x, y in PEAKS]+[("cinder",184,440,66),("cedarveil",222,630,40),("sunscour",382,816,42),("loonsong",736,640,44),("loonsong",716,762,36),("loonsong",776,590,26),
- ("ironquartz",868,656,38),("stonewake",1100,424,44),("stonewake",1242,428,28),("veiled",168,812,26),("glasscrown",920,104,60),("glasscrown",556,112,50)]
+ ("ironquartz",900,690,34),("stonewake",1100,424,44),("stonewake",1242,428,28),("veiled",168,812,26),("glasscrown",920,104,60),("glasscrown",556,112,50)]
 GROW = {  # what covers an area: drawing:share, spacing, how much of the land it fills
  "goldpan":("gold:4 goldmount1:2 goldmount3:1 goldgrass:1 spruce:1",22,.75),"cinder":("redmount1:2 redmount3:2 mount3:1 bare:1 rock:1",26,.85),"cedarveil":("spruce:4 tree:2 fell3:1",17,.95),"halcyon":("tree2:2 tree:1",20,.6),
  "crownspine":("spruce:3 tree:2",20,.8),"sunscour":("dune:3 palm:2 agave:1",28,.7),"barrens":("palefell2:1 shard3:2 snowtree:3 palebare:1 palegrass:2",32,.7),"stillspruce":("spruce:5 tree:3 fell1:1 fell2:1",20,.72),
@@ -226,13 +264,9 @@ GROW = {  # what covers an area: drawing:share, spacing, how much of the land it
  "fathom":("tree2:3 tree:2 flowers:1 hill:1",21,.6),"veiled":("ghostpine:1",16,.85),"rookrock":("rock:1 tree:3 greenmount3:1 hill:1",24,.7),"glasscrown":("snowmount2:2 snowmount3:1 shard1:1 shard3:1 snowtree:2",30,.8)}
 ROADS = [[(1000,846),(1016,790),(1012,730),(1060,716),(1128,762)],[(1128,762),(1190,740),(1256,732),(1330,744),(1406,718)],[(1012,730),(930,706),(868,676),(800,690),(716,724),(592,716)],[(592,716),(540,732),(470,752),(420,782),(382,822)],[(382,822),(330,806),(272,772)],[(272,772),(250,706),(222,640)],[(420,782),(384,700),(352,622)],[(352,622),(410,570),(480,470),(520,420),(540,330),(560,262)],[(222,640),(236,560),(212,500),(180,452),(150,360),(150,268)],[(150,268),(250,250),(400,276),(560,262)],[(520,420),(590,490),(690,570),(700,680),(716,724)],[(1128,762),(1080,700),(1060,600),(1080,500),(1100,432),(1236,430)]]
 RIVERS = [[(1000,800),(1046,782),(1068,752),(1066,712),(1090,684),(1112,640)],[(344,628),(316,650),(290,646),(262,676),(222,696)],[(356,616),(398,634),(430,618),(476,646),(520,640),(560,622),(604,644),(650,622),(720,640)],[(520,392),(474,376),(446,336),(398,328),(372,284),(326,268),(306,222),(262,160)],[(740,640),(752,606),(782,588),(778,546),(800,528),(802,480)]]
-FERRIES = [[(1500,560),(1450,360),(1310,220),(1190,232),(1040,232),(930,262),(870,320)],[(870,320),(884,240),(900,196)],[(272,772),(228,804),(166,812)],[(1406,718),(1462,690),(1494,630)],[(560,262),(566,180),(556,118)]]
-def curve(p):
-    d = f"M{p[0][0]} {p[0][1]}"
-    for i in range(len(p)-1):
-        a, b, c, e = p[max(i-1,0)], p[i], p[i+1], p[min(i+2,len(p)-1)]
-        d += "C"+" ".join(n1(v) for v in (b[0]+(c[0]-a[0])/6, b[1]+(c[1]-a[1])/6, c[0]-(e[0]-b[0])/6, c[1]-(e[1]-b[1])/6, c[0], c[1]))
-    return d
+FERRIES = [[(1500,560),(1450,360),(1310,220),(1190,232),(1040,232),(930,262),(870,320)],[(870,320),(880,240),(930,190)],[(272,772),(228,804),(166,812)],[(1406,718),(1462,690),(1494,630)],[(560,262),(566,180),(556,118)]]
+ROADS, RIVERS, FERRIES = ([line(p) for p in ls] for ls in (ROADS, RIVERS, FERRIES))
+def curve(p): return "M"+" ".join(f"{n1(x)} {n1(y)}" for x, y in p)
 def along(p, step=6):
     out = []
     for (a,b),(c,d) in zip(p, p[1:]):
@@ -247,7 +281,7 @@ def inside(i, x, y, r):
 thick = noise(11, 80)
 def grow(a):
     if a not in GROW: return []
-    spec, gap, share = GROW[a]; i = IDS.index(a)
+    spec, gap, share = GROW[a]; gap *= 1.15; share *= .88; i = IDS.index(a)
     kinds = [k.split(":") for k in spec.split()]; bag = [k for k, n in kinds for _ in range(int(n))]
     ys, xs = np.nonzero(lab == i); cells = list(zip(xs*C, ys*C)); rnd.shuffle(cells); put = []
     cut = np.quantile(thick[lab == i], 1-share)
@@ -272,38 +306,72 @@ shape = {a: path(rings(lambda l, i=i: l == i)) for i, a in enumerate(IDS)}
 o += [f'<path id="s-{a}" d="{d}"/><clipPath id="c-{a}"><use href="#s-{a}"/></clipPath>' for a, d in shape.items()]
 road = "".join(curve(r) for r in ROADS); river = "".join(curve(r) for r in RIVERS)
 o += [f'<path id="roads" d="{road}" fill="none"/><path id="rivers" d="{river}" fill="none"/><path id="isle" d="{island}"/></defs>']
-o += [f'<rect class="sea" width="{W}" height="{H}"/>',
-      '<g class="shoals" stroke-linejoin="round"><use href="#isle" class="shoal3"/><use href="#isle" class="shoal2"/><use href="#isle" class="shoal1"/></g>']
-waves = []
-for _ in range(4000):
-    x, y = rnd.uniform(20, W-20), rnd.uniform(20, H-20); a, b = int(y/C), int(x/C)
-    if (lab[max(0,a-24):a+24, max(0,b-24):b+24] >= 0).any() or any((x-u)**2+(y-v)**2 < 110**2 for u, v in waves): continue
-    waves.append((x, y))
-o += ['<g aria-hidden="true">'+"".join(use("wave", x, y, .9) for x, y in waves)+use("shard1",246,62,.6)+use("shard3",276,70,.6)+use("shard2",1210,120,.7)+use("shard3",1244,128,.7)+use("shard1",1336,250,.5)+use("shard3",660,166,.45)+use("boat2",1500,770,.42)+"</g>"]
+# The moving water: shared/map.js lifts each .drift group into a layer of its own, so the
+# browser can slide it along without redrawing the map.
+def spread(n, gap, keep, margin):
+    out = []
+    for _ in range(5000):
+        x, y = rnd.uniform(24, W-24), rnd.uniform(24, H-24); a, b, m = int(y/C), int(x/C), margin//C
+        if (lab[max(0,a-m):a+m, max(0,b-m):b+m] >= 0).any() or any(math.dist((x, y), q) < gap for q in out+keep): continue
+        out.append((x, y))
+    return out[:n]
+clouds = spread(9, 260, [(830,340),(80,560),(90,820),(1500,770)], 64); waves = spread(60, 104, clouds, 44)
+o += ['<g class="drift glow"><use href="#isle"/></g>',
+      *(f'<g class="drift swell{k+1}">'+"".join(use("wave", x, y, .9) for x, y in waves[k::3])+"</g>" for k in range(3)),
+      '<g class="drift clouds">'+"".join(use("cloud", x, y+10, .62) for x, y in clouds)+"</g>",
+      '<g aria-hidden="true">'+use("shard1",246,62,.6)+use("shard3",276,70,.6)+use("shard2",1210,120,.7)+use("shard3",1244,128,.7)+use("shard1",1336,250,.5)+use("shard3",660,166,.45)+use("boat2",1500,770,.42)+"</g>"]
 def area(a, body): return f'<g class="area" id="a-{a}" data-area="{a}" tabindex="0" role="button">{body}</g>'
 def marks(a): return [(y, k, x, s) for ar, k, x, y, s, _ in MARKS if ar == a]
 for a, pts in WATERS.items():
-    o.append(area(a, f'<path class="water" d="{blob(pts)}"/>'+"".join(use(k, x, y, s) for y, k, x, s in sorted(marks(a)))))
+    o.append(area(a, f'<path class="water" d="{path([geo(pts, 30)])}"/>'+"".join(use(k, x, y, s) for y, k, x, s in sorted(marks(a)))))
 o.append('<g class="ferry" fill="none">'+"".join(f'<path d="{curve(f)}"/>' for f in FERRIES)+"</g>")
-o.append('<use href="#isle" class="cliff" y="13"/>')
+o.append('<use href="#isle" class="shore"/>')
+RELIEF = {**dict.fromkeys("crownspine cinder stonewake ironquartz glasscrown barrens veiled goldpan cedarveil stillspruce".split(), "peaks"), **dict.fromkeys("goldenrow sunscour hoodoo loonsong".split(), "plots")}   # the rest: round hills
+def relief(a):
+    """Large flat shapes in the ground's own colour: peaks, hills or plots."""
+    ys, xs = np.nonzero(lab == IDS.index(a)); kind = RELIEF.get(a, "hills"); put = []; d = ""
+    for _ in range(400):
+        j = rnd.randrange(len(ys)); x, y = int(xs[j]*C), int(ys[j]*C)
+        if len(put) < max(4, len(ys)//520) and all(math.hypot(x-u, (y-v)*1.6) > 50 for u, v in put): put.append((x, y))
+    for x, y in sorted(put, key=lambda q: q[1]):
+        w = rnd.choice((26, 34, 42))
+        if kind == "peaks": d += f"M{x-w} {y+14}L{x-w*.3:.0f} {y-w*1.1:.0f} {x} {y-w*.55:.0f} {x+w*.25:.0f} {y-w*.8:.0f} {x+w*.9:.0f} {y+14}Z"
+        elif kind == "hills": d += f"M{x-w} {y+12}A{w} {w*.8:.0f} 0 0 1 {x+w} {y+12}Z"
+        else: h = w*.55; d += path([geo([(x-w,y-h),(x+w,y-h),(x+w,y+h),(x-w,y+h)], 9)])
+    return d
+SLABS = {"halcyon": [(222,738),(344,738),(344,796),(222,796)], "maplegate": [(906,826),(1096,826),(1096,884),(906,884)], "carillon": [(1058,742),(1190,742),(1190,792),(1058,792)]}   # paved ground
 top = lambda a: np.quantile(np.nonzero(lab == IDS.index(a))[0], .5)*C
 for a in sorted(IDS, key=lambda a: (a != "lakes", top(a))):
-    t, d, p = STY[a]; i = IDS.index(a); ys, xs = np.nonzero(lab == i); pat = ""
-    for _ in range(max(3, len(ys)//1500)):
-        j = rnd.randrange(len(ys)); x, y, r = xs[j]*C, ys[j]*C, rnd.uniform(22, 46)
-        pat += blob([(x+r*rnd.uniform(.7,1.3)*math.cos(q*math.pi/4), y+r*.55*rnd.uniform(.7,1.3)*math.sin(q*math.pi/4)) for q in range(8)], 2)
-    b = f'<use href="#s-{a}" y="{9}" fill="{d}"/><use href="#s-{a}" class="top" fill="{t}"/><g clip-path="url(#c-{a})"><path fill="{p}" d="{pat}"/>'
-    if a == "lakes": b = f'<use href="#s-{a}" class="top" fill="{t}"/><g clip-path="url(#c-{a})"><use href="#s-{a}" fill="none" stroke="{d}" stroke-width="7" y="2"/>'
-    else: b += '<use href="#rivers" class="river"/><use href="#roads" class="road-e"/><use href="#roads" class="road"/>'
+    t, d, p = STY[a]; slab = f'<path class="slab" d="{path([geo(SLABS[a], 14)])}"/>' if a in SLABS else ""
+    b = f'<use href="#s-{a}" class="top" fill="{t}"/><g clip-path="url(#c-{a})"><path fill="{p}" d="{relief(a) if a != "lakes" else ""}"/>{slab}'
+    if a == "lakes": b = f'<use href="#s-{a}" class="top" fill="{t}"/><g clip-path="url(#c-{a})"><use href="#s-{a}" class="lake-e"/>'
+    else: b += '<use href="#rivers" class="river"/><use href="#roads" class="road"/>'
     b += f'</g><use href="#s-{a}" class="ring"/>'
     b += "".join(use(k, x, y, s) for y, k, x, s in sorted(grow(a)+marks(a)))
     for (ar, n), town in SPOT.items():
         if ar != a: continue
         x, y, r, w = TOWNS[a][n]; parts = sorted((y+int(dy), k, x+int(dx), float(z)) for k, dx, dy, z in [i.split() for i in w.split(",")])
-        b += f'<g class="area town" id="a-{town}" data-area="{town}" tabindex="0" role="button"><circle class="hit" cx="{x}" cy="{y-8}" r="{min(r, 42)}"/><ellipse class="pad" cx="{x}" cy="{y+3}" rx="{min(r+4, 58)}" ry="{min(r*.5, 25):.0f}"/>'+"".join(use(k, u, v, z) for v, k, u, z in parts)+"</g>"
+        b += f'<g class="area town" id="a-{town}" data-area="{town}" tabindex="0" role="button"><circle class="hit" cx="{x}" cy="{y-8}" r="{min(r, 42)}"/><path class="pad" d="{path([geo([(x-min(r,54),y-16),(x+min(r,54),y-16),(x+min(r,54),y+24),(x-min(r,54),y+24)], 12)])}"/>'+"".join(use(k, u, v, z) for v, k, u, z in parts)+"</g>"
     o.append(area(a, b))
 x, y = TOWNS["amberleaf"][0][:2]
 o.append(f'<g class="start" transform="translate({x} {y-46})"><path d="M-40 -34H40A14 14 0 0 1 40 -6H9L0 6L-9 -6H-40A14 14 0 0 1 -40 -34Z"/><text y="-12.500" text-anchor="middle">START</text></g>')
+x, y = TOWNS["ironquartz"][0][:2]
+o.append(f'<g class="start league" transform="translate({x} {y-52})"><path d="M-50 -34H50A14 14 0 0 1 50 -6H9L0 6L-9 -6H-50A14 14 0 0 1 -50 -34Z"/><text y="-12.500" text-anchor="middle">LEAGUE</text></g>')
+# Route numbers sit on the road, away from the towns and signs.
+ROUTES = {i: int(n) for i, n in re.findall(r'id: "(\w+)", route: (\d+)', (OUT.parent.parent / "data/encounters.js").read_text())}
+taken = [(x, y-10, 44) for _, x, y, r in CLEAR[:sum(map(len, TOWNS.values()))]]+[(x, y, r*.75) for _, x, y, r in CLEAR[sum(map(len, TOWNS.values())):]]+[(x, y-48, 62) for x, y in (TOWNS["amberleaf"][0][:2], TOWNS["ironquartz"][0][:2])]
+sea = {a: Image.new("1", (W//C, H//C)) for a in WATERS}
+for a, im in sea.items(): ImageDraw.Draw(im).polygon([(x/C, y/C) for x, y in geo(WATERS[a], 30)], fill=1)
+for a, n in ROUTES.items():
+    mine = np.array(sea[a]) & (lab < 0) if a in WATERS else lab == IDS.index(a)
+    ok = lambda q: 0 <= int(q[1]/C) < H//C and mine[int(q[1]/C), int(q[0]/C)]
+    ys, xs = np.nonzero(mine)
+    spots = [q for q in busy if ok(q)] or [q for f in FERRIES for q in along(f) if ok(q)] or [(x*C, y*C) for x, y in zip(xs[::9], ys[::9])]
+    def room(q):
+        k = 14//C; y, x = int(q[1]/C), int(q[0]/C); edge = mine[max(0,y-k):y+k+1, max(0,x-k):x+k+1].mean()
+        return edge*40+min(40, min(math.dist(q, t[:2])-t[2] for t in taken))-math.dist(q, (np.median(xs)*C, np.median(ys)*C))*.08
+    x, y = max(spots, key=room); taken.append((x, y, 34))
+    o.append(f'<g class="start route-no" transform="translate({x:.0f} {y:.0f})"><circle r="12.500"/><text y="5" text-anchor="middle">{n:02}</text></g>')
 for a, n in GYMS.items():      # the order you take them on in
     x, y, z = next((x+int(dx), y+int(dy), float(z)) for x, y, r, w in TOWNS[a] for k, dx, dy, z in [i.split() for i in w.split(",")] if k.startswith("gym"))
     o.append(f'<g class="start gym-no" transform="translate({x} {y-92*z:.0f})"><circle r="13"/><text y="6.500" text-anchor="middle">{n}</text></g>')

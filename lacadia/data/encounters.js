@@ -64,7 +64,7 @@ export const areas = [
   { id: "loonsong", route: 11, name: "Loonsong Marsh", kind: "Wetlands", levels: "30–34",
     weather: "Thick morning fog.",
     text: "A broad marsh of reeds and slow water. Sunken hollows lie hidden beneath the surface.",
-    wild: { "Reeds": "stunky:c stiltern:u zephyrin:r", "Ponds": "bibarel:c poliwhirl:c", "Sunken hollows": "phalankton:c censerpent:r" } },
+    wild: { "Reeds": "stunky:c stiltern:u zephyrin:r", "Ponds": "bibarel:c poliwhirl:c", "Sunken hollows": "phalankton:c" } },
   { id: "goldenrow", route: 12, name: "Goldenrow Prairie", kind: "Farmland", levels: "31–35",
     weather: "Frequent thunderstorms.",
     text: "Flat farmland that stretches to the horizon. Storms can be seen building from far away.",
@@ -76,7 +76,7 @@ export const areas = [
   { id: "cedarveil", route: 14, name: "Cedarveil Rainforest", kind: "Temperate rainforest", levels: "34–38",
     weather: "Constant light rain.",
     text: "A coastal rainforest of ancient cedars. An overgrown temple lies near its center.",
-    wild: { "Undergrowth": "shiinotic:c pancham:c tammalkin:u", "Canopy": "noctowl:c aipom:u", "Salmon run": "basculin:c", "Overgrown temple": "xatu:c censerpent:u ceraphinx:r" } },
+    wild: { "Undergrowth": "shiinotic:c pancham:c tammalkin:u", "Canopy": "noctowl:c aipom:u", "Salmon run": "basculin:c", "Overgrown temple": "xatu:c ceraphinx:r censerpent:r" } },
   { id: "halcyon", name: "Sateena City", kind: "Harbour city", levels: "36–40",
     weather: "Frequent rain.",
     text: "A modern port of glass towers, with a canal lined by cherry trees. New technology is developed here.",
@@ -109,6 +109,9 @@ export const areas = [
 ];
 
 // The towns that stand inside an area. A Gym's team is written id:level.
+// Ceraphinx and Censerpent are counterparts: list them in the same places with the same rarity.
+// Gym Leaders never have a starter or its evolutions.
+// The League has `elite` (each member built round a battle plan, not a type) and `champion`.
 // (The three big cities are areas of their own, above.)
 export const towns = [
   { id: "flannel", in: "amberleaf", name: "Lodenne Town", kind: "Starting town", start: true,
@@ -116,7 +119,7 @@ export const towns = [
     starters: "springbun basilly purluxe" },
   { id: "corduroy", in: "goldenrow", name: "Corduvale Town", kind: "Farm town",
     text: "A farming town surrounded by plowed fields. Its windmill can be seen from across the prairie.",
-    gym: { n: 6, type: "Ground", leader: "Harlan", who: "A patient farmer.", team: "mudsdale:34 hippowdon:34 dodon:35 enkidros:36" } },
+    gym: { n: 6, type: "Ground", leader: "Harlan", who: "A patient farmer.", team: "mudsdale:34 hippowdon:34 whiscash:35 dodon:36" } },
   { id: "lace", in: "fathom", name: "Lacerne Town", kind: "Seaside town",
     text: "A seaside town known for its fine knotted nets.",
     gym: { n: 3, type: "Fairy", leader: "Nell", who: "A dreamy lighthouse keeper.", team: "clefairy:20 roignon:20 asterbat:22" } },
@@ -125,7 +128,7 @@ export const towns = [
     gym: { n: 8, type: "Fighting", leader: "Petra", who: "A bold rock climber.", team: "pangoro:43 ventribbit:43 velyger:44 libradon:45" } },
   { id: "calico", in: "rookrock", name: "Calicove Town", kind: "Fossil museum",
     text: "A fishing town of brightly painted houses. Its museum restores Pokémon from fossils found in the sea cliffs.",
-    revived: "dodon tuatot tyrunt cranidos shieldon" },
+    revived: "dodon tuatot cranidos shieldon" },
   { id: "terry", in: "crownspine", name: "Terrisse Town", kind: "Hot spring town",
     text: "A resort town at the foot of the mountains, built around its hot springs." },
   { id: "tweed", in: "stillspruce", name: "Tweedal Town", kind: "Logging town",
@@ -136,4 +139,13 @@ export const towns = [
   { id: "organza", in: "barrens", name: "Organzia Town", kind: "Fly-in town",
     text: "A remote northern town that can only be reached by air or sea.",
     gym: { n: 4, type: "Ice", leader: "Bernice", who: "A fearless bush pilot.", team: "snorunt:27 cubchoo:27 cryocone:28 snochu:29" } },
+  { id: "damask", in: "ironquartz", name: "Damassa Plateau", kind: "Pokémon League",
+    text: "The seat of the Pokémon League, at the end of Victory Road. Challengers face the Elite Four one after another, and then the Champion.",
+    elite: [
+      { name: "Constance", plan: "Stall", color: "poison", who: "A retired judge. This team heals, poisons and waits until the opponent has nothing left.", team: "phalankton:54 citradily:54 cryoconda:54 tuatargon:55 shuckler:56" },
+      { name: "Marlow", plan: "Rain", color: "water", who: "A storm chaser. Pelipper brings the rain, and the rest of the team is at its best in it.", team: "pelipper:54 ventribbit:55 nymphlora:55 krabutops:55 yakoyzaryujin:57" },
+      { name: "Tobias", plan: "Trick Room", color: "psychic", who: "A clockmaker. Trick Room lets this team's slow, heavy hitters move first.", team: "bronzong:55 ragnarock:55 pharomancy:56 monolithid:56 tortality:58" },
+      { name: "Blaise", plan: "Hyper offense", color: "fire", who: "A former race car driver. Every Pokémon here attacks fast and hard from the first turn.", team: "snochu:56 scallahad:56 velyger:57 zephyrin:57 stratoclysm:59" },
+    ],
+    champion: { name: "Ambrose", color: "ghost", who: "The oldest Champion in history, at well over a hundred. Machines keep Ambrose alive while the search for a worthy successor goes on.", team: "blissey:60 ceraphinx:60 blazephemy:61 gunraptor:61 faestalk:62 ramnant:63" } },
 ];

@@ -28,8 +28,19 @@ const place = (id) => places.find((p) => p.id === id);
 const label = (p) => [p.route ? `Route ${p.route}` : "", p.gym ? `Gym ${p.gym.n}` : "", p.kind].filter(Boolean).join(" · ");
 const nameOf = (id) => (pokedex[id] ?? canonWild[id])?.name.replace("-", " ") ?? id;
 
-sheet.innerHTML = drawing;
+sheet.innerHTML = `<div class="chart">${drawing}</div>`;
 const map = sheet.querySelector(".map");
+// The waves, the shore's glow and the clouds each get a layer of their own under the map:
+// sliding a layer costs almost nothing, while moving them inside the map would redraw all of it.
+for (const g of map.querySelectorAll(".drift")) {
+  const layer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  layer.setAttribute("viewBox", map.getAttribute("viewBox"));
+  layer.setAttribute("class", g.getAttribute("class"));
+  layer.setAttribute("aria-hidden", "true");
+  layer.append(...g.childNodes);
+  g.remove();
+  map.before(layer);
+}
 const nodes = Object.fromEntries(places.map((a) => [a.id, map.querySelector(`#a-${a.id}`)]));
 for (const a of places) nodes[a.id].setAttribute("aria-label", `${a.name}, ${label(a)}`);
 
@@ -51,6 +62,10 @@ const go = (p) => `<button type="button" class="go" data-go="${p.id}"><span><spa
 const gym = (g) => `<section class="gym" style="--type: var(--type-${g.type.toLowerCase()})"><h3><img src="${icons}${g.type}.png" alt="">${g.type} Gym</h3>
   <p><b>${g.leader}.</b> ${g.who}</p><ul class="wild">${g.team.split(" ").map(row).join("")}</ul></section>`;
 
+// The League: each member has a battle plan rather than a type.
+const rival = (m) => `<section class="gym" style="--type: var(--type-${m.color})"><h3>${m.name}${m.plan ? `<small>${m.plan}</small>` : ""}</h3>
+  <p>${m.who}</p><ul class="wild">${m.team.split(" ").map(row).join("")}</ul></section>`;
+
 function show(id, { center = false } = {}) {
   if (open !== id) {
     nodes[open]?.classList.remove("is-open");
@@ -65,6 +80,7 @@ function show(id, { center = false } = {}) {
     ${a.weather ? `<p class="sky">Weather: ${a.weather}</p>` : ""}
     ${a.starters ? `<h3>Pick a partner</h3><ul class="wild">${a.starters.split(" ").map((id) => row(`${id}:s`)).join("")}</ul>` : ""}
     ${a.revived ? `<h3>Revived from fossils</h3><ul class="wild">${a.revived.split(" ").map((id) => row(`${id}:f`)).join("")}</ul>` : ""}
+    ${a.elite ? `<h3>Elite Four</h3>${a.elite.map(rival).join("")}<h3>Champion</h3>${rival(a.champion)}` : ""}
     ${a.gym ? gym(a.gym) : ""}${a.in ? go(place(a.in)) : towns.filter((t) => t.in === id).map(go).join("")}
     ${Object.entries(a.wild ?? {}).map(([how, who]) => `<h3>${how}</h3><ul class="wild">${who.split(" ").map(row).join("")}</ul>`).join("")}`;
   panel.scrollTop = 0;

@@ -1,6 +1,6 @@
 /* map.css — a region's map (lacadia/map.html). Colours come from data/region.css;
    the land's own colours are drawn in by tools/build-map.py. */
-.map-page { --sea: #6abfc5; }
+.map-page { --sea: #66bdc4; --river: #2e94a2; }
 .atlas {
   position: relative;
   height: max(calc(100svh - var(--bar)), 440px);
@@ -11,22 +11,30 @@
 .sheet { position: absolute; inset: 0 calc(var(--side) + 12px) 0 0; }
 .map { display: block; width: 100%; height: 100%; overflow: visible; user-select: none; -webkit-user-select: none; }
 
-.sea { fill: var(--sea); }
-.shoal3 { fill: #7acad0; stroke: #7acad0; stroke-width: 74; }
-.shoal2 { fill: #92d6da; stroke: #92d6da; stroke-width: 44; }
-.shoal1 { fill: #c5ebe8; stroke: #c5ebe8; stroke-width: 18; }
-.cliff { fill: #4a7f86; }
-.water { fill: #4fa9b3; opacity: 0.55; stroke: #fff; stroke-width: 0; stroke-linejoin: round; }
-.river { stroke: #6abfc5; stroke-width: 6; stroke-linecap: round; }
-.road-e { stroke: #a98d62; stroke-width: 8; opacity: 0.55; }
-.road { stroke: #fff4d8; stroke-width: 4.5; }
+.map { position: relative; }
+.shore { fill: var(--river); stroke: var(--river); stroke-width: 20; stroke-linejoin: round; }
+.water { fill: #3fa5b1; opacity: 0.6; stroke: #fff; stroke-width: 0; stroke-linejoin: round; }
+.river { stroke: var(--river); stroke-width: 9; stroke-linejoin: round; stroke-linecap: round; }
+.lake-e { fill: none; stroke: var(--river); stroke-width: 11; }
+.slab { fill: #cfc3ab; }
+.road { stroke: #f13b4e; stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
+
+/* The water moves a little. Each .drift is a layer of its own under the map (map.js). */
+.chart { position: relative; width: 100%; height: 100%; }
+.drift { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; will-change: transform, opacity; }
+.glow { fill: none; stroke: #c9ecea; stroke-width: 46; stroke-linejoin: round; opacity: 0.22; animation: lap 7s ease-in-out infinite alternate; }
+.swell1, .swell2, .swell3 { opacity: 0.5; animation: swell 6s ease-in-out infinite alternate; }
+.swell2 { animation-duration: 7.5s; animation-delay: -3s; }
+.swell3 { animation-duration: 9s; animation-delay: -5s; }
+.clouds { opacity: 0.85; animation: swell 24s ease-in-out infinite alternate; }
+@keyframes swell { from { transform: translateX(-5px); } to { transform: translateX(5px); } }
+@keyframes lap { from { opacity: 0.1; } to { opacity: 0.34; } }
 .ferry { stroke: #fff; stroke-width: 3; stroke-dasharray: 1 9; stroke-linecap: round; pointer-events: none; }
 .ring { fill: none; stroke: #fff; stroke-width: 5; stroke-linejoin: round; opacity: 0; pointer-events: none; }
-.area { cursor: pointer; outline: none; transition: transform 0.16s ease-out; -webkit-tap-highlight-color: transparent; }
-.area:is(.is-over, .is-open) { transform: translateY(-7px); }
+.area { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .area:is(.is-over, .is-open) .ring { opacity: 1; }
 .area.is-open .ring { opacity: 0; }
-.chosen { fill: none; stroke: #ffe08a; stroke-width: 6; stroke-linejoin: round; transform: translateY(-7px); pointer-events: none; }
+.chosen { fill: none; stroke: #ffe08a; stroke-width: 6; stroke-linejoin: round; pointer-events: none; }
 .area:focus-visible .ring { opacity: 1; stroke: #b1421a; }
 .area:is(.is-over, .is-open, :focus-visible) .water { opacity: 0.95; stroke-width: 4; }
 .area.is-open .water { stroke: #ffe08a; }
@@ -35,9 +43,12 @@
 .hit { fill: transparent; }
 .start { pointer-events: none; }
 .start path { fill: #e0402f; stroke: #fff; stroke-width: 3.5; stroke-linejoin: round; }
+.league path { fill: #1c3fae; }
+.route-no circle { fill: #f13b4e; stroke: #fff; stroke-width: 2.5; }
 .gym-no circle { fill: #0c5f5d; stroke: #fff; stroke-width: 3; }
 .start text { fill: #fff; font: 800 22px var(--sans); letter-spacing: 0.04em; }
 .gym-no text { font-size: 18px; letter-spacing: 0; }
+.route-no text { font-size: 14px; letter-spacing: 0; }
 .pad { fill: #fff6dd; stroke: #fff6dd; stroke-width: 3; opacity: 0; pointer-events: none; }
 .town.is-over .pad { opacity: 0.85; }
 .town:is(.is-open, :focus-visible) .pad { opacity: 1; fill: #ffe08a; stroke: #fff; }
@@ -118,6 +129,8 @@ a.mon:hover { background: var(--soft); }
 .gym h3 img { width: 26px; height: 26px; }
 .gym p { padding: 6px 8px 4px; line-height: 1.4; }
 .gym .wild { padding: 0; }
+.gym h3 small { margin-left: auto; font: 0.9rem/1 var(--sans); color: var(--muted); }
+.panel > .gym + .gym { margin-top: 12px; }
 .go { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(100% - 24px); min-height: 50px; margin: 10px 12px 0; padding: 7px 18px; border-radius: 16px; background: var(--soft); text-align: left; line-height: 1.25; }
 .go:hover { background: color-mix(in srgb, var(--pop) 34%, transparent); }
 .go .name { display: block; }
@@ -130,7 +143,7 @@ a.mon:hover { background: var(--soft); }
   .atlas { height: auto; overflow: visible; background: none; }
   .sheet { position: relative; inset: auto; height: 50svh; min-height: 300px; overflow: auto hidden; background: var(--sea); scrollbar-width: none; }
   .sheet::-webkit-scrollbar { display: none; }
-  .map { width: auto; height: 100%; aspect-ratio: 1.6; max-width: none; }
+  .chart { width: auto; height: 100%; aspect-ratio: 1.6; }
   .tag { display: none; }
   .panel { position: relative; inset: auto; width: auto; overflow: visible; border-radius: 0; box-shadow: none; }
   .seek { position: relative; left: auto; bottom: auto; width: auto; padding: 10px var(--pad); background: var(--mid); }
@@ -145,5 +158,5 @@ a.mon:hover { background: var(--soft); }
   .seek { bottom: 10px; left: 12px; width: 210px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .area { transition: none; }
+  .drift { animation: none; }
 }

@@ -58,6 +58,12 @@ export const canonWild = {
    "Water"
   ]
  },
+ "blissey": {
+  "name": "Blissey",
+  "types": [
+   "Normal"
+  ]
+ },
  "boldore": {
   "name": "Boldore",
   "types": [
@@ -68,6 +74,13 @@ export const canonWild = {
   "name": "Bouffalant",
   "types": [
    "Normal"
+  ]
+ },
+ "bronzong": {
+  "name": "Bronzong",
+  "types": [
+   "Steel",
+   "Psychic"
   ]
  },
  "bronzor": {
@@ -786,13 +799,6 @@ export const canonWild = {
    "Water"
   ]
  },
- "tyrunt": {
-  "name": "Tyrunt",
-  "types": [
-   "Rock",
-   "Dragon"
-  ]
- },
  "ursaring": {
   "name": "Ursaring",
   "types": [
@@ -835,6 +841,13 @@ export const canonWild = {
   "types": [
    "Electric",
    "Flying"
+  ]
+ },
+ "whiscash": {
+  "name": "Whiscash",
+  "types": [
+   "Water",
+   "Ground"
   ]
  },
  "wingull": {

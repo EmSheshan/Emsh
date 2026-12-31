@@ -2,7 +2,8 @@
 """Checks lacadia/data/encounters.js:  python3 tools/check-map.py
 
 Fakemon should turn up along the journey in roughly dex order, nobody should be wild or on a
-Gym team below the level they evolve at, and nobody should be missing by accident."""
+Gym team below the level they evolve at, Gym teams have no starters, Ceraphinx and Censerpent
+live in the same places, and nobody should be missing by accident."""
 import csv, re
 from pathlib import Path
 D = Path(__file__).resolve().parent.parent / "lacadia/data"
@@ -19,6 +20,12 @@ for b in areas.split("\n  { id: ")[1:]:
     stops.append((re.search(r'name: "([^"]+)"', b)[1], wild))
 for i, l in re.findall(r"([a-z-]+):(\d+)\b", text):
     if i in dex and least(i) > int(l): bad += 1; print(f"{i} is on a team at level {l} but evolves at {least(i)}")
+line = lambda i: line(dex[i]["prevo"]) if i in dex and dex[i]["prevo"] else i
+for team in re.findall(r'gym: \{[^}]*team: "([^"]+)"', text):
+    for i in re.findall(r"[a-z-]+(?=:)", team):
+        if line(i) in ("springbun", "basilly", "purluxe"): bad += 1; print(f"{i} is a starter on a Gym team")
+spots = lambda i: re.findall(rf'"([^"]+)": "[^"]*\b{i}:([cur])', areas)
+if spots("ceraphinx") != spots("censerpent"): bad += 1; print("Ceraphinx and Censerpent need the same encounters")
 total = len(stops)
 for k, (name, wild) in enumerate(stops):
     first = [i for i in wild if not dex[i]["prevo"]]     # evolved Pokémon may turn up any time later
