@@ -11,7 +11,7 @@ const sheet = $("sheet"), panel = $("panel"), tag = $("tag"), seek = $("seek"), 
 const dexUrl = document.documentElement.dataset.dexUrl ?? "";   // where the Pokémon pages are
 const icons = document.documentElement.dataset.icons ?? "../shared/typeIcons/";
 
-const [{ areas, towns }, { canonWild }, { pokedex }, drawing] = await Promise.all([
+const [{ areas, towns }, { canonWild }, { pokedex, canondex }, drawing] = await Promise.all([
   import(here("data/encounters.js")),
   import(here("data/canon-wild.js")),
   loadDex(),
@@ -131,7 +131,7 @@ function trace(id) {
   let cur = id;
   for (let i = 0; i < 5 && cur; i++) {
     if (homes[cur]) return { id: cur, at: homes[cur] };
-    cur = pokedex[cur]?.prevo ?? (pokedex[cur]?.isForme ? pokedex[pokedex[cur].speciesId]?.prevo : null);
+    cur = (pokedex[cur] ?? canondex[cur])?.prevo ?? (pokedex[cur]?.isForme ? pokedex[pokedex[cur].speciesId]?.prevo : null);
   }
   return null;
 }

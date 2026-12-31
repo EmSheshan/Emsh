@@ -197,16 +197,17 @@ TOWNS = {  # area: x, y of the middle, room round it, and what stands there (dra
  "maplegate": [(1000,858,74,"sky5 -30 -18 .5,sky9 24 -20 .46,sky8 -2 -18 .5,sky1 -62 -14 .42,sky4 56 -14 .42,capitol -46 8 .5,gym-electric 14 10 .58,town2 52 6 .5,town1 74 5 .5")],
  "carillon": [(1124,768,62,"terrace -34 -16 .48,terrace2 26 -18 .48,clock -8 0 .62,gym-ghost 40 8 .5,town3 -48 6 .5,cottage2 -30 12 .5")],
  "goldenrow": [(594,712,56,"windmill -20 -2 .6,barn 28 0 .6,gym-ground 4 26 .5,pump -52 6 .6")],
- "rookrock": [(1488,634,60,"house2 -42 0 .5,house5 -22 0 .5,house3 -2 0 .5,house7 18 0 .5,house6 38 0 .5")],
+ "rookrock": [(1488,634,60,"museum 2 -16 .52,house2 -42 0 .5,house5 -22 0 .5,house3 -2 0 .5,house7 18 0 .5,house6 38 0 .5")],
  "fathom": [(1400,722,34,"light 8 2 .5,cottage3 -12 6 .5"),(1258,738,40,"gym-fairy 0 6 .52")],
  "amberleaf": [(1012,714,40,"cottage1 -18 0 .55,cottage2 6 4 .55,manor 30 -8 .42")],
  "barrens": [(560,262,44,"tower -20 -2 .7,hangar 6 0 .75"),(420,270,28,"igloo -8 0 .9,igloo 12 6 .8"),(664,276,44,"gym-ice 0 6 .5")],
  "goldpan": [(150,268,44,"mine 0 -4 1.1,cottage4 26 2 .5,town3 -24 4 .5")],
  "crownspine": [(354,626,34,"spring 0 6 .55,pagoda 0 -12 .5")],
- "hoodoo": [(482,752,44,"museum 0 0 .6,gym-fighting 2 26 .46")],
+ "hoodoo": [(482,752,44,"cottage4 -26 6 .55,cottage1 26 6 .55,gym-fighting 0 14 .52")],
  "stillspruce": [(540,360,34,"gym-grass 0 6 .5"),(620,470,30,"pond 0 0 1.1"),(500,410,34,"pond 0 0 1.3")],
 }
 PEAKS = [(306,344),(334,392),(300,420),(352,446),(330,500),(366,520),(318,556)]
+GYMS = {"maplegate":1,"carillon":2,"fathom":3,"barrens":4,"stillspruce":5,"goldenrow":6,"halcyon":7,"hoodoo":8}   # as in encounters.js
 SPOT = {("amberleaf",0):"flannel",("goldenrow",0):"corduroy",("fathom",1):"lace",("hoodoo",0):"suede",("rookrock",0):"calico",("crownspine",0):"terry",("stillspruce",0):"tweed",("goldpan",0):"lame",("barrens",2):"organza"}   # towns you can point at (towns in encounters.js)
 MARKS = [(a, k, x+int(dx), y+int(dy), float(z), 0) for a, ts in TOWNS.items() for n, (x, y, r, w) in enumerate(ts) if (a, n) not in SPOT for k, dx, dy, z in [i.split() for i in w.split(",")]]
 MARKS += [("crownspine", ("snowmount2","snowmount1","snowmount3")[i % 3], x, y, (.56,.5,.5)[i % 3], 0) for i, (x, y) in enumerate(PEAKS)]
@@ -223,9 +224,9 @@ GROW = {  # what covers an area: drawing:share, spacing, how much of the land it
  "hoodoo":("hoodoo:4 redmount3:1 goldmount3:1 goldgrass:1",28,.85),"goldenrow":("field:5 tree2:1 goldgrass:1",27,.72),"loonsong":("reed:4 tree2:1 grass:2",24,.65),"ironquartz":("crystal:2 mount3:2 spruce:3 rock:1",25,.8),
  "maplegate":("tree2:2 red:1",20,.5),"amberleaf":("red:3 orange:3 gold:2",18,.85),"carillon":("tree2:2 orange:1",20,.5),"stonewake":("greenmount2:1 greenmount3:2 spruce:4 rock:2 fell2:1 grass:1",28,.72),
  "fathom":("tree2:3 tree:2 flowers:1 hill:1",21,.6),"veiled":("ghostpine:1",16,.85),"rookrock":("rock:1 tree:3 greenmount3:1 hill:1",24,.7),"glasscrown":("snowmount2:2 snowmount3:1 shard1:1 shard3:1 snowtree:2",30,.8)}
-ROADS = [[(1000,846),(1016,790),(1012,730),(1060,716),(1128,762)],[(1128,762),(1190,740),(1256,732),(1330,744),(1406,718)],[(1012,730),(930,706),(868,676),(800,690),(716,724),(592,716)],[(592,716),(540,732),(470,752),(420,782),(382,822)],[(382,822),(330,806),(272,772)],[(272,772),(250,706),(222,640)],[(420,782),(384,700),(352,622)],[(352,622),(410,570),(480,470),(520,420),(540,330),(560,262)],[(222,640),(236,560),(212,500),(180,452),(150,360),(150,268)],[(1128,762),(1080,700),(1060,600),(1080,500),(1100,432),(1236,430)]]
+ROADS = [[(1000,846),(1016,790),(1012,730),(1060,716),(1128,762)],[(1128,762),(1190,740),(1256,732),(1330,744),(1406,718)],[(1012,730),(930,706),(868,676),(800,690),(716,724),(592,716)],[(592,716),(540,732),(470,752),(420,782),(382,822)],[(382,822),(330,806),(272,772)],[(272,772),(250,706),(222,640)],[(420,782),(384,700),(352,622)],[(352,622),(410,570),(480,470),(520,420),(540,330),(560,262)],[(222,640),(236,560),(212,500),(180,452),(150,360),(150,268)],[(150,268),(250,250),(400,276),(560,262)],[(520,420),(590,490),(690,570),(700,680),(716,724)],[(1128,762),(1080,700),(1060,600),(1080,500),(1100,432),(1236,430)]]
 RIVERS = [[(1000,800),(1046,782),(1068,752),(1066,712),(1090,684),(1112,640)],[(344,628),(316,650),(290,646),(262,676),(222,696)],[(356,616),(398,634),(430,618),(476,646),(520,640),(560,622),(604,644),(650,622),(720,640)],[(520,392),(474,376),(446,336),(398,328),(372,284),(326,268),(306,222),(262,160)],[(740,640),(752,606),(782,588),(778,546),(800,528),(802,480)]]
-FERRIES = [[(272,772),(228,804),(166,812)],[(1406,718),(1462,690),(1494,630)],[(560,262),(566,180),(556,118)]]
+FERRIES = [[(1500,560),(1450,360),(1310,220),(1190,232),(1040,232),(930,262),(870,320)],[(870,320),(884,240),(900,196)],[(272,772),(228,804),(166,812)],[(1406,718),(1462,690),(1494,630)],[(560,262),(566,180),(556,118)]]
 def curve(p):
     d = f"M{p[0][0]} {p[0][1]}"
     for i in range(len(p)-1):
@@ -303,6 +304,9 @@ for a in sorted(IDS, key=lambda a: (a != "lakes", top(a))):
     o.append(area(a, b))
 x, y = TOWNS["amberleaf"][0][:2]
 o.append(f'<g class="start" transform="translate({x} {y-46})"><path d="M-40 -34H40A14 14 0 0 1 40 -6H9L0 6L-9 -6H-40A14 14 0 0 1 -40 -34Z"/><text y="-12.500" text-anchor="middle">START</text></g>')
+for a, n in GYMS.items():      # the order you take them on in
+    x, y, z = next((x+int(dx), y+int(dy), float(z)) for x, y, r, w in TOWNS[a] for k, dx, dy, z in [i.split() for i in w.split(",")] if k.startswith("gym"))
+    o.append(f'<g class="start gym-no" transform="translate({x} {y-92*z:.0f})"><circle r="13"/><text y="6.500" text-anchor="middle">{n}</text></g>')
 o.append('<use id="chosen" class="chosen"/></svg>')   # the open area's outline, above its neighbours
 OUT.write_text("\n".join(o))
 box = {}

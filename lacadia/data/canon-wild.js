@@ -1,12 +1,5 @@
 // Made by tools/map-art.py: the official Pokémon on the Lacadia map.
 export const canonWild = {
- "abomasnow": {
-  "name": "Abomasnow",
-  "types": [
-   "Grass",
-   "Ice"
-  ]
- },
  "absol": {
   "name": "Absol",
   "types": [
@@ -26,13 +19,6 @@ export const canonWild = {
    "Dragon"
   ]
  },
- "aron": {
-  "name": "Aron",
-  "types": [
-   "Steel",
-   "Rock"
-  ]
- },
  "barboach": {
   "name": "Barboach",
   "types": [
@@ -44,12 +30,6 @@ export const canonWild = {
   "name": "Basculin",
   "types": [
    "Water"
-  ]
- },
- "beartic": {
-  "name": "Beartic",
-  "types": [
-   "Ice"
   ]
  },
  "bergmite": {
@@ -76,6 +56,12 @@ export const canonWild = {
   "types": [
    "Rock",
    "Water"
+  ]
+ },
+ "boldore": {
+  "name": "Boldore",
+  "types": [
+   "Rock"
   ]
  },
  "bouffalant": {
@@ -203,31 +189,11 @@ export const canonWild = {
    "Ice"
   ]
  },
- "cubone": {
-  "name": "Cubone",
-  "types": [
-   "Ground"
-  ]
- },
- "deerling": {
-  "name": "Deerling",
-  "types": [
-   "Normal",
-   "Grass"
-  ]
- },
  "delibird": {
   "name": "Delibird",
   "types": [
    "Ice",
    "Flying"
-  ]
- },
- "dewgong": {
-  "name": "Dewgong",
-  "types": [
-   "Water",
-   "Ice"
   ]
  },
  "dhelmise": {
@@ -237,10 +203,10 @@ export const canonWild = {
    "Grass"
   ]
  },
- "drilbur": {
-  "name": "Drilbur",
+ "dubwool": {
+  "name": "Dubwool",
   "types": [
-   "Ground"
+   "Normal"
   ]
  },
  "ducklett": {
@@ -283,6 +249,12 @@ export const canonWild = {
    "Water"
   ]
  },
+ "flaaffy": {
+  "name": "Flaaffy",
+  "types": [
+   "Electric"
+  ]
+ },
  "floatzel": {
   "name": "Floatzel",
   "types": [
@@ -294,27 +266,6 @@ export const canonWild = {
   "types": [
    "Water",
    "Ghost"
-  ]
- },
- "froslass": {
-  "name": "Froslass",
-  "types": [
-   "Ice",
-   "Ghost"
-  ]
- },
- "gastly": {
-  "name": "Gastly",
-  "types": [
-   "Ghost",
-   "Poison"
-  ]
- },
- "geodude": {
-  "name": "Geodude",
-  "types": [
-   "Rock",
-   "Ground"
   ]
  },
  "gimmighoul": {
@@ -336,11 +287,11 @@ export const canonWild = {
    "Dragon"
   ]
  },
- "gyarados": {
-  "name": "Gyarados",
+ "graveler": {
+  "name": "Graveler",
   "types": [
-   "Water",
-   "Flying"
+   "Rock",
+   "Ground"
   ]
  },
  "haunter": {
@@ -362,8 +313,8 @@ export const canonWild = {
    "Normal"
   ]
  },
- "hippopotas": {
-  "name": "Hippopotas",
+ "hippowdon": {
+  "name": "Hippowdon",
   "types": [
    "Ground"
   ]
@@ -379,6 +330,20 @@ export const canonWild = {
   "name": "Krabby",
   "types": [
    "Water"
+  ]
+ },
+ "krokorok": {
+  "name": "Krokorok",
+  "types": [
+   "Ground",
+   "Dark"
+  ]
+ },
+ "lairon": {
+  "name": "Lairon",
+  "types": [
+   "Steel",
+   "Rock"
   ]
  },
  "lanturn": {
@@ -423,6 +388,13 @@ export const canonWild = {
    "Psychic"
   ]
  },
+ "magcargo": {
+  "name": "Magcargo",
+  "types": [
+   "Fire",
+   "Rock"
+  ]
+ },
  "magikarp": {
   "name": "Magikarp",
   "types": [
@@ -443,10 +415,10 @@ export const canonWild = {
    "Flying"
   ]
  },
- "mareep": {
-  "name": "Mareep",
+ "marowak": {
+  "name": "Marowak",
   "types": [
-   "Electric"
+   "Ground"
   ]
  },
  "meowth": {
@@ -480,17 +452,16 @@ export const canonWild = {
    "Ground"
   ]
  },
+ "mudsdale": {
+  "name": "Mudsdale",
+  "types": [
+   "Ground"
+  ]
+ },
  "murkrow": {
   "name": "Murkrow",
   "types": [
    "Dark",
-   "Flying"
-  ]
- },
- "natu": {
-  "name": "Natu",
-  "types": [
-   "Psychic",
    "Flying"
   ]
  },
@@ -514,13 +485,6 @@ export const canonWild = {
    "Rock"
   ]
  },
- "numel": {
-  "name": "Numel",
-  "types": [
-   "Fire",
-   "Ground"
-  ]
- },
  "onix": {
   "name": "Onix",
   "types": [
@@ -534,10 +498,18 @@ export const canonWild = {
    "Fighting"
   ]
  },
- "patrat": {
-  "name": "Patrat",
+ "pangoro": {
+  "name": "Pangoro",
   "types": [
-   "Normal"
+   "Fighting",
+   "Dark"
+  ]
+ },
+ "pelipper": {
+  "name": "Pelipper",
+  "types": [
+   "Water",
+   "Flying"
   ]
  },
  "phantump": {
@@ -605,12 +577,6 @@ export const canonWild = {
    "Rock"
   ]
  },
- "roggenrola": {
-  "name": "Roggenrola",
-  "types": [
-   "Rock"
-  ]
- },
  "rookidee": {
   "name": "Rookidee",
   "types": [
@@ -645,13 +611,6 @@ export const canonWild = {
    "Fire"
   ]
  },
- "sandile": {
-  "name": "Sandile",
-  "types": [
-   "Ground",
-   "Dark"
-  ]
- },
  "seel": {
   "name": "Seel",
   "types": [
@@ -677,17 +636,18 @@ export const canonWild = {
    "Steel"
   ]
  },
+ "shiinotic": {
+  "name": "Shiinotic",
+  "types": [
+   "Grass",
+   "Fairy"
+  ]
+ },
  "shuckle": {
   "name": "Shuckle",
   "types": [
    "Bug",
    "Rock"
-  ]
- },
- "shuppet": {
-  "name": "Shuppet",
-  "types": [
-   "Ghost"
   ]
  },
  "skiddo": {
@@ -707,19 +667,6 @@ export const canonWild = {
   "name": "Skwovet",
   "types": [
    "Normal"
-  ]
- },
- "slowpoke": {
-  "name": "Slowpoke",
-  "types": [
-   "Water",
-   "Psychic"
-  ]
- },
- "slugma": {
-  "name": "Slugma",
-  "types": [
-   "Fire"
   ]
  },
  "sneasel": {
@@ -776,18 +723,6 @@ export const canonWild = {
    "Normal"
   ]
  },
- "staryu": {
-  "name": "Staryu",
-  "types": [
-   "Water"
-  ]
- },
- "stoutland": {
-  "name": "Stoutland",
-  "types": [
-   "Normal"
-  ]
- },
  "stunky": {
   "name": "Stunky",
   "types": [
@@ -813,6 +748,12 @@ export const canonWild = {
   "name": "Tarountula",
   "types": [
    "Bug"
+  ]
+ },
+ "tauros": {
+  "name": "Tauros",
+  "types": [
+   "Normal"
   ]
  },
  "teddiursa": {
@@ -903,12 +844,6 @@ export const canonWild = {
    "Flying"
   ]
  },
- "wooloo": {
-  "name": "Wooloo",
-  "types": [
-   "Normal"
-  ]
- },
  "wooper": {
   "name": "Wooper",
   "types": [
@@ -933,13 +868,6 @@ export const canonWild = {
   "name": "Zigzagoon",
   "types": [
    "Normal"
-  ]
- },
- "zubat": {
-  "name": "Zubat",
-  "types": [
-   "Poison",
-   "Flying"
   ]
  }
 };

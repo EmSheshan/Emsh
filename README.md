@@ -55,7 +55,8 @@ tools/                        art, backdrop and watercolour scripts
 
 `lacadia/data/encounters.js` holds the areas and who lives in each; edit it to move a
 Pokémon. After adding someone new, run `python3 tools/map-art.py`. The map itself is
-drawn by `python3 tools/build-map.py` (land, colours, towns, roads and trees).
+drawn by `python3 tools/build-map.py` (land, colours, towns, roads and trees). The areas are
+in travelling order, which follows the dex; `python3 tools/check-map.py` tells you who is out of place.
 
 ## Adding a region
 

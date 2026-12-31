@@ -35,7 +35,9 @@
 .hit { fill: transparent; }
 .start { pointer-events: none; }
 .start path { fill: #e0402f; stroke: #fff; stroke-width: 3.5; stroke-linejoin: round; }
+.gym-no circle { fill: #0c5f5d; stroke: #fff; stroke-width: 3; }
 .start text { fill: #fff; font: 800 22px var(--sans); letter-spacing: 0.04em; }
+.gym-no text { font-size: 18px; letter-spacing: 0; }
 .pad { fill: #fff6dd; stroke: #fff6dd; stroke-width: 3; opacity: 0; pointer-events: none; }
 .town.is-over .pad { opacity: 0.85; }
 .town:is(.is-open, :focus-visible) .pad { opacity: 1; fill: #ffe08a; stroke: #fff; }
