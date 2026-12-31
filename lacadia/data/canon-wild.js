@@ -1,9 +1,22 @@
 // Made by tools/map-art.py: the official Pokémon on the Lacadia map.
 export const canonWild = {
+ "abomasnow": {
+  "name": "Abomasnow",
+  "types": [
+   "Grass",
+   "Ice"
+  ]
+ },
  "absol": {
   "name": "Absol",
   "types": [
    "Dark"
+  ]
+ },
+ "aipom": {
+  "name": "Aipom",
+  "types": [
+   "Normal"
   ]
  },
  "applin": {
@@ -56,6 +69,13 @@ export const canonWild = {
   "name": "Bidoof",
   "types": [
    "Normal"
+  ]
+ },
+ "binacle": {
+  "name": "Binacle",
+  "types": [
+   "Rock",
+   "Water"
   ]
  },
  "bouffalant": {
@@ -183,6 +203,12 @@ export const canonWild = {
    "Ice"
   ]
  },
+ "cubone": {
+  "name": "Cubone",
+  "types": [
+   "Ground"
+  ]
+ },
  "deerling": {
   "name": "Deerling",
   "types": [
@@ -257,11 +283,31 @@ export const canonWild = {
    "Water"
   ]
  },
+ "floatzel": {
+  "name": "Floatzel",
+  "types": [
+   "Water"
+  ]
+ },
  "frillish": {
   "name": "Frillish",
   "types": [
    "Water",
    "Ghost"
+  ]
+ },
+ "froslass": {
+  "name": "Froslass",
+  "types": [
+   "Ice",
+   "Ghost"
+  ]
+ },
+ "gastly": {
+  "name": "Gastly",
+  "types": [
+   "Ghost",
+   "Poison"
   ]
  },
  "geodude": {
@@ -290,17 +336,18 @@ export const canonWild = {
    "Dragon"
   ]
  },
- "grookey": {
-  "name": "Grookey",
-  "types": [
-   "Grass"
-  ]
- },
  "gyarados": {
   "name": "Gyarados",
   "types": [
    "Water",
    "Flying"
+  ]
+ },
+ "haunter": {
+  "name": "Haunter",
+  "types": [
+   "Ghost",
+   "Poison"
   ]
  },
  "heatmor": {
@@ -346,6 +393,13 @@ export const canonWild = {
   "types": [
    "Water",
    "Ice"
+  ]
+ },
+ "larvitar": {
+  "name": "Larvitar",
+  "types": [
+   "Rock",
+   "Ground"
   ]
  },
  "litwick": {
@@ -655,6 +709,13 @@ export const canonWild = {
    "Normal"
   ]
  },
+ "slowpoke": {
+  "name": "Slowpoke",
+  "types": [
+   "Water",
+   "Psychic"
+  ]
+ },
  "slugma": {
   "name": "Slugma",
   "types": [
@@ -853,6 +914,13 @@ export const canonWild = {
   "types": [
    "Water",
    "Ground"
+  ]
+ },
+ "xatu": {
+  "name": "Xatu",
+  "types": [
+   "Psychic",
+   "Flying"
   ]
  },
  "yamask": {

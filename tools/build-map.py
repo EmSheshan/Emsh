@@ -207,7 +207,8 @@ TOWNS = {  # area: x, y of the middle, room round it, and what stands there (dra
  "stillspruce": [(540,360,34,"gym-grass 0 6 .5"),(620,470,30,"pond 0 0 1.1"),(500,410,34,"pond 0 0 1.3")],
 }
 PEAKS = [(306,344),(334,392),(300,420),(352,446),(330,500),(366,520),(318,556)]
-MARKS = [(a, k, x+int(dx), y+int(dy), float(z), 0) for a, ts in TOWNS.items() for x, y, r, w in ts for k, dx, dy, z in [i.split() for i in w.split(",")]]
+SPOT = {("amberleaf",0):"flannel",("goldenrow",0):"corduroy",("fathom",1):"lace",("hoodoo",0):"suede",("rookrock",0):"calico",("crownspine",0):"terry",("stillspruce",0):"tweed",("goldpan",0):"lame",("barrens",2):"organza"}   # towns you can point at (towns in encounters.js)
+MARKS = [(a, k, x+int(dx), y+int(dy), float(z), 0) for a, ts in TOWNS.items() for n, (x, y, r, w) in enumerate(ts) if (a, n) not in SPOT for k, dx, dy, z in [i.split() for i in w.split(",")]]
 MARKS += [("crownspine", ("snowmount2","snowmount1","snowmount3")[i % 3], x, y, (.56,.5,.5)[i % 3], 0) for i, (x, y) in enumerate(PEAKS)]
 MARKS += [("cinder","redmount2",184,456,.95,0),("cinder","lava",198,457,.95,0),("cinder","smoke",196,382,.8,0),("cinder","smoke",214,368,.55,0),("cedarveil","temple",222,640,1.15,0),("sunscour","pyramid",382,826,1.25,0),
  ("loonsong","pond",736,640,1.6,0),("loonsong","pond",716,766,1.3,0),("loonsong","pond",776,590,.9,0),("ironquartz","crystal",868,668,1.8,0),
@@ -264,7 +265,7 @@ use = lambda k, x, y, s: f'<use href="#{k}" transform="translate({n1(x)} {n1(y)}
 # ---------- the sheet ----------
 island = path(rings(lambda l: l >= 0))
 o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" class="map" role="group" aria-label="Map of Lacadia">', "<defs>"]
-used_marks = {m[1] for m in MARKS} | {k.split(":")[0] for s in GROW.values() for k in s[0].split()} | {"wave","shard1","shard2","shard3","boat2","cloud"}
+used_marks = {m[1] for m in MARKS} | {i.split()[0] for ts in TOWNS.values() for t in ts for i in t[3].split(",")} | {k.split(":")[0] for s in GROW.values() for k in s[0].split()} | {"wave","shard1","shard2","shard3","boat2","cloud"}
 o += [f'<g id="{k}">{SY[k] if k in SY else KIT[k][2]}</g>' for k in sorted(used_marks)]
 shape = {a: path(rings(lambda l, i=i: l == i)) for i, a in enumerate(IDS)}
 o += [f'<path id="s-{a}" d="{d}"/><clipPath id="c-{a}"><use href="#s-{a}"/></clipPath>' for a, d in shape.items()]
@@ -295,7 +296,13 @@ for a in sorted(IDS, key=lambda a: (a != "lakes", top(a))):
     else: b += '<use href="#rivers" class="river"/><use href="#roads" class="road-e"/><use href="#roads" class="road"/>'
     b += f'</g><use href="#s-{a}" class="ring"/>'
     b += "".join(use(k, x, y, s) for y, k, x, s in sorted(grow(a)+marks(a)))
+    for (ar, n), town in SPOT.items():
+        if ar != a: continue
+        x, y, r, w = TOWNS[a][n]; parts = sorted((y+int(dy), k, x+int(dx), float(z)) for k, dx, dy, z in [i.split() for i in w.split(",")])
+        b += f'<g class="area town" id="a-{town}" data-area="{town}" tabindex="0" role="button"><circle class="hit" cx="{x}" cy="{y-8}" r="{min(r, 42)}"/><ellipse class="pad" cx="{x}" cy="{y+3}" rx="{min(r+4, 58)}" ry="{min(r*.5, 25):.0f}"/>'+"".join(use(k, u, v, z) for v, k, u, z in parts)+"</g>"
     o.append(area(a, b))
+x, y = TOWNS["amberleaf"][0][:2]
+o.append(f'<g class="start" transform="translate({x} {y-46})"><path d="M-40 -34H40A14 14 0 0 1 40 -6H9L0 6L-9 -6H-40A14 14 0 0 1 -40 -34Z"/><text y="-12.500" text-anchor="middle">START</text></g>')
 o.append('<use id="chosen" class="chosen"/></svg>')   # the open area's outline, above its neighbours
 OUT.write_text("\n".join(o))
 box = {}

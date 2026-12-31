@@ -30,7 +30,15 @@
 .area:focus-visible .ring { opacity: 1; stroke: #b1421a; }
 .area:is(.is-over, .is-open, :focus-visible) .water { opacity: 0.95; stroke-width: 4; }
 .area.is-open .water { stroke: #ffe08a; }
-.map.is-seeking .area:not(.is-home) { filter: saturate(0.3) brightness(0.8); }
+.map.is-seeking .area:not(.is-home, .town) { filter: saturate(0.3) brightness(0.8); }
+
+.hit { fill: transparent; }
+.start { pointer-events: none; }
+.start path { fill: #e0402f; stroke: #fff; stroke-width: 3.5; stroke-linejoin: round; }
+.start text { fill: #fff; font: 800 22px var(--sans); letter-spacing: 0.04em; }
+.pad { fill: #fff6dd; stroke: #fff6dd; stroke-width: 3; opacity: 0; pointer-events: none; }
+.town.is-over .pad { opacity: 0.85; }
+.town:is(.is-open, :focus-visible) .pad { opacity: 1; fill: #ffe08a; stroke: #fff; }
 
 .tag {
   position: absolute;
@@ -102,7 +110,18 @@ a.mon:hover { background: var(--soft); }
 .mon.is-sought { background: color-mix(in srgb, var(--pop) 34%, transparent); }
 .odds { font-size: 0.9rem; color: var(--muted); }
 .odds--r { color: var(--num); font-weight: 700; }
-.odds--o { padding: 3px 11px 4px; border-radius: 99px; background: var(--pop); color: var(--pop-ink); font-weight: 700; }
+.sky { padding: 6px 20px 0; line-height: 1.4; color: var(--muted); }
+.gym { margin: 18px 12px 0; padding: 14px 8px 8px; border-radius: 16px; background: color-mix(in srgb, var(--type) 30%, var(--bg)); }
+.gym h3 { display: flex; align-items: center; gap: 9px; padding: 0 8px; color: var(--ink); }
+.gym h3 img { width: 26px; height: 26px; }
+.gym p { padding: 6px 8px 4px; line-height: 1.4; }
+.gym .wild { padding: 0; }
+.go { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(100% - 24px); min-height: 50px; margin: 10px 12px 0; padding: 7px 18px; border-radius: 16px; background: var(--soft); text-align: left; line-height: 1.25; }
+.go:hover { background: color-mix(in srgb, var(--pop) 34%, transparent); }
+.go .name { display: block; }
+.go small { font-size: 0.9rem; color: var(--muted); }
+.go svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.panel > :last-child { margin-bottom: 18px; }
 
 /* ---- upright phones: the map on top, slid sideways; the list under it */
 @media (max-width: 900px) and (orientation: portrait), (max-width: 640px) {

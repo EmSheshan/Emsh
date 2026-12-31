@@ -11,22 +11,27 @@ const sheet = $("sheet"), panel = $("panel"), tag = $("tag"), seek = $("seek"), 
 const dexUrl = document.documentElement.dataset.dexUrl ?? "";   // where the Pokémon pages are
 const icons = document.documentElement.dataset.icons ?? "../shared/typeIcons/";
 
-const [{ areas }, { canonWild }, { pokedex }, drawing] = await Promise.all([
+const [{ areas, towns }, { canonWild }, { pokedex }, drawing] = await Promise.all([
   import(here("data/encounters.js")),
   import(here("data/canon-wild.js")),
   loadDex(),
   fetch("map/map.svg").then((r) => r.text()),
 ]);
 
-const ODDS = { c: "Common", u: "Uncommon", r: "Rare", o: "Only one" };
+const ODDS = { c: "Common", u: "Uncommon", r: "Rare", f: "Fossil", s: "Starter" };
 const art = (id) => `map/art/${id}.webp`;
 const wildIn = (a) => Object.values(a.wild).flatMap((s) => s.split(" ").map((w) => w.split(":")[0]));
+// Everything you can point at, in the order you would travel it: each area, then its towns.
+// The starting town comes before everything.
+const places = areas.flatMap((a) => [a, ...towns.filter((t) => t.in === a.id)]).sort((a, b) => !!b.start - !!a.start);
+const place = (id) => places.find((p) => p.id === id);
+const label = (p) => [p.route ? `Route ${p.route}` : "", p.gym ? `Gym ${p.gym.n}` : "", p.kind].filter(Boolean).join(" · ");
 const nameOf = (id) => (pokedex[id] ?? canonWild[id])?.name.replace("-", " ") ?? id;
 
 sheet.innerHTML = drawing;
 const map = sheet.querySelector(".map");
-const nodes = Object.fromEntries(areas.map((a) => [a.id, map.querySelector(`#a-${a.id}`)]));
-for (const a of areas) nodes[a.id].setAttribute("aria-label", `${a.name}, ${a.kind.toLowerCase()}`);
+const nodes = Object.fromEntries(places.map((a) => [a.id, map.querySelector(`#a-${a.id}`)]));
+for (const a of places) nodes[a.id].setAttribute("aria-label", `${a.name}, ${label(a)}`);
 
 /* ---- the panel */
 let open = null, pinned = false, sought = null;
@@ -37,10 +42,14 @@ const row = (entry) => {
   if (!p) return "";
   const inner = `<img class="art" src="${art(id)}" alt="" width="58" height="58">
     <span><span class="name">${nameOf(id)}</span><span class="types">${ours?.num != null ? `<span class="no">Nº ${String(ours.num).padStart(3, "0")}</span>` : ""}${p.types.map((t) => `<img src="${icons}${t}.png" alt="${t}" class="type-image">`).join("")}</span></span>
-    <span class="odds odds--${odds}">${ODDS[odds]}</span>`;
+    <span class="odds odds--${odds}">${ODDS[odds] ?? `Lv. ${odds}`}</span>`;
   const cls = `mon${id === sought ? " is-sought" : ""}`;
   return `<li>${ours ? `<a class="${cls}" href="${dexUrl}cardPage.html?pokemon=${id}">${inner}</a>` : `<div class="${cls}">${inner}</div>`}</li>`;
 };
+
+const go = (p) => `<button type="button" class="go" data-go="${p.id}"><span><span class="name">${p.name}</span><small>${label(p)}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`;
+const gym = (g) => `<section class="gym" style="--type: var(--type-${g.type.toLowerCase()})"><h3><img src="${icons}${g.type}.png" alt="">${g.type} Gym</h3>
+  <p><b>${g.leader}.</b> ${g.who}</p><ul class="wild">${g.team.split(" ").map(row).join("")}</ul></section>`;
 
 function show(id, { center = false } = {}) {
   if (open !== id) {
@@ -49,11 +58,15 @@ function show(id, { center = false } = {}) {
     nodes[id].classList.add("is-open");
     map.querySelector("#chosen").setAttribute("href", map.querySelector(`#s-${id}`) ? `#s-${id}` : "");   // sea areas outline themselves
   }
-  const a = areas.find((x) => x.id === id);
-  panel.innerHTML = `<header class="place"><h2>${a.name}</h2><p>${a.kind} · <b>Lv. ${a.levels}</b></p>
+  const a = place(id);
+  panel.innerHTML = `<header class="place"><h2>${a.name}</h2><p>${label(a)}${a.levels ? ` · <b>Lv. ${a.levels}</b>` : ""}</p>
       <div class="step"><button type="button" data-step="-1" aria-label="Previous area"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-step="1" aria-label="Next area"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></header>
     <p class="about">${a.text}</p>
-    ${Object.entries(a.wild).map(([how, who]) => `<h3>${how}</h3><ul class="wild">${who.split(" ").map(row).join("")}</ul>`).join("")}`;
+    ${a.weather ? `<p class="sky">Weather: ${a.weather}</p>` : ""}
+    ${a.starters ? `<h3>Pick a partner</h3><ul class="wild">${a.starters.split(" ").map((id) => row(`${id}:s`)).join("")}</ul>` : ""}
+    ${a.revived ? `<h3>Revived from fossils</h3><ul class="wild">${a.revived.split(" ").map((id) => row(`${id}:f`)).join("")}</ul>` : ""}
+    ${a.gym ? gym(a.gym) : ""}${a.in ? go(place(a.in)) : towns.filter((t) => t.in === id).map(go).join("")}
+    ${Object.entries(a.wild ?? {}).map(([how, who]) => `<h3>${how}</h3><ul class="wild">${who.split(" ").map(row).join("")}</ul>`).join("")}`;
   panel.scrollTop = 0;
   if (center) slideTo(id);
 }
@@ -66,10 +79,12 @@ function slideTo(id, behavior = "smooth") {
 const pin = (id, opts) => { clearTimeout(rest); pinned = true; show(id, opts); };
 
 panel.addEventListener("click", (e) => {
+  const to = e.target.closest("[data-go]");
+  if (to) { pin(to.dataset.go, { center: true }); panel.focus({ preventScroll: true }); return; }
   const b = e.target.closest("[data-step]");
   if (!b) return;
-  const i = areas.findIndex((a) => a.id === open);
-  pin(areas[(i + +b.dataset.step + areas.length) % areas.length].id, { center: true });
+  const i = places.findIndex((a) => a.id === open);
+  pin(places[(i + +b.dataset.step + places.length) % places.length].id, { center: true });
   panel.querySelector(`[data-step="${b.dataset.step}"]`).focus({ preventScroll: true });
 });
 
@@ -82,7 +97,7 @@ function hover(id, e) {
     over = id;
     nodes[id]?.classList.add("is-over");
     tag.hidden = !id;
-    if (id) tag.textContent = areas.find((a) => a.id === id).name;
+    if (id) tag.textContent = place(id).name;
   }
   clearTimeout(rest);
   if (!id) return;
@@ -110,6 +125,7 @@ sheet.addEventListener("keydown", (e) => {
 /* ---- where does it live? */
 const homes = {};
 for (const a of areas) for (const id of wildIn(a)) (homes[id] ??= []).push(a.id);
+for (const t of towns) for (const id of (t.revived ?? t.starters)?.split(" ") ?? []) (homes[id] ??= []).push(t.id);
 // Someone who isn't met in the wild is looked up by the Pokémon they evolve from.
 function trace(id) {
   let cur = id;
@@ -137,9 +153,9 @@ seek.addEventListener("input", () => {
   const hits = everyone.filter((id) => plain(nameOf(id)).includes(q) && trace(id))
     .sort((a, b) => plain(nameOf(b)).startsWith(q) - plain(nameOf(a)).startsWith(q)).slice(0, 5);
   found.innerHTML = hits.map((id) => {
-    const t = trace(id), where = areas.find((a) => a.id === t.at[0]).name + (t.at.length > 1 ? ` and ${t.at.length - 1} more` : "");
+    const t = trace(id), where = (place(t.at[0]).revived ? "Revived from a fossil in " : place(t.at[0]).starters ? "Starter from " : "") + place(t.at[0]).name + (t.at.length > 1 ? ` and ${t.at.length - 1} more` : "");
     return `<button type="button" data-id="${id}"><img src="${art(t.id)}" alt=""><span>${nameOf(id)}<small>${t.id === id ? where : `Evolves from ${nameOf(t.id)}: ${where}`}</small></span></button>`;
-  }).join("") || "<p>Nobody by that name on the map.</p>";
+  }).join("") || "<p>Nobody by that name in the wild.</p>";
 });
 seek.addEventListener("keydown", (e) => {
   if (e.key === "Enter") found.querySelector("button")?.click();
@@ -160,6 +176,6 @@ found.addEventListener("click", (e) => {
 document.addEventListener("click", (e) => e.target.closest(".seek") || (found.hidden = true));
 
 /* ---- start. #area-id in the address opens that area. */
-const first = nodes[location.hash.slice(1)] ? location.hash.slice(1) : areas[0].id;
+const first = nodes[location.hash.slice(1)] ? location.hash.slice(1) : places[0].id;
 show(first);
 slideTo(first, "auto");

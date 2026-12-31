@@ -13,7 +13,8 @@ API = "https://raw.githubusercontent.com/PokeAPI/"
 get = lambda u: urllib.request.urlopen(API + u, timeout=60).read()
 table = lambda n: list(csv.DictReader(io.StringIO(get(f"pokeapi/master/data/v2/csv/{n}.csv").decode())))
 ours = {r["id"] for r in csv.DictReader(open(ROOT / "data/pokedex.csv"))}
-ids = sorted(set(re.findall(r"([a-z][a-z-]+):[curo]\b", (ROOT / "data/encounters.js").read_text())))
+TEXT = (ROOT / "data/encounters.js").read_text()
+ids = sorted(set(re.findall(r"([a-z][a-z-]+):(?:[cur]|\d+)\b", TEXT)) | set(" ".join(re.findall(r'(?:revived|starters): "([^"]+)"', TEXT)).split()))
 mons = {r["identifier"]: r for r in table("pokemon")}
 # some species have only named forms ("basculin-red-striped"): take the first
 for r in table("pokemon"):
