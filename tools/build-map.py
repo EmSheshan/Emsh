@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Draws the Lacadia map:  python3 tools/build-map.py   ->  lacadia/map/map.svg
 
-Everything is original vector art: the land is traced from the outlines and area seeds
-below, and trees, peaks and towns are scattered over it. Needs numpy and Pillow.
+The land is traced from the outlines and area seeds below. Towns, trees and mountains are
+the pieces of the kit in extra-art/map-kit/ (cut out by tools/map-kit.py), with a few of our
+own for what it lacks. Needs numpy and Pillow.
 Area ids match lacadia/data/encounters.js."""
-import math, random
+import json, math, random
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
@@ -38,13 +39,13 @@ WATERS = {  # sea areas you can visit
  "abyssal": [(12,430),(48,452),(92,506),(122,562),(138,606),(118,612),(56,622),(40,690),(58,742),(98,776),(124,840),(180,892),(170,950),(80,944),(18,868),(10,640)],
 }
 STY = {  # top, side, patch
- "goldpan":("#d9c678","#a98a48","#c9b260"),"cinder":("#c98b72","#8d5548","#b67861"),"cedarveil":("#5fae78","#2f7552","#4f9d69"),
- "halcyon":("#a9d3a0","#5f9b78","#97c78f"),"crownspine":("#a5bfae","#6a8b83","#94b1a1"),"sunscour":("#f3d58b","#c59a55","#e9c572"),
- "barrens":("#e3efe9","#9fc0c4","#d1e4de"),"stillspruce":("#8fc49a","#569072","#7eb78b"),"hoodoo":("#e8a877","#b06c4d","#dc9866"),
- "goldenrow":("#f0dc82","#bfa04e","#e6cc66"),"loonsong":("#a8d08a","#669a63","#96c479"),"ironquartz":("#b7b4cf","#7c78a0","#a6a2c3"),
- "maplegate":("#c4dba0","#7fa36c","#b4cf8d"),"amberleaf":("#eeb36a","#b87340","#e4a254"),"carillon":("#d5cfa0","#98905f","#c7c08c"),
- "stonewake":("#a9c5a0","#6b8f72","#98b78f"),"fathom":("#8fd0a6","#4d957a","#7cc495"),"veiled":("#8c9fb0","#57687f","#7b8fa2"),
- "rookrock":("#9fcf98","#60926f","#8cc286"),"glasscrown":("#f2fafc","#a3cfe0","#dff1f7"),"lakes":("#58b9dc","#3b93bb","#6cc6e4"),
+ "goldpan":("#e6d062","#b3983a","#dac24f"),"cinder":("#e3aa80","#ab6a49","#d99b6f"),"cedarveil":("#7dbb62","#4b8646","#6fae57"),
+ "halcyon":("#bdd968","#83a53f","#afce4a"),"crownspine":("#a9c98a","#6d9560","#9bbe7b"),"sunscour":("#fbf087","#cfb552","#f3e26c"),
+ "barrens":("#e2eeea","#a4c6c4","#d2e4df"),"stillspruce":("#97c66b","#5f9150","#89ba5d"),"hoodoo":("#f0bf80","#bb7d48","#e7b06c"),
+ "goldenrow":("#f0de6c","#c0a23c","#e8d255"),"loonsong":("#b9da66","#7ba445","#abcf54"),"ironquartz":("#bfb9cf","#847d9f","#b0a9c3"),
+ "maplegate":("#cadf72","#8fa948","#bdd55e"),"amberleaf":("#f3bd66","#bd7f3a","#ebaf53"),"carillon":("#dcd78a","#a39c50","#d1cb77"),
+ "stonewake":("#a8cb82","#6d9258","#9ac072"),"fathom":("#a6d87c","#67a052","#97cd6b"),"veiled":("#a3b5ba","#6b7f8b","#94a8ae"),
+ "rookrock":("#a4d284","#699a56","#95c773"),"glasscrown":("#f3f9f9","#a9ccd6","#e2eef0"),"lakes":("#6abfc5","#4b9da6","#7ccbd0"),
 }
 IDS = list(STY)
 
@@ -161,60 +162,66 @@ def tree(a, b): return f'<path fill="#80593f" d="M-1.500 0h3v-8h-3z"/><path fill
 def peak(a, b, s="#fff", t="#d5e6ee"): return f'<path fill="{a}" d="M-34 0L-13-31-8-28 3-50 16-29 20-32 36 0Z"/><path fill="{b}" d="M3-50L16-29 20-32 36 0H8L12-14 2-24Z"/><path fill="{s}" d="M3-50L-8-28-13-31-18-23.500-13-25-9-20-3-26 1-19 2-24 3-50Z"/><path fill="{t}" d="M3-50L16-29 12-27 8-31 2-24Z"/>'
 def tower(w, h, a, b, win, x=0): return f'<path fill="{a}" d="M{x-w/2} 0V{-h}h{w}V0z"/><path fill="{b}" d="M{x} 0V{-h}h{w/2}V0z"/><path stroke="{win}" stroke-width="1.6" stroke-dasharray="2 2.400" d="M{x-w/4} -3V{-h+3}M{x+w/4} -3V{-h+3}"/>'
 def house(x, a, b, r, w=11, h=9): return f'<path fill="{a}" d="M{x} 0v{-h}h{w}V0z"/><path fill="{b}" d="M{x+w/2} 0v{-h}h{w/2}V0z"/><path fill="{r}" d="M{x-1.5} {-h}L{x+w/2} {-h-7} {x+w+1.5} {-h}Z"/><path fill="#fff3d6" d="M{x+2} {-h+3}h2.500v3h-2.500zM{x+w-4.500} {-h+3}h2.500v3h-2.500z"/>'
+KIT = json.loads((OUT.parent.parent.parent / "extra-art/map-kit/pieces.json").read_text())   # name: width, height, drawing
+def tint(k, *swap):
+    w, h, d = KIT[k]
+    for a, b in zip(swap[::2], swap[1::2]): assert a in d, (k, a); d = d.replace(a, b)
+    return [w, h, d]
+KIT["red"] = tint("tree", "#4a9c6b", "#e2583a"); KIT["orange"] = tint("tree2", "#5d901b", "#f08a2c"); KIT["gold"] = tint("tree2", "#5d901b", "#f6c33c")
+KIT["spruce"] = tint("tree", "#4a9c6b", "#2f8060"); KIT["ghostpine"] = tint("tree", "#4a9c6b", "#5f7a88", "#c58152", "#4c5a68")
+for k in ("field",): w, h, d = KIT[k]; KIT[k] = [w, h*.6, f'<g transform="scale(1 .6)">{d}</g>']   # the kit shows it from straight above
 SY = {
- "pine": pine("#3f9169","#2b7257"), "pine2": pine("#5aa577","#3f8766"), "snowpine": pine("#5f9c94","#437f80", snow="#fff"),
- "cedar": cedar("#2f8a62","#1d6a50"), "cedar2": cedar("#47a070","#2f8060"), "ghostpine": pine("#617a90","#4a6079","#4d5566"), 
- "tree": tree("#7cc074","#57a163"), "tree2": tree("#62b182","#439269"), "red": tree("#e4653f","#c2472f"), "orange": tree("#f5963c","#d97a2b"), "gold": tree("#f8c84a","#dfa733"),
- "peak": peak("#8b9fa8","#667f8d"), "peak2": peak("#9aa9a6","#74898a"), "redpeak": peak("#a5644f","#7f463c","#b97b64","#91564a"), "icepeak": peak("#bfe0ec","#93c3d8","#fff","#dff1f8"),
- "volcano": '<path fill="#a35c49" d="M-52 0C-32-8-20-42-15-58H15C20-42 34-8 54 0Z"/><path fill="#7c3f38" d="M4-58H15C20-42 34-8 54 0H16C10-20 6-40 4-58Z"/><path fill="#5b2c2c" d="M-15-58C-8-63 8-63 15-58 8-54-8-54-15-58Z"/><path fill="#ff9a3d" d="M-9-58C-4-60.500 5-60.500 9-58 7-50 11-44 7-38 4-36 3-42 1-46-1-50-3-40-7-34-10-34-8-46-9-58Z"/><path fill="#ffd45e" d="M-5-58C-2-59 2-59 5-58 4-54 4-51 3-49 1-52-2-52-4-46-5-49-4-54-5-58Z"/><path fill="#fff" opacity=".8" d="M-4-64C-14-64-14-76-5-76-6-88 12-90 13-80 24-82 26-68 16-67 10-62 2-62-4-64Z"/>',
- "hoodoo": '<path fill="#cf7d52" d="M-6 0L-4-9-5-16-3-25H4L5-16 4-9 7 0Z"/><path fill="#a4573d" d="M1 0V-25H4L5-16 4-9 7 0Z"/><path fill="#f3c697" d="M-4.600-13L-4.900-17H4.900L4.600-13ZM-5-5L-4.300-8.500H4.300L5.500-5Z"/><path fill="#8c4a3a" d="M-6-25L-4-30 3-31 7-26 5-24H-5Z"/>',
- "mesa": '<path fill="#cf7d52" d="M-32 0L-24-20H20L30 0Z"/><path fill="#a9593f" d="M6 0L8-20H20L30 0Z"/><path fill="#f3c697" d="M-29-7L-27-12H25.500L27-7Z"/><path fill="#e39a69" d="M-24-20L-18-23H15L20-20Z"/>',
- "dune": '<path fill="#e2b45f" d="M-24 0C-12-2-6-11 0-13 8-8 16-2 26 0Z"/><path fill="#fae5a8" d="M-24 0C-12-2-6-11 0-13-1-7 2-3 4 0Z"/>',
- "agave": '<path fill="#4f9d74" d="M0 0L-10-7-3-5-6-14-1-7 0-16 2-7 7-14 4-5 11-7Z"/><path fill="#357c5e" d="M0 0L0-16 2-7 7-14 4-5 11-7Z"/>',
- "rock": '<path fill="#a9b0b0" d="M-9 0L-7-7 0-10 7-6 9 0Z"/><path fill="#848f92" d="M1 0L2-6 0-10 7-6 9 0Z"/>',
- "snowrock": '<path fill="#a9bfc8" d="M-10 0L-7-8 0-11 8-6 10 0Z"/><path fill="#fff" d="M-8-5L-7-8 0-11 8-6 4-5 1-7-3-4Z"/>',
- "drift": '<path fill="#fff" d="M-18 0C-12-7-4-8 2-4 8-6 14-4 18 0Z"/>',
- "reed": '<path stroke="#4f8a55" stroke-width="1.800" fill="none" d="M-4 0C-4-7-6-10-7-13M0 0V-16M4 0C4-7 6-9 7-12"/><path stroke="#8a5a3a" stroke-width="3.200" stroke-linecap="round" d="M0-13V-17M-7-11L-7.500-14"/>',
- "pond": '<path fill="#58b9dc" d="M-24 0C-24-8-8-10 2-9 14-11 26-6 24 1 22 8 6 9-4 8-16 9-24 6-24 0Z"/><path fill="#8ad4ec" d="M-16-1C-12-5-2-6 4-5-2-3-10-3-16-1Z"/><path fill="#5da85e" d="M6 2A5 2.600 0 1 0 14 0L10 2ZM-10 4A4 2 0 1 0-4 3L-7 4Z"/><path fill="#f49ab4" d="M9-1l1.500-3 1.500 3-1.500 1z"/>',
  "crystal": '<path fill="#8a6fc4" d="M-11 0L-9-13-5-17-2-11-1 0Z"/><path fill="#c9b2f2" d="M-11 0L-9-13-5-17-6 0Z"/><path fill="#6d52aa" d="M-3 0L-2-22 3-29 7-20 6 0Z"/><path fill="#b093e6" d="M-3 0L-2-22 3-29 2 0Z"/><path fill="#7c61b8" d="M5 0L8-10 12-13 13 0Z"/>',
- "berg": '<path fill="#8ed0e8" opacity=".6" d="M-26 3H28L18 10H-16Z"/><path fill="#fff" d="M-22 3L-15-14-6-18 0-28 10-14 16-16 24 3Z"/><path fill="#bfe3f0" d="M4 3L2-14 0-28 10-14 16-16 24 3Z"/>',
- "stones": '<path fill="#93a09b" d="M-17 0L-16-20-9-21-8 0ZM7 0L8-21 15-20 17 0Z"/><path fill="#717f7d" d="M-12 0L-11-20.700-9-21-8 0ZM12 0L12-20.500 15-20 17 0Z"/><path fill="#aab5ae" d="M-20-21L-18-27 18-28 20-21Z"/><path fill="#6fae74" d="M-18-27L-6-29 4-27.500-4-25Z"/>',
- "standing": '<path fill="#93a09b" d="M-4 0L-5-15 1-20 5-14 5 0Z"/><path fill="#717f7d" d="M1 0V-20L5-14 5 0Z"/>',
- "field": '<path fill="#e3b63f" d="M-26 0L-16-15H24L18 0Z"/><path stroke="#fbeaa6" stroke-width="2" d="M-20 0L-11-15M-12 0L-4-15M-4 0L3-15M4 0L10-15M12 0L17-15"/>',
- "field2": '<path fill="#8fbf5a" d="M-26 0L-16-15H24L18 0Z"/><path stroke="#c8e08c" stroke-width="2" d="M-20 0L-11-15M-12 0L-4-15M-4 0L3-15M4 0L10-15M12 0L17-15"/>',
- "farm": house(8,"#d5533f","#b03e32","#f6e7cf",18,13)+'<path fill="#f3ecdc" d="M-12 0v-32h13V0z"/><path fill="#d5cab4" d="M-5 0v-32h6V0z"/><path fill="#8b6b57" d="M-14-32L-9-40H-2L3-32Z"/><path fill="#c05a43" d="M-12-22h13v4h-13z"/>',
- "mine": '<path fill="#8a5f3f" d="M-20 0L-6-34H4L16 0H11L1-30H-3L-15 0Z"/><path fill="#6c472f" d="M-12-14H9L11-10H-14ZM1-30H4L16 0H11Z"/><path fill="#f6c94c" d="M-1-41a7 7 0 1 0 .1 0Z"/><path fill="#8a5f3f" d="M-1-37a3 3 0 1 0 .1 0Z"/>'+house(17,"#e8c98c","#c9a566","#8b4d3a"),
- "halcyon": tower(11,40,"#bfe6ec","#8fc8d8","#fff",-20)+tower(12,56,"#8fd0dc","#5faec4","#fff",-6)+tower(10,46,"#d8edf0","#a8d0dc","#5faec4",7)+'<path fill="#fff" d="M12 0C12-12 18-20 20-22 20-14 22-6 24 0ZM22 0C22-12 28-20 30-22 30-14 32-6 34 0ZM32 0C32-12 38-20 40-22 40-14 42-6 44 0Z"/><path fill="#f49ab4" d="M-40 0c-5-1-6-9 0-10 1-6 11-5 11 0 6 1 5 9 0 10Z"/><path fill="#fbc3d2" d="M-39-3c-4-1-4-6 0-7 1-4 6-4 7-1-1 5-3 7-7 8Z"/>',
- "maplegate": tower(14,34,"#f0c9a0","#d3a274","#fff6dd",-32)+tower(13,50,"#e88b6a","#c66a50","#fff0d0",-18)+tower(14,42,"#7fb8c6","#5c98aa","#e8fbff",16)+tower(13,28,"#f4dcae","#d8b87e","#b98d55",31)+'<path fill="#e9eef0" d="M-3 0L-1.600-54H1.600L3 0Z"/><path fill="#c3ced4" d="M0 0V-54H1.600L3 0Z"/><path fill="#e3533d" d="M-9-56C-9-62 9-62 9-56 7-51-7-51-9-56Z"/><path fill="#b83c2e" d="M1-60.400C6-60 9-59 9-56 7-52 4-52 1-52.200Z"/><path stroke="#e9eef0" stroke-width="1.800" d="M0-60V-82"/>',
- "carillon": '<path fill="#ecdcb8" d="M-24 0V-24H26V0Z"/><path fill="#d2bd92" d="M8 0V-24H26V0Z"/><path fill="#59a893" d="M-28-24L-20-38H22L30-24Z"/><path fill="#3f8a79" d="M8-24L8-38H22L30-24Z"/><path fill="#ecdcb8" d="M-9 0V-48H9V0Z"/><path fill="#d2bd92" d="M1 0V-48H9V0Z"/><path fill="#59a893" d="M-12-48L0-74 12-48Z"/><path fill="#3f8a79" d="M0-48V-74L12-48Z"/><path fill="#f2bd4a" d="M-4.500-33C-4.500-42 4.500-42 4.500-33L6-31H-6ZM-1.500-30.500h3v2h-3z"/><path fill="#8b6b57" d="M-3 0v-9c0-4 6-4 6 0V0Z"/><path stroke="#fff6dd" stroke-width="2.200" stroke-dasharray="2.500 4" d="M-21-13H-11M12-13H25"/>',
- "lighthouse": '<path fill="#fff" d="M-7 0L-5-34H5L7 0Z"/><path fill="#dbe3e4" d="M1 0V-34H5L7 0Z"/><path fill="#e0523f" d="M-6.500-8L-6-16H6L6.500-8ZM-5.500-23L-5-30H5L5.500-23Z"/><path fill="#ffd45e" d="M-4-34H4V-41H-4Z"/><path fill="#c23f33" d="M-6-41L0-48 6-41Z"/>'+house(10,"#f3ead6","#d6c9ab","#4d8c9b"),
- "jelly": house(-30,"#e6574a","#c0433b","#5b5470")+house(-18,"#f3b83f","#d0972c","#5b5470",11,12)+house(-6,"#4aa6c4","#3586a5","#5b5470",11,8)+house(6,"#67b26a","#4c934f","#5b5470",11,11)+house(18,"#c471a8","#a05588","#5b5470"),
- "igloo": '<path fill="#fff" d="M-14 0C-14-18 14-18 14 0Z"/><path fill="#cfe6ee" d="M2-13.500C9-13 14-8 14 0H4Z"/><path fill="#6b9fb5" d="M-6 0C-6-8 3-8 3 0Z"/>',
- "dome": '<path fill="#e8eef0" d="M-13 0V-10H13V0Z"/><path fill="#c3d0d6" d="M2 0V-10H13V0Z"/><path fill="#f07b56" d="M-13-10C-13-28 13-28 13-10Z"/><path fill="#cc5d40" d="M3-23C9-22 13-17 13-10H5Z"/><path fill="#35556b" d="M-4-10C-4-18-3-22-1-23.500H3C4-20 4-14 4-10Z"/>',
- "spring": '<path fill="#b9a58c" d="M-20 0C-21-9-6-12 3-11 16-12 23-6 21 1 18 9 4 9-5 9-15 9-20 6-20 0Z"/><path fill="#6fd6d3" d="M-16 0C-16-6-5-8 3-7.500 13-8 18-4 17 0 14 6 4 6-4 5.500-12 6-16 4-16 0Z"/><path stroke="#fff" stroke-width="2.200" stroke-linecap="round" fill="none" opacity=".9" d="M-7-9c-3-4 3-6 0-11M1-11c-3-4 3-6 0-11M9-9c-3-4 3-6 0-11"/>',
+ "hoodoo": '<path fill="#cf7d52" d="M-6 0L-4-9-5-16-3-25H4L5-16 4-9 7 0Z"/><path fill="#a4573d" d="M1 0V-25H4L5-16 4-9 7 0Z"/><path fill="#f3c697" d="M-4.600-13L-4.900-17H4.900L4.600-13ZM-5-5L-4.300-8.500H4.300L5.500-5Z"/><path fill="#8c4a3a" d="M-6-25L-4-30 3-31 7-26 5-24H-5Z"/>',
  "pyramid": '<path fill="#f4d58a" d="M-26 0L0-34 28 0Z"/><path fill="#cf9f52" d="M6 0L0-34 28 0Z"/><path stroke="#d8b364" stroke-width="1.500" d="M-19.500-8.500H3M-13-17H2.500M-6.500-25.500H1"/><path fill="#7a4e35" d="M-6 0v-7h7V0z"/>',
  "temple": '<path fill="#6b8a6a" d="M-28 0H28L24-8H-24Z"/><path fill="#8aa884" d="M-22-8H22L18-17H-18Z"/><path fill="#6b8a6a" d="M-16-17H16L12-26H-12Z"/><path fill="#a9c39c" d="M-9-26V-36H9V-26Z"/><path fill="#4c6a55" d="M-13-36H13L9-42H-9ZM-3 0L-2.500-26H2.500L3 0Z"/><path fill="#f2bd4a" d="M-2.500-27V-33H2.500V-27Z"/>',
  "shrine": '<path fill="#f0e8d8" d="M-15-4V-22H-11V-4ZM-4-4V-22H0V-4ZM7-4V-22H11V-4Z"/><path fill="#c9bda6" d="M-13-4V-22H-11V-4ZM-2-4V-22H0V-4ZM9-4V-22H11V-4ZM-20 0V-4H16V0Z"/><path fill="#5aa8a4" d="M-19-22L-2-32 15-22Z"/><path fill="#418a89" d="M-2-22V-32L15-22Z"/>',
  "arch": '<path fill="#6d7f95" d="M-24 0L-20-30-6-40 12-37 22-24 24 0H11C11-14 8-22 0-22-9-22-11-12-11 0Z"/><path fill="#54647b" d="M12-37L22-24 24 0H11C11-14 8-22 0-22 6-26 10-30 12-37Z"/>',
+ "igloo": '<path fill="#fff" d="M-14 0C-14-18 14-18 14 0Z"/><path fill="#cfe6ee" d="M2-13.500C9-13 14-8 14 0H4Z"/><path fill="#6b9fb5" d="M-6 0C-6-8 3-8 3 0Z"/>',
  "tail": '<path fill="#4b7fa8" d="M-4 2C-3-6-3-9-5-12-10-12-16-16-17-23-10-23-3-21 0-15 3-21 10-23 17-23 16-16 10-12 5-12 3-9 3-6 5 2Z"/><path fill="#fff" opacity=".8" d="M-13 3C-8-1 8-1 14 3 6 5-6 5-13 3Z"/>',
  "wave": '<path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55" d="M-11 0C-8-4-4-4 0 0 4-4 8-4 11 0"/>',
- "boat": '<path fill="#c9553f" d="M-15-5H16L11 2H-11Z"/><path fill="#fff" d="M-8-5V-11H7V-5Z"/><path fill="#f2bd4a" d="M-1-11V-17H4V-11Z"/><path fill="#fff" opacity=".7" d="M-17 2H18L10 5H-10Z"/>',
- "bridge": '<path fill="none" stroke="#d9563f" stroke-width="2.500" d="M-24 0H24M-13 3V-17M13 3V-17M-24 0C-20-6-16-12-13-16-6-3 6-3 13-16 16-12 20-6 24 0"/>',
+ "agave": '<path fill="#4f9d74" d="M0 0L-10-7-3-5-6-14-1-7 0-16 2-7 7-14 4-5 11-7Z"/><path fill="#357c5e" d="M0 0L0-16 2-7 7-14 4-5 11-7Z"/>',
+ "reed": '<path stroke="#4f8a55" stroke-width="1.800" fill="none" d="M-4 0C-4-7-6-10-7-13M0 0V-16M4 0C4-7 6-9 7-12"/><path stroke="#8a5a3a" stroke-width="3.200" stroke-linecap="round" d="M0-13V-17M-7-11L-7.500-14"/>',
+ "pond": '<path fill="#6abfc5" d="M-24 0C-24-8-8-10 2-9 14-11 26-6 24 1 22 8 6 9-4 8-16 9-24 6-24 0Z"/><path fill="#a5dcdd" d="M-16-1C-12-5-2-6 4-5-2-3-10-3-16-1Z"/><path fill="#5da85e" d="M6 2A5 2.600 0 1 0 14 0L10 2ZM-10 4A4 2 0 1 0-4 3L-7 4Z"/><path fill="#f49ab4" d="M9-1l1.500-3 1.500 3-1.500 1z"/>',
+ "mine": '<path fill="#8a5f3f" d="M-20 0L-6-34H4L16 0H11L1-30H-3L-15 0Z"/><path fill="#6c472f" d="M-12-14H9L11-10H-14ZM1-30H4L16 0H11Z"/><path fill="#f6c94c" d="M-1-41a7 7 0 1 0 .1 0Z"/><path fill="#8a5f3f" d="M-1-37a3 3 0 1 0 .1 0Z"/>',
+ "lava": '<path fill="#f98a35" d="M-17-75H17L13-68 15-56 9-50 6-62 0-66-4-46-10-40-9-60-14-66Z"/><path fill="#ffd45e" d="M-11-75H11L7-70-2-70-6-58-7-69Z"/>',
 }
+SIZES = {"tree":.4,"tree2":.4,"red":.4,"orange":.4,"gold":.4,"spruce":.42,"ghostpine":.4,"snowtree":.4,"bigtree":.5,"bare":.5,"palebare":.5,"grass":.42,"palegrass":.42,"goldgrass":.42,"rock":.6,"flowers":.42,"field":.55,
+ "hill":.32,"fell1":.55,"fell2":.55,"fell3":.55,"palefell1":.6,"palefell2":.55,"palefell3":.55,"dune":.42,"shard1":.55,"shard2":.55,"shard3":.6,"cottage4":.55,"barn":.6}
+def size(k): return SIZES.get(k, .6 if k in KIT else .9)
+def half(k): return KIT[k][0]*size(k)/2 if k in KIT else 9
+def tall(k): return KIT[k][1]*size(k) if k in KIT else 18
 # where each stands: area, drawing, x, y, size, room round it
-MARKS = [("goldpan","mine",150,268,1.15,38),("cinder","volcano",180,452,1.0,54),("cedarveil","temple",222,640,1.1,36),("halcyon","halcyon",276,778,1.05,46),
- ("crownspine","spring",352,622,.9,26),("sunscour","pyramid",382,824,1.2,38),("barrens","dome",560,262,1.3,32),("barrens","igloo",420,268,.8,18),("stillspruce","pond",520,392,1.35,34),("stillspruce","pond",620,470,.9,24),
- ("hoodoo","mesa",470,746,1.05,38),("goldenrow","farm",592,716,1.25,40),("loonsong","pond",736,640,1.5,40),("loonsong","pond",716,762,1.2,32),("loonsong","pond",776,590,.8,22),
- ("ironquartz","crystal",868,668,1.8,36),("maplegate","maplegate",1000,850,1.12,52),("amberleaf","farm",1012,712,.7,24),("carillon","carillon",1128,764,1.05,46),
- ("stonewake","stones",1100,432,1.6,40),("stonewake","stones",1236,430,.8,22),("fathom","lighthouse",1406,720,1.2,30),("fathom","shrine",1256,734,1.25,32),
- ("rookrock","jelly",1490,632,1.1,46),("veiled","arch",168,816,.95,26),("glasscrown","icepeak",920,112,1.15,46),("glasscrown","icepeak",556,118,1.0,40),
- ("hollowbell","tail",830,360,1.3,0),("hollowbell","berg",780,300,.9,0),("hollowbell","berg",886,430,.7,0),("abyssal","tail",66,560,1.0,0),("abyssal","wave",70,820,1.2,0),("abyssal","wave",110,900,1.2,0),("abyssal","wave",36,500,1,0),("abyssal","wave",30,760,1,0),("lakes","boat",862,784,.75,0)]
+TOWNS = {  # area: x, y of the middle, room round it, and what stands there (drawing, dx, dy, size)
+ "halcyon": [(282,776,56,"sky1 -34 -10 .4,sky8 -18 -12 .46,sky7 0 -11 .42,sky2 17 -9 .42,gym-water 8 10 .5,flat1 -34 8 .42,light2 44 2 .4")],
+ "maplegate": [(1000,858,74,"sky5 -30 -18 .5,sky9 24 -20 .46,sky8 -2 -18 .5,sky1 -62 -14 .42,sky4 56 -14 .42,capitol -46 8 .5,gym-electric 14 10 .58,town2 52 6 .5,town1 74 5 .5")],
+ "carillon": [(1124,768,62,"terrace -34 -16 .48,terrace2 26 -18 .48,clock -8 0 .62,gym-ghost 40 8 .5,town3 -48 6 .5,cottage2 -30 12 .5")],
+ "goldenrow": [(594,712,56,"windmill -20 -2 .6,barn 28 0 .6,gym-ground 4 26 .5,pump -52 6 .6")],
+ "rookrock": [(1488,634,60,"house2 -42 0 .5,house5 -22 0 .5,house3 -2 0 .5,house7 18 0 .5,house6 38 0 .5")],
+ "fathom": [(1400,722,34,"light 8 2 .5,cottage3 -12 6 .5"),(1258,738,40,"gym-fairy 0 6 .52")],
+ "amberleaf": [(1012,714,40,"cottage1 -18 0 .55,cottage2 6 4 .55,manor 30 -8 .42")],
+ "barrens": [(560,262,44,"tower -20 -2 .7,hangar 6 0 .75"),(420,270,28,"igloo -8 0 .9,igloo 12 6 .8"),(664,276,44,"gym-ice 0 6 .5")],
+ "goldpan": [(150,268,44,"mine 0 -4 1.1,cottage4 26 2 .5,town3 -24 4 .5")],
+ "crownspine": [(354,626,34,"spring 0 6 .55,pagoda 0 -12 .5")],
+ "hoodoo": [(482,752,44,"museum 0 0 .6,gym-fighting 2 26 .46")],
+ "stillspruce": [(540,360,34,"gym-grass 0 6 .5"),(620,470,30,"pond 0 0 1.1"),(500,410,34,"pond 0 0 1.3")],
+}
+PEAKS = [(306,344),(334,392),(300,420),(352,446),(330,500),(366,520),(318,556)]
+MARKS = [(a, k, x+int(dx), y+int(dy), float(z), 0) for a, ts in TOWNS.items() for x, y, r, w in ts for k, dx, dy, z in [i.split() for i in w.split(",")]]
+MARKS += [("crownspine", ("snowmount2","snowmount1","snowmount3")[i % 3], x, y, (.56,.5,.5)[i % 3], 0) for i, (x, y) in enumerate(PEAKS)]
+MARKS += [("cinder","redmount2",184,456,.95,0),("cinder","lava",198,457,.95,0),("cinder","smoke",196,382,.8,0),("cinder","smoke",214,368,.55,0),("cedarveil","temple",222,640,1.15,0),("sunscour","pyramid",382,826,1.25,0),
+ ("loonsong","pond",736,640,1.6,0),("loonsong","pond",716,766,1.3,0),("loonsong","pond",776,590,.9,0),("ironquartz","crystal",868,668,1.8,0),
+ ("stonewake","stones",1100,436,.7,0),("stonewake","stones",1242,434,.45,0),("veiled","arch",168,818,.95,0),("glasscrown","snowmount2",920,122,.85,0),("glasscrown","snowmount1",556,126,.7,0),
+ ("hollowbell","tail",830,360,1.3,0),("hollowbell","shard1",780,300,.7,0),("hollowbell","shard3",812,306,.7,0),("hollowbell","shard2",888,432,.55,0),
+ ("abyssal","tail",66,560,1.0,0),("abyssal","wave",70,820,1.2,0),("abyssal","wave",110,900,1.2,0),("abyssal","wave",30,760,1,0),("lakes","boat1",856,786,.3,0)]
+CLEAR = [(a, x, y, r) for a, ts in TOWNS.items() for x, y, r, _ in ts]+[("crownspine",x,y-12,30) for x, y in PEAKS]+[("cinder",184,440,66),("cedarveil",222,630,40),("sunscour",382,816,42),("loonsong",736,640,44),("loonsong",716,762,36),("loonsong",776,590,26),
+ ("ironquartz",868,656,38),("stonewake",1100,424,44),("stonewake",1242,428,28),("veiled",168,812,26),("glasscrown",920,104,60),("glasscrown",556,112,50)]
 GROW = {  # what covers an area: drawing:share, spacing, how much of the land it fills
- "goldpan":("gold:3 pine2:2 peak2:1 rock:1",27,.62),"cinder":("redpeak:3 rock:2 pine2:2",31,.7),"cedarveil":("cedar:3 cedar2:2",17,.9),"halcyon":("tree:2 tree2:2",22,.6),
- "crownspine":("peak:4 peak2:2 pine:3",27,.95),"sunscour":("dune:4 agave:2",30,.7),"barrens":("drift:4 snowrock:2 snowpine:1",42,.55),"stillspruce":("pine:4 pine2:3",20,.66),
- "hoodoo":("hoodoo:3 mesa:1 agave:1",31,.75),"goldenrow":("field:4 field2:2 tree:1",42,.8),"loonsong":("reed:4 tree2:1",24,.6),"ironquartz":("crystal:2 pine:2 rock:2",29,.7),
- "maplegate":("tree:2 red:1",22,.5),"amberleaf":("red:3 orange:3 gold:2",18,.8),"carillon":("tree:2 orange:1",22,.5),"stonewake":("standing:2 pine:3 rock:1",30,.6),
- "fathom":("tree2:3 pine2:2",21,.5),"veiled":("ghostpine:1",17,.8),"rookrock":("rock:2 pine2:2",25,.6),"glasscrown":("icepeak:2 drift:2 snowrock:1",40,.75)}
+ "goldpan":("gold:4 goldmount1:2 goldmount3:1 goldgrass:1 spruce:1",22,.75),"cinder":("redmount1:2 redmount3:2 mount3:1 bare:1 rock:1",26,.85),"cedarveil":("spruce:4 tree:2 fell3:1",17,.95),"halcyon":("tree2:2 tree:1",20,.6),
+ "crownspine":("spruce:3 tree:2",20,.8),"sunscour":("dune:3 palm:2 agave:1",28,.7),"barrens":("palefell2:1 shard3:2 snowtree:3 palebare:1 palegrass:2",32,.7),"stillspruce":("spruce:5 tree:3 fell1:1 fell2:1",20,.72),
+ "hoodoo":("hoodoo:4 redmount3:1 goldmount3:1 goldgrass:1",28,.85),"goldenrow":("field:5 tree2:1 goldgrass:1",27,.72),"loonsong":("reed:4 tree2:1 grass:2",24,.65),"ironquartz":("crystal:2 mount3:2 spruce:3 rock:1",25,.8),
+ "maplegate":("tree2:2 red:1",20,.5),"amberleaf":("red:3 orange:3 gold:2",18,.85),"carillon":("tree2:2 orange:1",20,.5),"stonewake":("greenmount2:1 greenmount3:2 spruce:4 rock:2 fell2:1 grass:1",28,.72),
+ "fathom":("tree2:3 tree:2 flowers:1 hill:1",21,.6),"veiled":("ghostpine:1",16,.85),"rookrock":("rock:1 tree:3 greenmount3:1 hill:1",24,.7),"glasscrown":("snowmount2:2 snowmount3:1 shard1:1 shard3:1 snowtree:2",30,.8)}
 ROADS = [[(1000,846),(1016,790),(1012,730),(1060,716),(1128,762)],[(1128,762),(1190,740),(1256,732),(1330,744),(1406,718)],[(1012,730),(930,706),(868,676),(800,690),(716,724),(592,716)],[(592,716),(540,732),(470,752),(420,782),(382,822)],[(382,822),(330,806),(272,772)],[(272,772),(250,706),(222,640)],[(420,782),(384,700),(352,622)],[(352,622),(410,570),(480,470),(520,420),(540,330),(560,262)],[(222,640),(236,560),(212,500),(180,452),(150,360),(150,268)],[(1128,762),(1080,700),(1060,600),(1080,500),(1100,432),(1236,430)]]
 RIVERS = [[(1000,800),(1046,782),(1068,752),(1066,712),(1090,684),(1112,640)],[(344,628),(316,650),(290,646),(262,676),(222,696)],[(356,616),(398,634),(430,618),(476,646),(520,640),(560,622),(604,644),(650,622),(720,640)],[(520,392),(474,376),(446,336),(398,328),(372,284),(326,268),(306,222),(262,160)],[(740,640),(752,606),(782,588),(778,546),(800,528),(802,480)]]
 FERRIES = [[(272,772),(228,804),(166,812)],[(1406,718),(1462,690),(1494,630)],[(560,262),(566,180),(556,118)]]
@@ -230,7 +237,6 @@ def along(p, step=6):
         n = max(1, int(math.hypot(c-a, d-b)/step)); out += [(a+(c-a)*i/n, b+(d-b)*i/n) for i in range(n+1)]
     return out
 busy = [q for r in ROADS for q in along(r)]; wet = [q for r in RIVERS for q in along(r)]
-SIZE = {"peak":(26,30),"peak2":(26,30),"redpeak":(26,30),"icepeak":(28,30),"mesa":(26,16),"field":(22,10),"field2":(22,10),"dune":(18,8)}
 def inside(i, x, y, r):
     for t in range(8):
         a, b = int((y+r*.6*math.sin(t*math.pi/4))/C), int((x+r*math.cos(t*math.pi/4))/C)
@@ -245,21 +251,21 @@ def grow(a):
     cut = np.quantile(thick[lab == i], 1-share)
     for x, y in cells:
         if thick[y//C, x//C] < cut: continue
-        k = rnd.choice(bag); r, need = SIZE.get(k, (8, 0)); s = rnd.uniform(.72, 1.0) if k not in ("field","field2") else rnd.uniform(.85, 1)
-        g = max(gap, r*1.35)
+        k = rnd.choice(bag); r, need = half(k), tall(k)*.55; s = rnd.uniform(.82, 1.05)
+        g = max(gap, r*1.45)
         if any((x-u)**2+((y-v)*1.5)**2 < max(g, h)**2 for _, u, v, _, h in put): continue
         if not inside(i, x, y-2, r*s+3): continue
-        if any(m[0] == a and (x-m[2])**2+((y-m[3]+8)*1.25)**2 < (m[5]+r*.8)**2 for m in MARKS): continue
+        if any((x-u)**2+((y-need*.6-v)*1.2)**2 < (q+r*.8)**2 for ar, u, v, q in CLEAR): continue
         if any(abs(x-u) < r*s+7 and -9 < y-v < 10+need for u, v in busy) or any(abs(x-u) < r*s+4 and -6 < y-v < 8+need for u, v in wet): continue
-        put.append((k, x, y, s, g))
+        put.append((k, x, y, s*size(k), g))
     return [(y, k, x, s) for k, x, y, s, _ in put]
 use = lambda k, x, y, s: f'<use href="#{k}" transform="translate({n1(x)} {n1(y)}) scale({s:.2f})"/>'
 
 # ---------- the sheet ----------
 island = path(rings(lambda l: l >= 0))
 o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" class="map" role="group" aria-label="Map of Lacadia">', "<defs>"]
-used_marks = {m[1] for m in MARKS} | {k.split(":")[0] for s in GROW.values() for k in s[0].split()} | {"wave","berg","boat","bridge"}
-o += [f'<g id="{k}">{v}</g>' for k, v in SY.items() if k in used_marks]
+used_marks = {m[1] for m in MARKS} | {k.split(":")[0] for s in GROW.values() for k in s[0].split()} | {"wave","shard1","shard2","shard3","boat2","cloud"}
+o += [f'<g id="{k}">{SY[k] if k in SY else KIT[k][2]}</g>' for k in sorted(used_marks)]
 shape = {a: path(rings(lambda l, i=i: l == i)) for i, a in enumerate(IDS)}
 o += [f'<path id="s-{a}" d="{d}"/><clipPath id="c-{a}"><use href="#s-{a}"/></clipPath>' for a, d in shape.items()]
 road = "".join(curve(r) for r in ROADS); river = "".join(curve(r) for r in RIVERS)
@@ -271,7 +277,7 @@ for _ in range(4000):
     x, y = rnd.uniform(20, W-20), rnd.uniform(20, H-20); a, b = int(y/C), int(x/C)
     if (lab[max(0,a-24):a+24, max(0,b-24):b+24] >= 0).any() or any((x-u)**2+(y-v)**2 < 110**2 for u, v in waves): continue
     waves.append((x, y))
-o += ['<g aria-hidden="true">'+"".join(use("wave", x, y, .9) for x, y in waves)+use("berg",250,60,.8)+use("berg",1200,120,.9)+use("berg",1330,250,.7)+use("berg",660,170,.5)+use("boat",1500,760,.9)+"</g>"]
+o += ['<g aria-hidden="true">'+"".join(use("wave", x, y, .9) for x, y in waves)+use("shard1",246,62,.6)+use("shard3",276,70,.6)+use("shard2",1210,120,.7)+use("shard3",1244,128,.7)+use("shard1",1336,250,.5)+use("shard3",660,166,.45)+use("boat2",1500,770,.42)+"</g>"]
 def area(a, body): return f'<g class="area" id="a-{a}" data-area="{a}" tabindex="0" role="button">{body}</g>'
 def marks(a): return [(y, k, x, s) for ar, k, x, y, s, _ in MARKS if ar == a]
 for a, pts in WATERS.items():
@@ -292,7 +298,6 @@ for a in sorted(IDS, key=lambda a: (a != "lakes", top(a))):
     o.append(area(a, b))
 o.append('<use id="chosen" class="chosen"/></svg>')   # the open area's outline, above its neighbours
 OUT.write_text("\n".join(o))
-import json
 box = {}
 for a in IDS:
     ys, xs = np.nonzero(lab == IDS.index(a)); box[a] = [int(np.median(xs)*C), int(np.median(ys)*C)]

@@ -1,6 +1,6 @@
 /* map.css — a region's map (lacadia/map.html). Colours come from data/region.css;
    the land's own colours are drawn in by tools/build-map.py. */
-.map-page { --sea: #4fb3dc; }
+.map-page { --sea: #6abfc5; }
 .atlas {
   position: relative;
   height: max(calc(100svh - var(--bar)), 440px);
@@ -12,12 +12,12 @@
 .map { display: block; width: 100%; height: 100%; overflow: visible; user-select: none; -webkit-user-select: none; }
 
 .sea { fill: var(--sea); }
-.shoal3 { fill: #64bfe2; stroke: #64bfe2; stroke-width: 74; }
-.shoal2 { fill: #7fcde9; stroke: #7fcde9; stroke-width: 44; }
-.shoal1 { fill: #b4e5f3; stroke: #b4e5f3; stroke-width: 18; }
-.cliff { fill: #3e6f6c; }
-.water { fill: #3b9fcd; opacity: 0.55; stroke: #fff; stroke-width: 0; stroke-linejoin: round; }
-.river { stroke: #58b9dc; stroke-width: 6; stroke-linecap: round; }
+.shoal3 { fill: #7acad0; stroke: #7acad0; stroke-width: 74; }
+.shoal2 { fill: #92d6da; stroke: #92d6da; stroke-width: 44; }
+.shoal1 { fill: #c5ebe8; stroke: #c5ebe8; stroke-width: 18; }
+.cliff { fill: #4a7f86; }
+.water { fill: #4fa9b3; opacity: 0.55; stroke: #fff; stroke-width: 0; stroke-linejoin: round; }
+.river { stroke: #6abfc5; stroke-width: 6; stroke-linecap: round; }
 .road-e { stroke: #a98d62; stroke-width: 8; opacity: 0.55; }
 .road { stroke: #fff4d8; stroke-width: 4.5; }
 .ferry { stroke: #fff; stroke-width: 3; stroke-dasharray: 1 9; stroke-linecap: round; pointer-events: none; }
