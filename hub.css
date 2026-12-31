@@ -247,7 +247,7 @@ html[data-closing] .wait-ball {
   height: calc(100% + 4px);
 }
 .pick.shut .book > :is(.wall, .bed, .sheet, .leaf, .slab, .stem, .nubs, .in),
-.pick.shut .mini,
+.pick:not(.act) .mini,   /* the page inside is only laid out once its book is pressed */
 html:not(.lit) .book canvas {
   display: none;
 }

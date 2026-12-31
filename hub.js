@@ -54,22 +54,26 @@ const drive=(k,n)=>k.querySelector(`.drive[data-d=${n}]`),mat=el=>new DOMMatrix(
 /* (The pieces are the book's own children: the page inside may use the same names.) */
 /* Places every piece of a book for the pose its drivers hold (or `held`, for the body). A piece
    turned away from the eye is hidden, so page order is enough to paint them right. */
-function solid(k,held){
+/* The pose is read for all books together, before anything is moved: reading after each move
+   would make the browser work its styles out again every time. */
+const read=k=>Object.fromEntries(['book','lid','latch','leaf'].map(n=>[n,drive(k,n)]).filter(([,el])=>el).map(([n,el])=>[n,mat(el)]));
+const write=(el,name,value)=>{const was=el._w||(el._w={});if(was[name]!==value)el.style.setProperty(name,was[name]=value)};
+function solid(k,held,now=read(k)){
   const book=k.querySelector('.book'),d=k._d||(k._d={W:book.offsetWidth,H:book.offsetHeight,T:parseFloat(getComputedStyle(k.querySelector('.book>.sp,.book>.plate')).width)/(k.dataset.r=='lacadia'?.5:1)});
   const {W,H,T}=d,t=H*.011,M=(x,y,z)=>new DOMMatrix().translate(x,y,z);
-  const turned=held||mat(drive(k,'book')),body=M(W/2,H/2,0).multiply(turned).multiply(M(-W/2,-H/2,0));
-  const lid=body.multiply(M(0,0,T/2+1)).multiply(mat(drive(k,'lid'))),slide=drive(k,'latch');
+  const turned=held||now.book,body=M(W/2,H/2,0).multiply(turned).multiply(M(-W/2,-H/2,0));
+  const lid=body.multiply(M(0,0,T/2+1)).multiply(now.lid),slide=now.latch;
   // the latch rides on the lid: a thick piece in its track that folds over the lid's edge
-  const latch=slide&&lid.multiply(M(W*LATCH.x,H*LATCH.y,0)).multiply(mat(slide));
+  const latch=slide&&lid.multiply(M(W*LATCH.x,H*LATCH.y,0)).multiply(slide);
   const put=(sel,m,both)=>{const el=typeof sel=='string'?k.querySelector('.book>'+sel):sel;if(!el)return;
-    const seen=m.m31*(W/2-m.m41)+m.m32*(H/2-m.m42)+m.m33*(2400-m.m43)>0;el.style.transform=m.toString();el.style.visibility=seen||both?'visible':'hidden';el._m=m};
+    const seen=m.m31*(W/2-m.m41)+m.m32*(H/2-m.m42)+m.m33*(2400-m.m43)>0;if(seen||both)write(el,'transform',m.toString());write(el,'visibility',seen||both?'visible':'hidden');el._m=m};
   const at=(x,y,z)=>body.multiply(M(x,y,z));
   put('.bk',at(0,0,-T/2));k.querySelectorAll('.book>.ly').forEach((el,i)=>put(el,at(0,0,T*(i/11-.5)-(i==11?1:0))));
   put('.sp',at(0,0,-T/2).rotate(0,-90,0));put('.eg.r',at(W*.982,H*.013,T/2-3).rotate(0,90,0));
   put('.eg.t',at(W*.008,H*.013,-T/2+3).rotateAxisAngle(1,0,0,90));put('.eg.b',at(W*.008,H*.987,T/2-3).rotateAxisAngle(1,0,0,-90));
   put('.pg',(latch?at(W*.07,H*.055,T/2):at(W*.008,H*.013,T/2-1)).scale(.5));
   // The lid is a board with some thickness: its outside, slices of its edge, and its inside.
-  const turn=mat(drive(k,'lid')),open=Math.atan2(-turn.m13,turn.m11)*180/Math.PI,shut=Math.abs(open)<.12&&!k.classList.contains('act'),thick=H*(latch?.022:.011),all=s=>[...k.querySelectorAll('.book>'+s)];
+  const turn=now.lid,open=Math.atan2(-turn.m13,turn.m11)*180/Math.PI,shut=Math.abs(open)<.12&&!k.classList.contains('act'),thick=H*(latch?.022:.011),all=s=>[...k.querySelectorAll('.book>'+s)];
   const inside=lid.multiply(M(W,0,-thick)).rotate(0,180,0),away=Math.abs(open)>90;
   all('.slab').forEach((el,i,a)=>put(el,away?lid.multiply(M(W,0,-thick*(i+.5)/a.length)).rotate(0,180,0):lid.multiply(M(0,0,-thick*(1-(i+.5)/a.length))),true));
   put('.in',inside);put('.cv',lid);
@@ -80,11 +84,11 @@ function solid(k,held){
   }else{
     // more pages show under the first as the book is laid open, and its first leaf follows the cover over
     const lie=Math.min(1,Math.abs(open)/170)**2;all('.sheet').forEach((el,i)=>put(el,at(W*(.008+(4-i)*.0032*lie),H*(.013+(4-i)*.0009*lie),T/2-1.4+i*.3)));
-    const leaf=at(W*.008,H*.013,T/2+.5).multiply(mat(drive(k,'leaf'))),w=W*.974;put('.leaf.front',leaf);put('.leaf.back',leaf.multiply(M(w,0,0)).rotate(0,180,0));
-    k.querySelector('.book').style.setProperty('--bend',Math.abs(leaf.m13).toFixed(3));
+    const leaf=at(W*.008,H*.013,T/2+.5).multiply(now.leaf),w=W*.974;put('.leaf.front',leaf);put('.leaf.back',leaf.multiply(M(w,0,0)).rotate(0,180,0));
+    all('.leaf').forEach(el=>write(el,'--bend',Math.abs(leaf.m13).toFixed(3)));
   }
   // While it is closed the insides aren't laid out or painted at all, which saves a lot of memory.
-  k.classList.toggle('shut',shut);if(shut)k.querySelector('.pg').style.visibility='hidden';
+  k.classList.toggle('shut',shut);if(shut)write(k.querySelector('.pg'),'visibility','hidden');
   if(latch){put('.plate',latch.multiply(M(H*LATCH.w,0,t)).rotate(0,90,0));
     k.querySelectorAll('.book>.rim').forEach((el,i)=>put(el,latch.multiply(M(0,0,t*(.25+i*.27)))));put('.top',latch.multiply(M(0,0,t)))}
   book.classList.add('solid');k._body=body;
@@ -226,12 +230,15 @@ const PAD=2,pose={},ptr={x:0,y:0,on:null},gyro={x:0,y:0};let t0=0,lit=0,drag=nul
 const settle=()=>{t0=performance.now();ptr.on=null;for(const r of REGIONS)pose[r]={x:0,y:REST[r],o:0,lid:0,slip:0,v:0}};settle();
 /* Near the pointer the latch slides down and then the lid lifts. Away from it the lid
    drops first, and then the latch springs back up and locks. */
-function unclasp(p,near){
-  p.lid+=((near&&p.slip>.85?1:0)-p.lid)*(near?.1:.2);
-  p.v=(p.v+((near||p.lid>.07?1:0)-p.slip)*.09)*.62;p.slip+=p.v;
+function unclasp(p,near,h){
+  p.lid+=((near&&p.slip>.85?1:0)-p.lid)*ease(near?.1:.2,h);
+  p.v=(p.v+((near||p.lid>.07?1:0)-p.slip)*.09*h)*.62**h;p.slip+=p.v*h;
   if(p.slip<0||p.slip>1){p.slip=p.slip<0?0:1;p.v=0}   // it stops dead against the end of its track
 }
-let was=0,pace=16,slow=0,tick=false,turnOf=0;
+/* A step of `part` of the way at 60 frames a second, for a frame `h` times as long: the books
+   answer the pointer equally fast on every screen, however many frames it manages. */
+const ease=(part,h)=>1-(1-part)**h;
+let was=0,pace=16,slow=0,turnOf=0,crawl=0,plain=false;
 /* Lighting a face is the dearest thing on the page, so a phone lights them in turn, one at a time, and in
    a simpler way; the books themselves still move on every frame. */
 const phone=matchMedia('(pointer: coarse)').matches;if(phone)GILD.fine=false;
@@ -241,28 +248,38 @@ function light(now){
   if(left)return;requestAnimationFrame(light);wind(now);const ks=document.querySelectorAll('.pick');if(!ks.length)return;
   // A slow machine gets a lighter drawing of the foil; at rest it is lit on every other frame.
   if(was&&now-was<200&&(pace+=(now-was-pace)*.08)>21&&slow<2){slow++;pace=16;GILD.fine=false}
-  was=now;const rest=!phone&&(slow>1||!running&&!ptr.on)&&(tick=!tick);if(phone)turnOf++;
-  const t=(now-t0)/1000,lx=ptr.lx=(ptr.lx||0)+((ptr.x-(ptr.lx||0))*.08),ly=ptr.ly=(ptr.ly||0)+((ptr.y-(ptr.ly||0))*.08);
-  ks.forEach((k,i)=>{if(running&&k._lit&&!k.classList.contains('act'))return;const r=k.dataset.r,p=pose[r],book=drive(k,'book'),cv=drive(k,'lid'),latch=drive(k,'latch'),leaf=drive(k,'leaf'),hot=ptr.on==r;
+  // If even that is too much (no graphics card at work), the books keep to their still pictures.
+  if(!phone&&!plain&&was&&now-was<400){crawl=slow>1&&now-was>40?crawl+now-was:Math.max(0,crawl-60);if(crawl>1500){plain=true;document.documentElement.classList.remove('lit');document.querySelectorAll('.lit-face').forEach(e=>e.classList.remove('lit-face'))}}
+  const step=was?Math.min(4,(now-was)/16.67):1;was=now;if(phone)turnOf++;GILD.moving=running||!!ptr.on;
+  const t=(now-t0)/1000,lx=ptr.lx=(ptr.lx||0)+((ptr.x-(ptr.lx||0))*ease(.08,step)),ly=ptr.ly=(ptr.ly||0)+((ptr.y-(ptr.ly||0))*ease(.08,step));
+  const live=[...ks].map((k,i)=>[k,i]).filter(([k])=>!(running&&k._lit&&!k.classList.contains('act')));
+  live.forEach(([k,i])=>{const r=k.dataset.r,p=pose[r],book=drive(k,'book'),cv=drive(k,'lid'),latch=drive(k,'latch'),leaf=drive(k,'leaf'),hot=ptr.on==r;
     if(!running){
       const b=k._b||(k._b=k.querySelector('.slot').getBoundingClientRect()),mx=hot?Math.max(-1,Math.min(1,(ptr.px-b.left-b.width/2)/(b.width*.62))):0,my=hot?Math.max(-1,Math.min(1,(ptr.py-b.top-b.height/2)/(b.height*.6))):0;
       const sway=calm?0:1,gy=hot?mx*34:REST[r]+gyro.y+(i?-1:1)*sway*Math.sin(t*.8)*7*Math.min(1,t),gx=hot?-my*13:gyro.x;
-      p.y+=(gy-p.y)*.11;p.x+=(gx-p.x)*.11;const near=hot&&!drag;p.o+=((near?1:0)-p.o)*.1;
-      if(latch)unclasp(p,near);else p.lid=p.o;
+      p.y+=(gy-p.y)*ease(.11,step);p.x+=(gx-p.x)*ease(.11,step);const near=hot&&!drag;p.o+=((near?1:0)-p.o)*ease(.1,step);
+      if(latch)unclasp(p,near,step);else p.lid=p.o;
       book.style.transform=`translate3d(0,${-2.2*p.o}%,0) rotateX(${p.x}deg) rotateY(${p.y}deg) scale3d(1,1,1)`;cv.style.transform=`rotateY(${-15*p.lid}deg)`;if(latch)latch.style.transform=SLIDE(p.slip);if(leaf)leaf.style.transform=`rotateY(${-5*p.lid}deg)`;
     }
-    solid(k);ribbon(k,now);
+  });
+  const poses=live.map(([k])=>read(k));
+  live.forEach(([k,i],n)=>{const r=k.dataset.r,p=pose[r];solid(k,null,poses[n]);ribbon(k,now);
+    // the book in hand is lit up to 60 times a second, one that only sways 30 times
+    const hot=running||ptr.on==r,rest=!phone&&now-(k._at||0)<(hot?13:29)*(slow?2:1);if(!rest)k._at=now;
     // a face that has just come into view is lit at once, whatever the pace
-    if(rest&&!(GILD.ok&&[...k.querySelectorAll('canvas')].some(c=>c.parentNode.style.visibility=='visible'&&!c.parentNode.classList.contains('lit-face'))))return;const d=Math.min(devicePixelRatio||1,2),q=slow>1?1:slow||phone?Math.min(d,1.5):Math.max(d,1.5);
-    k.style.setProperty('--gl',(50+p.y*1.5+p.x*2+lx*20)+'%');
-    if(!GILD.ok)return;k._lit=true;const H=k.querySelector('.slot').offsetHeight,W=k.querySelector('.slot').offsetWidth,zoom=running&&!slow?phone?1.25:1.4:1;
+    if(rest&&!(GILD.ok&&!plain&&[...k.querySelectorAll('canvas')].some(c=>c.parentNode.style.visibility=='visible'&&!c.parentNode.classList.contains('lit-face'))))return;const d=Math.min(devicePixelRatio||1,2),q=slow>1?1:slow||phone?Math.min(d,1.5):Math.max(d,1.5);
+    k.querySelectorAll('.eg').forEach(el=>el.style.visibility=='visible'&&write(el,'--gl',(50+p.y*1.5+p.x*2+lx*20).toFixed(1)+'%'));
+    k._lit=true;if(!GILD.ok||plain)return;const H=k.querySelector('.slot').offsetHeight,W=k.querySelector('.slot').offsetWidth,zoom=running&&!slow?phone?1.25:1.4:1;
     const seen=[...k.querySelectorAll('canvas')].filter(c=>c.parentNode._m&&c.parentNode.style.visibility=='visible'&&GILD.has(r+'-'+c.dataset.k));
     seen.forEach((c,j)=>{const key=c.dataset.k,face=c.parentNode,f=face._m;
+      if(!running&&/^(in|bed|nubs)$/.test(key)&&c.width>1&&face.classList.contains('lit-face'))return;   // only a sliver of it shows
       if(phone&&c.width>1&&face.classList.contains('lit-face')&&turnOf%(2*seen.length)!=2*j+(running?0:i))return;face.classList.add('lit-face');
       // PAD: the canvas is that much larger than its face all round (hub.css), so the outline can be soft
-      const cw=Math.round((face.offsetWidth+2*PAD)*q*zoom),ch=Math.round((face.offsetHeight+2*PAD)*q*zoom);if(c.width!=cw||c.height!=ch){c.width=cw;c.height=ch}
-      GILD.face(c,r+'-'+key,f,key=='cover'?[0,0,0]:key=='clasp'?[W/H/2-.03,.093,0]:[-W/H/2,0,0],[lx,ly],PAD*q*zoom,key=='clasp'?[.028,-1]:key=='spine'?[0,-1]:r=='lacadia'?[.045,.045]:key=='in'?[.013,-1]:[-1,.013],face.offsetHeight/H,q*zoom/Math.min(devicePixelRatio||1,2))})});
-  if(GILD.ok)document.documentElement.classList.add('lit');
+      // (Browsers keep a very small canvas off the graphics card, and copying to it then holds up everything: the latch gets a larger one.)
+      const fw=face.offsetWidth+2*PAD,fh=face.offsetHeight+2*PAD,z=Math.max(q*zoom,Math.sqrt(20000/(fw*fh)));
+      const cw=Math.round(fw*z),ch=Math.round(fh*z);if(c.width!=cw||c.height!=ch){c.width=cw;c.height=ch}
+      GILD.face(c,r+'-'+key,f,key=='cover'?[0,0,0]:key=='clasp'?[W/H/2-.03,.093,0]:[-W/H/2,0,0],[lx,ly],PAD*z,key=='clasp'?[.028,-1]:key=='spine'?[0,-1]:r=='lacadia'?[.045,.045]:key=='in'?[.013,-1]:[-1,.013],face.offsetHeight/H,z/Math.min(devicePixelRatio||1,2))})});
+  if(GILD.ok&&!plain)document.documentElement.classList.add('lit');
 }
 const HOME=new URL('./',location.href).href,ignite=()=>GILD.start(HOME+'shared/book/',['andela-cover','andela-spine','lacadia-cover','lacadia-clasp']);
 const models=ignite();if(calm){setTimeout(()=>{requestAnimationFrame(light)},0)}else requestAnimationFrame(light);
@@ -372,5 +389,7 @@ const back=taken();if(window.emshArrive)await arrive(window.emshArrive);else if(
 /* The shelf shows once its models are lit and its type is there, all at once. */
 await Promise.race([Promise.all([models,document.fonts.ready,...['700 24px "Syne"','500 16px "DM Sans"'].map(f=>document.fonts.load(f).catch(()=>{}))]),new Promise(ok=>setTimeout(ok,8000))]);
 requestAnimationFrame(()=>requestAnimationFrame(()=>{const w=document.querySelector('.wait');if(!w)return;document.documentElement.classList.add('ready');w.addEventListener('transitionend',()=>w.remove(),{once:true});setTimeout(()=>w.remove(),900)}));
+/* On a computer the insides are unpacked in a quiet moment, not under the pointer. */
+if(!phone)setTimeout(async()=>{for(const f of Object.values(INSIDE).flat()){await new Promise(ok=>(window.requestIdleCallback??setTimeout)(ok));if(left||running)return;await GILD.need(f)}},1200);
 /* The browser's Back button can bring this page back exactly as it was left: open. */
 addEventListener('pageshow',e=>{if(e.persisted&&!left){const v=document.querySelector('.veil');comeHome(taken()||v?.dataset.region)}});
