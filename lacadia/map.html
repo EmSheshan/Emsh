@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-region="lacadia">
+  <head>
+    <meta charset="UTF-8" />
+    <script type="importmap">{"imports":{"../andela/data/abilities.js":"../andela/data/abilities.js?v=c5b21d45","../andela/data/moves.js":"../andela/data/moves.js?v=c5b21d45","../andela/data/region.js":"../andela/data/region.js?v=c5b21d45","../hub.js":"../hub.js?v=c5b21d45","./data/abilities.js":"./data/abilities.js?v=c5b21d45","./data/canon-wild.js":"./data/canon-wild.js?v=c5b21d45","./data/encounters.js":"./data/encounters.js?v=c5b21d45","./data/moves.js":"./data/moves.js?v=c5b21d45","./data/region.js":"./data/region.js?v=c5b21d45","../shared/bloom.js":"../shared/bloom.js?v=c5b21d45","../shared/field-card.js":"../shared/field-card.js?v=c5b21d45","../shared/field.js":"../shared/field.js?v=c5b21d45","../shared/gild.js":"../shared/gild.js?v=c5b21d45","../shared/index.js":"../shared/index.js?v=c5b21d45","../shared/leave.js":"../shared/leave.js?v=c5b21d45","../shared/map.js":"../shared/map.js?v=c5b21d45","../shared/particles.js":"../shared/particles.js?v=c5b21d45","../shared/pokeData.js":"../shared/pokeData.js?v=c5b21d45","../shared/region.js":"../shared/region.js?v=c5b21d45","../shared/tile.js":"../shared/tile.js?v=c5b21d45","../shared/wash.js":"../shared/wash.js?v=c5b21d45","../team.js":"../team.js?v=c5b21d45"}}</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Map of Lacadia</title>
+    <meta name="description" content="An interactive map of the Lacadia region: point at an area to see which wild Pokémon live there." />
+    <link rel="canonical" href="https://emsheshan.github.io/Emsh/lacadia/map.html" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='22' y='22' width='56' height='56' fill='%23f2c94c' transform='rotate(45 50 50)'/></svg>" />
+    <link rel="stylesheet" href="../shared/fonts.css?v=c5b21d45" />
+    <link rel="stylesheet" href="../shared/game.css?v=c5b21d45" />
+    <link rel="stylesheet" href="data/region.css?v=c5b21d45" />
+    <link rel="stylesheet" href="../shared/map.css?v=c5b21d45" />
+    <link rel="preload" href="map/map.svg" as="fetch" crossorigin />
+  </head>
+  <body class="map-page">
+    <a class="skip-link" href="#panel">Skip to the encounters</a>
+    <header class="bar">
+      <a class="logo" href="../index.html"><span class="sign" aria-hidden="true"></span>emsh</a>
+      <details class="switch">
+        <summary>Lacadia</summary>
+        <div>
+          <a href="../lacadia/index.html" aria-current="true">Lacadia</a>
+          <a href="../andela/index.html">Andela</a>
+        </div>
+      </details>
+      <nav aria-label="Site">
+        <a href="index.html">Pokédex</a>
+        <a href="map.html" aria-current="page">Map</a>
+      </nav>
+    </header>
+
+    <main class="atlas">
+      <h1 class="visually-hidden">Map of Lacadia</h1>
+      <div class="sheet" id="sheet"></div>
+      <div class="seek">
+        <input type="search" id="seek" class="search-input" placeholder="Where does it live?" autocomplete="off" aria-label="Find a Pokémon on the map" aria-controls="found" />
+        <div id="found" class="found" hidden></div>
+      </div>
+      <section class="panel" id="panel" tabindex="-1" aria-live="polite" aria-label="Wild Pokémon"></section>
+      <div class="tag" id="tag" hidden aria-hidden="true"></div>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Fan-made project, not affiliated with or endorsed by Pokémon, Nintendo,
+        Game Freak, or The Pokémon Company. Fakemon art &copy; <a href="https://www.instagram.com/emsheshan/" target="_blank" rel="noopener">@EmSheshan</a>.
+        Map pieces from the <a href="https://www.deviantart.com/stopdrawingcartoons/art/Sword-and-Shield-Map-Asset-Kit-910248863" target="_blank" rel="noopener">Sword and Shield Map Asset Kit</a> by stopdrawingcartoons.
+        Official Pokémon and their artwork &copy; Nintendo, Creatures and Game Freak.
+      </p>
+    </footer>
+    <script src="../shared/map.js?v=c5b21d45" type="module"></script>
+  </body>
+</html>

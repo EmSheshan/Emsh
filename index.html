@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <script type="importmap">{"imports":{"./andela/data/abilities.js":"./andela/data/abilities.js?v=2c9c1705","./andela/data/moves.js":"./andela/data/moves.js?v=2c9c1705","./andela/data/region.js":"./andela/data/region.js?v=2c9c1705","./hub.js":"./hub.js?v=2c9c1705","./lacadia/data/abilities.js":"./lacadia/data/abilities.js?v=2c9c1705","./lacadia/data/moves.js":"./lacadia/data/moves.js?v=2c9c1705","./lacadia/data/region.js":"./lacadia/data/region.js?v=2c9c1705","./shared/bloom.js":"./shared/bloom.js?v=2c9c1705","./shared/field-card.js":"./shared/field-card.js?v=2c9c1705","./shared/field.js":"./shared/field.js?v=2c9c1705","./shared/gild.js":"./shared/gild.js?v=2c9c1705","./shared/index.js":"./shared/index.js?v=2c9c1705","./shared/leave.js":"./shared/leave.js?v=2c9c1705","./shared/particles.js":"./shared/particles.js?v=2c9c1705","./shared/pokeData.js":"./shared/pokeData.js?v=2c9c1705","./shared/region.js":"./shared/region.js?v=2c9c1705","./shared/tile.js":"./shared/tile.js?v=2c9c1705","./shared/wash.js":"./shared/wash.js?v=2c9c1705","./team.js":"./team.js?v=2c9c1705"}}</script>
+    <script type="importmap">{"imports":{"./andela/data/abilities.js":"./andela/data/abilities.js?v=c5b21d45","./andela/data/moves.js":"./andela/data/moves.js?v=c5b21d45","./andela/data/region.js":"./andela/data/region.js?v=c5b21d45","./hub.js":"./hub.js?v=c5b21d45","./lacadia/data/abilities.js":"./lacadia/data/abilities.js?v=c5b21d45","./lacadia/data/canon-wild.js":"./lacadia/data/canon-wild.js?v=c5b21d45","./lacadia/data/encounters.js":"./lacadia/data/encounters.js?v=c5b21d45","./lacadia/data/moves.js":"./lacadia/data/moves.js?v=c5b21d45","./lacadia/data/region.js":"./lacadia/data/region.js?v=c5b21d45","./shared/bloom.js":"./shared/bloom.js?v=c5b21d45","./shared/field-card.js":"./shared/field-card.js?v=c5b21d45","./shared/field.js":"./shared/field.js?v=c5b21d45","./shared/gild.js":"./shared/gild.js?v=c5b21d45","./shared/index.js":"./shared/index.js?v=c5b21d45","./shared/leave.js":"./shared/leave.js?v=c5b21d45","./shared/map.js":"./shared/map.js?v=c5b21d45","./shared/particles.js":"./shared/particles.js?v=c5b21d45","./shared/pokeData.js":"./shared/pokeData.js?v=c5b21d45","./shared/region.js":"./shared/region.js?v=c5b21d45","./shared/tile.js":"./shared/tile.js?v=c5b21d45","./shared/wash.js":"./shared/wash.js?v=c5b21d45","./team.js":"./team.js?v=c5b21d45"}}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>emsh — Pokédex</title>
     <meta
@@ -13,21 +13,21 @@
       rel="icon"
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='22' y='22' width='56' height='56' fill='%23d8b95f' transform='rotate(45 50 50)'/></svg>"
     />
-    <link rel="stylesheet" href="shared/fonts.css?v=2c9c1705" />
-    <link rel="stylesheet" href="shared/game.css?v=2c9c1705" />
-    <link rel="stylesheet" href="lacadia/data/region.css?v=2c9c1705" />
-    <link rel="stylesheet" href="andela/data/region.css?v=2c9c1705" />
-    <link rel="stylesheet" href="hub.css?v=2c9c1705" />
+    <link rel="stylesheet" href="shared/fonts.css?v=c5b21d45" />
+    <link rel="stylesheet" href="shared/game.css?v=c5b21d45" />
+    <link rel="stylesheet" href="lacadia/data/region.css?v=c5b21d45" />
+    <link rel="stylesheet" href="andela/data/region.css?v=c5b21d45" />
+    <link rel="stylesheet" href="hub.css?v=c5b21d45" />
     <!-- This entry was turned into a dex in place (go() in hub.js), and is being loaded again. -->
     <script>{ const u = new URL(location.href); if (u.searchParams.has("closing")) { window.emshClosing = u.searchParams.get("closing"); u.searchParams.delete("closing"); history.replaceState(null, "", u); } }</script>
     <script>{ const r = history.state?.emsh; if (r == "lacadia" || r == "andela") location.replace(r + "/index.html"); }</script>
     <!-- Coming from a dex: hold still until its book is ready to close (hub.js). -->
     <script>try { let r = window.emshClosing; try { r ||= sessionStorage.getItem("emsh:closing"); } catch {} if (r && !matchMedia("(prefers-reduced-motion: reduce)").matches) { document.documentElement.dataset.closing = r; } } catch {}</script>
-    <script src="hub.js?v=2c9c1705" type="module"></script>
+    <script src="hub.js?v=c5b21d45" type="module"></script>
     <!-- The dex pages' parts, fetched ahead so opening one is seamless. -->
-    <link rel="modulepreload" href="shared/index.js?v=2c9c1705" />
-    <link rel="modulepreload" href="shared/field.js?v=2c9c1705" />
-    <link rel="modulepreload" href="shared/particles.js?v=2c9c1705" />
+    <link rel="modulepreload" href="shared/index.js?v=c5b21d45" />
+    <link rel="modulepreload" href="shared/field.js?v=c5b21d45" />
+    <link rel="modulepreload" href="shared/particles.js?v=c5b21d45" />
   </head>
   <body>
     <main>
