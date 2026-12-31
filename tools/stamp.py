@@ -9,7 +9,7 @@ import hashlib, json, os, re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = [ROOT / p for p in ("index.html", "team.html", *(f"{r}/{p}.html" for r in ("lacadia", "andela") for p in ("index", "cardPage")))]
+PAGES = [ROOT / p for p in ("index.html", "team.html", *(f"{r}/{p}.html" for r in ("lacadia", "andela") for p in ("index", "cardPage")), "lacadia/map.html")]
 CODE = sorted([*ROOT.glob("*.js"), *ROOT.glob("*.css"), *(ROOT / "shared").glob("*.js"), *(ROOT / "shared").glob("*.css"),
                *(f for r in ("lacadia", "andela") for e in ("js", "css") for f in (ROOT / r / "data").glob(f"*.{e}"))])
 

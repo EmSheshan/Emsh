@@ -21,6 +21,7 @@ shared/                       code + styles used by every region
   fonts.css                   typefaces
   particles.js                faint pollen, embers, snow, sunbeams, haze… per habitat photo (HABITATS)
   index.js                    the dex grid (search, filters, tiles)
+  map.js, map.css             the Lacadia map (lacadia/map.html)
 andela/  lacadia/            one folder per region:
   index.html, cardPage.html   thin pages pointing at shared/
   data/pokedex.csv            the dex — edit in any spreadsheet (columns: see shared/pokeData.js)
@@ -49,6 +50,12 @@ tools/                        art, backdrop and watercolour scripts
 5. Update the number in the description tags of `<region>/index.html` and
    `cardPage.html` (what people see when the link is shared). The counts on the
    pages themselves update on their own.
+
+## The Lacadia map
+
+`lacadia/data/encounters.js` holds the areas and who lives in each; edit it to move a
+Pokémon. After adding someone new, run `python3 tools/map-art.py`. The map itself is
+drawn by `python3 tools/build-map.py` (land, colours, towns, roads and trees).
 
 ## Adding a region
 
